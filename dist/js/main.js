@@ -1,27 +1,44 @@
 import { toast } from "./components/notifications.js?v=job-9-4";
-import { loadState } from "./core/store.js?v=job-9-4";
-import { createRouter } from "./core/router.js?v=q9-menu-return-1";
-import { initAccessibility } from "./features/accessibility.js?v=job-9-4";
-import { createExerciseController } from "./features/exercise.js?v=job-payment-popup-1";
-import { initIntegration } from "./features/integration.js?v=job-9-4";
-import { exportProgress } from "./features/export.js?v=job-9-4";
+import { loadState } from "./core/store.js?v=levels-3";
+import { createRouter } from "./core/router.js?v=pixel-4";
+import { initAccessibility } from "./features/accessibility.js?v=pixel-4";
+import { createExerciseController } from "./features/exercise.js?v=pixel-5";
+import { initIntegration } from "./features/integration.js?v=branch-call-8";
+import { exportProgress } from "./features/export.js?v=branch-call-8";
+import { resetLevels } from "./core/levels.js?v=levels-2";
+import { createShopController } from "./features/fake-shop.js?v=pixel-4";
 
 loadState(toast);
 let router;
 const exercise = createExerciseController({ refresh: () => router.render() });
-router = createRouter(exercise);
+const shop = createShopController();
+router = createRouter(exercise, shop);
 initAccessibility();
-initIntegration(exercise);
+initIntegration(exercise, shop);
 router.init();
 
 // One application event boundary; each feature owns its implementation.
 document.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.dataset.levelStart) {
+    const level = Number(button.dataset.level);
+    if (button.dataset.levelStart === "shop") shop.startLevel(level);
+    else exercise.startLevel(button.dataset.levelStart, level);
+    return;
+  }
+  if (button.dataset.levelReset) {
+    resetLevels(button.dataset.levelReset, "restart");
+    router.render();
+    return;
+  }
   if (button.hasAttribute("data-home")) {
     exercise.close();
     location.hash = "home";
-  } else if (button.dataset.start) exercise.start(button.dataset.start);
+  } else if (button.dataset.shopAction)
+    shop.action(button.dataset.shopAction, button.dataset);
+  else if (button.dataset.start === "shop") shop.start();
+  else if (button.dataset.start) exercise.start(button.dataset.start);
   else if (button.dataset.question)
     exercise.start(null, button.dataset.question);
   else if (button.hasAttribute("data-reader-next")) exercise.reader("next");

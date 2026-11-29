@@ -1,5 +1,6 @@
 import { $ } from "../core/dom.js?v=job-9-4";
-import { compactOptions } from "../data/compact-options.js?v=job-9-4";
+import { compactOptions } from "../data/compact-options.js?v=branch-call-8";
+import { branchCallerAvatar } from "./branch-chat.js?v=pixel-4";
 import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q5-repeat-call-2";
 
 export function focusText(session) {
@@ -70,7 +71,7 @@ export function renderFocusExercise(
           : "一起記住"
         : "先看情境";
   const step = session.branchFlow
-    ? `分支情境 · 第 ${session.index + 1} 步`
+    ? `電話來電 · 第 ${session.index + 1} 題`
     : `第 ${session.index + 1} / ${session.qs.length} 題`;
   const lineChat = !session.branchFlow && q.type === "line";
   const contact = lineChat ? getLineContact(q.sender) : null;
@@ -86,7 +87,7 @@ export function renderFocusExercise(
     return;
   }
   const top = session.branchFlow
-    ? `<div class="quiz-top focus-top line-focus-top"><span class="line-focus-contact"><span class="line-focus-avatar" aria-hidden="true">哲</span><span>模擬聊天 · 第 ${session.index + 1} 步</span></span><h1>${heading}</h1></div>${moneyMarkup}`
+    ? `<div class="quiz-top focus-top branch-call-focus-top"><span class="branch-call-focus-contact">${branchCallerAvatar(q, "is-small")}<span class="branch-call-focus-identity"><strong>${escapeHtml(q.caller || "來電者")}</strong><small>${session.answered ? "通話已結束" : "模擬通話中"} · 第 ${session.index + 1} 題</small></span></span><h1>${heading}</h1></div>${moneyMarkup}`
     : lineChat && q.interaction === "support-call"
       ? moneyMarkup
       : lineChat
@@ -166,7 +167,7 @@ export function renderFocusExercise(
       return `<button class="option"${action}>${escapeHtml(option)}</button>`;
     }).join("");
     $("#quizBody").innerHTML =
-      `${top}<div class="focus-choices${session.branchFlow ? " branch-focus-choices" : lineChat ? " line-focus-regular-choices" : ""}">${lineChat ? `<div class="line-focus-chat-note">${escapeHtml(q.title)} · 防詐模擬對話</div>` : ""}<h2 class="choice-heading">${lineChat && q.interaction === "support-call" ? "你會怎麼處理這通來電？" : lineChat && q.interaction === "job-offer" ? "你會怎麼回應這則求職訊息？" : lineChat ? "你會怎麼回覆？" : "你會怎麼做？"}</h2><div class="focus-tools"><button class="secondary" data-reader-back>看題目</button><button class="secondary" data-read data-idle-label="聽答案">聽答案</button></div><div class="options">${options}</div></div>${bankruptcyMarkup}`;
+      `${top}<div class="focus-choices${session.branchFlow ? " branch-focus-choices" : lineChat ? " line-focus-regular-choices" : ""}">${lineChat ? `<div class="line-focus-chat-note">${escapeHtml(q.title)} · 防詐模擬對話</div>` : ""}<h2 class="choice-heading">${session.branchFlow ? "你會怎麼處理這通電話？" : lineChat && q.interaction === "support-call" ? "你會怎麼處理這通來電？" : lineChat && q.interaction === "job-offer" ? "你會怎麼回應這則求職訊息？" : lineChat ? "你會怎麼回覆？" : "你會怎麼做？"}</h2><div class="focus-tools"><button class="secondary" data-reader-back>看題目</button><button class="secondary" data-read data-idle-label="聽答案">聽答案</button></div><div class="options">${options}</div></div>${bankruptcyMarkup}`;
     return;
   }
   $("#quizBody").innerHTML =

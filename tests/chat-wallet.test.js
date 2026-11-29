@@ -2,11 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { activeLineQuestionIds, bank } from "../dist/js/data/questions.js";
-import { applyWrongAnswerPenalty } from "../dist/js/core/money.js";
+import { PHONE_CALL_STARTING_MONEY, applyWrongAnswerPenalty } from "../dist/js/core/money.js";
+import { taigiDigits, taigiQuestions } from "../dist/js/data/taigi-speech.js";
+import { TAIGI_READY, taigiNumber, toTaigiText } from "../dist/js/features/taigi-text.js";
 import { restoreSession, saveSession, validateDraft } from "../dist/js/core/session.js";
 import {
   renderBankruptcyModal,
-  renderBranchChat,
+  PHONE_CALL_BANKRUPT_IMAGE,
+  PHONE_CALL_WRONG_IMAGE,
+  PHONE_CONTACTS,
+  branchStageSpeech,
+  contactBanner,
+  createCallUi,
+  branchCallSpeech,
+  branchLayout,
+  renderBranchStage,
+  renderCorrectAnswerModal,
   renderMoneyBar,
   renderWrongAnswerModal,
 } from "../dist/js/features/branch-chat.js";
@@ -134,23 +145,217 @@ test("saved money and both prompt states survive a session restore", () => {
   }
 });
 
-test("the LINE-style branch shows the wallet, simulated incoming message, and reply choices", () => {
-  const session = {
-    qs: [bank.find((question) => question.id === "l4")],
-    index: 0,
-    branchPath: [],
-    branchFlow: true,
-    answered: false,
-    money: 400,
-  };
-  const html = renderBranchChat(session);
-  assert.match(html, /LINE 風格模擬聊天/);
+test("the familiar-caller branch rings on an old iPhone and you answer on the phone itself", () => {
+  const question = bank.find((item) => item.id === "l4");
+  const session = { qs: [question], index: 0, branchPath: [], branchFlow: true, answered: false, money: 400, interactionStage: "branch-ringing" };
+  const html = renderBranchStage(session);
+  assert.match(html, /class="call-sim is-ringing"/);
+  assert.match(html, /class="old-iphone"/);
+  assert.match(html, /old-iphone-home/);
+  assert.match(html, /iphone-screen is-ringing/);
+  assert.match(html, /<strong>0933 587 487<\/strong><span>行動電話<\/span>/);
+  assert.match(html, /不在通訊錄裡/);
+  assert.equal((html.match(/data-scene-action="answer-branch-call"/g) ?? []).length, 1, "accept only on the phone");
+  assert.equal((html.match(/data-scene-action="decline-branch-call"/g) ?? []).length, 1, "decline only on the phone");
+  assert.match(html, /class="iphone-round is-accept"/);
+  assert.doesNotMatch(html, /call-big-button/);
+  assert.match(html, /接聽按鈕在手機上/);
+  assert.match(html, /有人打電話來了/);
   assert.match(html, /NT\$400/);
   assert.match(html, /NT\$100/);
-  assert.match(html, /這是新帳號/);
+  assert.doesNotMatch(html, /LINE/);
+  const redial = renderBranchStage(session, { declined: true });
+  assert.match(redial, /對方馬上又打來了/);
+  assert.doesNotMatch(redial, /data-scene-action="(answer|decline)-branch-call"/);
+  assert.match(branchStageSpeech(session), /請按手機上綠色的接受/);
+});
+
+test("during the call the phone shows the call keys while the panel shows subtitles, voices and choices", () => {
+  const question = bank.find((item) => item.id === "l4");
+  const session = { qs: [question], index: 0, branchPath: [], branchFlow: true, answered: false, money: 300, callStartedAt: 1, interactionStage: "chat" };
+  const html = renderBranchStage(session, { language: "taigi" });
+  assert.match(html, /class="call-sim is-active"/);
+  assert.match(html, /data-call-clock/);
+  for (const label of ["靜音", "數字鍵盤", "音訊", "新增通話", "FaceTime", "聯絡人"]) assert.match(html, new RegExp(label));
+  assert.match(html, /data-scene-action="branch-hangup"/);
+  assert.ok(html.includes(question.text), "caller words are shown in the panel");
+  assert.match(html, /data-scene-action="call-voice-mandarin" aria-pressed="false">國語/);
+  assert.match(html, /data-scene-action="call-voice-taigi" aria-pressed="true">台語/);
+  assert.match(html, /data-scene-action="call-voice-hakka" aria-pressed="false">客語/);
+  assert.match(html, /data-scene-action="call-voice-replay"/);
   assert.equal((html.match(/data-answer=/g) ?? []).length, 3);
-  assert.match(html, /唸題目和選項給我聽/);
-  assert.match(renderMoneyBar(session), /NT\$400/);
+  for (const option of question.options) assert.ok(html.includes(option), "full option text is shown");
+  assert.match(html, /NT\$300/);
+  assert.doesNotMatch(html, /LINE/);
+  assert.match(branchStageSpeech(session), /你會怎麼做？1，/);
+});
+
+test("the in-call buttons are clickable: toggles, keypad, contacts and banners", () => {
+  const question = bank.find((item) => item.id === "l4");
+  const session = { qs: [question], index: 0, branchPath: [], branchFlow: true, answered: false, money: 400, callStartedAt: 1, interactionStage: "chat" };
+  const keys = renderBranchStage(session, { callUi: { ...createCallUi(), muted: true, banner: "已靜音：對方聽不到你" } });
+  for (const action of ["phone-mute", "phone-keypad", "phone-speaker", "phone-add", "phone-facetime", "phone-contacts"])
+    assert.match(keys, new RegExp(`<button class="iphone-key[^"]*" type="button" data-scene-action="${action}"`));
+  assert.match(keys, /class="iphone-key is-on" type="button" data-scene-action="phone-mute" aria-pressed="true"/);
+  assert.match(keys, /class="iphone-banner" role="status">已靜音：對方聽不到你/);
+  assert.match(keys, /is-muted/);
+
+  const keypad = renderBranchStage(session, { callUi: { ...createCallUi(), view: "keypad", digits: "165" } });
+  assert.equal((keypad.match(/data-scene-action="phone-digit-/g) ?? []).length, 12);
+  assert.match(keypad, /data-scene-action="phone-digit-star"/);
+  assert.match(keypad, /data-scene-action="phone-digit-hash"/);
+  assert.match(keypad, /class="is-digits">165</);
+  assert.match(keypad, /data-scene-action="phone-keypad-hide">隱藏/);
+  assert.match(keypad, /data-scene-action="branch-hangup"/);
+
+  const contacts = renderBranchStage(session, { callUi: { ...createCallUi(), view: "contacts", contactsMode: "add" } });
+  assert.match(contacts, /<strong>新增通話<\/strong>/);
+  assert.match(contacts, /data-scene-action="phone-contacts-close">取消/);
+  for (const contact of PHONE_CONTACTS) assert.match(contacts, new RegExp(`data-scene-action="phone-contact-${contact.id}"`));
+  assert.match(contactBanner("azhe", question), /0912-\*\*\*-\*\*\*，和這通來電的號碼不一樣/);
+  assert.match(contactBanner("azhe", { verifiedCaller: true }), /號碼一樣/);
+  assert.match(contactBanner("165", question), /不會真的打給/);
+
+  const ended = renderBranchStage({ ...session, answered: true, correct: true, selectedAnswer: 2 }, { callUi: { ...createCallUi(), view: "keypad" } });
+  assert.doesNotMatch(ended, /data-scene-action="phone-/, "no phone controls after the call ends");
+});
+
+test("each of the three questions rings from its own number", () => {
+  const byId = Object.fromEntries(bank.filter((item) => item.branchScenario).map((item) => [item.id, item]));
+  const ring = (question) => renderBranchStage({ qs: [question], index: 0, branchPath: [], branchFlow: true, answered: false, money: 400, interactionStage: "branch-ringing" });
+  assert.match(ring(byId.l5), /<strong>02 6609 4984<\/strong><span>臺北（留意偽冒風險）<\/span>/);
+  assert.match(ring(byId.l6), /<strong>未顯示號碼<\/strong>/);
+  assert.match(ring(byId.l6), /沒有顯示號碼/);
+  assert.match(ring(byId.l4), /熟人來電借錢 · 第 1 \/ 3 題/);
+  assert.match(ring({ ...byId.l4, verifiedCaller: true, caller: "阿哲" }), /<strong>阿哲<\/strong>/, "a saved contact shows the name");
+});
+
+test("the 即時字幕 switch hides captions and centres the phone; correct answers get a pop-up", () => {
+  const question = bank.find((item) => item.id === "l4");
+  const session = { qs: [question], index: 0, branchPath: [], branchFlow: true, answered: false, money: 400, callStartedAt: 1, interactionStage: "chat" };
+  const on = renderBranchStage(session, { captions: true });
+  assert.match(on, /data-layout="split"/);
+  assert.match(on, /data-scene-action="toggle-captions" aria-pressed="true"><svg[^>]*>.*?<\/svg><span>隱藏即時字幕/);
+  assert.match(on, /class="call-panel-captions"/);
+  const off = renderBranchStage(session, { captions: false });
+  assert.match(off, /class="call-sim is-active captions-off" data-layout="centered"/);
+  assert.match(off, /顯示即時字幕/);
+  assert.equal((off.match(/data-answer=/g) ?? []).length, 3, "choices stay available");
+  assert.equal(branchLayout(session, false), "centered");
+  assert.equal(branchLayout({ ...session, interactionStage: "branch-ringing" }, false), "centered", "ringing and the call share a layout, so answering does not move the screen");
+  assert.equal(branchLayout({ ...session, answered: true }, false), "split", "results keep the split layout");
+  const correct = renderCorrectAnswerModal({ money: 300 });
+  assert.match(correct, /答對了！你的錢保住了/);
+  assert.match(correct, /NT\$300/);
+  assert.match(correct, /data-scene-action="dismiss-correct-modal"/);
+  assert.match(renderWrongAnswerModal(100, { title: "答錯了！你的錢被騙走了" }), /答錯了！你的錢被騙走了/);
+});
+
+test("the phone-call practice uses 我上鉤了 for wrong answers and a looping GIF for bankruptcy", () => {
+  assert.equal(PHONE_CALL_STARTING_MONEY, 300);
+  let money = PHONE_CALL_STARTING_MONEY;
+  let last;
+  for (let i = 0; i < 3; i++) {
+    last = applyWrongAnswerPenalty(money);
+    money = last.money;
+  }
+  assert.equal(money, 0, "three wrong answers empty the wallet");
+  assert.equal(last.reachedZero, true);
+  const phone = renderBankruptcyModal(PHONE_CALL_BANKRUPT_IMAGE);
+  assert.match(phone, /你的現金被騙光了！！/);
+  assert.match(phone, /src="assets\/bankrupt-full\.gif"/);
+  assert.match(phone, /常常因為貧窮而感到虛弱/);
+  const wrong = renderWrongAnswerModal(100, { title: "答錯了！你的錢被騙走了", ...PHONE_CALL_WRONG_IMAGE });
+  assert.match(wrong, /src="assets\/hooked-meme\.jpg"/);
+  assert.match(wrong, /我上鉤了/);
+  assert.match(renderWrongAnswerModal(100), /src="assets\/wrong-answer-meme\.png"/, "other topics keep their wrong-answer picture");
+  assert.match(phone, /data-bankrupt-dismiss>知道了，返回大廳/);
+  assert.match(renderBankruptcyModal(), /src="assets\/bankrupt-meme\.png"/, "other topics keep their picture");
+});
+
+test("declining the same call twice counts as a safe, correct choice", () => {
+  const question = bank.find((item) => item.id === "l6");
+  const calls = ["l4", "l5", "l6"].map((id) => bank.find((item) => item.id === id));
+  const ringing = { qs: calls, index: 2, branchPath: [], branchFlow: true, answered: false, money: 300, interactionStage: "branch-ringing" };
+  const again = renderBranchStage({ ...ringing, declineCount: 1 });
+  assert.match(again, /對方又打來了！/);
+  assert.match(again, /未顯示號碼又打來第 2 次/);
+  assert.match(again, /也可以再按一次「拒絕」/);
+  assert.match(again, /來電中… · 第 2 次來電/);
+  assert.match(again, /data-stage-key="2:ringing:again"/);
+  assert.match(branchStageSpeech({ ...ringing, declineCount: 1 }), /再按一次拒絕/);
+  const passed = renderBranchStage({ ...ringing, answered: true, correct: true, selectedAnswer: question.answer, nextId: null, declineCount: 2, declinedCall: true });
+  assert.match(passed, /✓ 答對了/);
+  assert.match(passed, /連續兩次按「拒絕」，不接陌生來電/);
+  assert.match(passed, /如果接起來，安全的做法是/);
+  assert.match(passed, /未接來電 2 通/);
+  assert.match(passed, /你已拒接兩次/);
+  assert.match(branchStageSpeech({ ...ringing, answered: true, correct: true, selectedAnswer: question.answer, declinedCall: true }), /連續拒接兩次/);
+});
+
+test("台語 reading uses Taiwanese wording and reads phone numbers digit by digit", () => {
+  const calls = ["l4", "l5", "l6"].map((id) => bank.find((item) => item.id === id));
+  for (const question of calls) {
+    const taigi = taigiQuestions[question.id];
+    assert.ok(taigi, `${question.id} has Taiwanese wording`);
+    assert.equal(taigi.options.length, question.options.length);
+    assert.equal(taigi.branchResponses.length, question.branchResponses.length);
+    assert.doesNotMatch(Object.values(taigi).flat().join(""), /不要|是誰|給我|AI|[0-9]{3}/, "no Mandarin-only words or raw digits");
+  }
+  assert.equal(taigiDigits("0933 587 487"), "空九三三，五八七，四八七");
+  assert.equal(taigiDigits("02 6609 4984"), "空二，六六空九，四九八四");
+  const base = { qs: calls, branchPath: [], branchFlow: true, money: 300 };
+  const ring = branchStageSpeech({ ...base, index: 0, answered: false, interactionStage: "branch-ringing" }, { language: "taigi" });
+  assert.match(ring, /號碼是空九三三，五八七，四八七/);
+  assert.match(ring, /揤/);
+  const call = branchStageSpeech({ ...base, index: 0, answered: false, interactionStage: "chat" }, { language: "taigi" });
+  assert.match(call, /你會按怎做？一，/);
+  assert.match(branchCallSpeech(calls[0], "taigi"), /你臆看覓我是啥人/);
+  assert.match(branchCallSpeech(calls[0], "mandarin"), /猜猜我是誰/, "Mandarin keeps the original text");
+  assert.match(branchCallSpeech(calls[0], "hakka"), /猜猜我是誰/, "Hakka keeps the original text");
+  assert.match(branchStageSpeech({ ...base, index: 0, answered: true, correct: false, selectedAnswer: 0, interactionStage: "chat" }, { language: "taigi" }), /^\u2063?答毋著。/);
+  assert.match(branchStageSpeech({ ...base, index: 0, answered: false, interactionStage: "branch-ringing" }), /^有人打電話來了！/, "Mandarin narration unchanged");
+});
+
+test("all 台語 speech is rewritten from Mandarin into Taiwanese wording before it is sent", () => {
+  assert.equal(
+    toTaigiText("陌生人請你幫忙寵物投票。你會怎麼做？1，立刻點擊連結並輸入手機號碼與簡訊驗證碼，幫對方完成投票。"),
+    "生份人請你鬥相共替寵物投票。你會按怎做？一，隨揤連結，閣輸入手機號碼佮簡訊驗證碼，替對方投票。",
+  );
+  assert.equal(toTaigiText("答錯扣了新台幣100元，目前還有新台幣300元。"), "答毋著，扣新台幣一百箍，這馬猶有新台幣三百箍。");
+  assert.equal(toTaigiText("找到 2 / 5"), "揣著兩个，攏總五个");
+  assert.equal(toTaigiText("收到第 2 通自稱 LINE 官方客服的模擬視訊來電。"), "收著第二通自稱 LINE 官方客服的模擬視訊電話。");
+  assert.equal(toTaigiText("有疑問，打 165。"), "有疑問，敲一六五。");
+  assert.equal(toTaigiText("假購物網站找碴練習。"), "假購物網站揣毛病的練習。");
+  assert.match(toTaigiText("不要告訴別人，沒有人知道。"), /^毋通/, "fallback word rules for text outside the dictionary");
+  assert.equal(toTaigiText("怎麼辦？請按按鈕。"), "按怎？請揤鈕仔。", "word rules apply in one pass (按怎 is not turned into 揤怎)");
+  assert.equal(taigiNumber(990), "九百九十");
+  assert.equal(taigiNumber(1000), "一千");
+  assert.equal(taigiNumber(200), "兩百", "2 before 百 is 兩 in Taiwanese");
+  assert.equal(taigiNumber(22), "二十二");
+  assert.equal(toTaigiText("已過 2 / 3 關"), "已經過兩關，攏總三關");
+  assert.equal(taigiNumber(2, { beforeClassifier: true }), "兩");
+  assert.equal(toTaigiText(`${TAIGI_READY}阮老爸個人的代誌`), "阮老爸個人的代誌", "Taiwanese text from the phone practice is sent unchanged");
+  const call = bank.find((item) => item.id === "l4");
+  assert.ok(branchCallSpeech(call, "taigi").startsWith(TAIGI_READY), "phone practice marks its Taiwanese text");
+});
+
+test("after answering, the phone shows the call ended and the panel explains the result", () => {
+  const question = bank.find((item) => item.id === "l4");
+  const base = { qs: [question], index: 0, branchPath: [], branchFlow: true, answered: true, money: 300, interactionStage: "chat" };
+  const wrong = renderBranchStage({ ...base, correct: false, selectedAnswer: 0, nextId: "l5" });
+  assert.match(wrong, /class="call-sim is-ended"/);
+  assert.match(wrong, /通話結束/);
+  assert.match(wrong, /call-sim-panel wrong-answer-explanation/);
+  assert.match(wrong, /✗ 答錯了/);
+  assert.ok(wrong.includes(question.branchResponses[0]));
+  assert.ok(wrong.includes(question.options[question.answer]));
+  assert.match(wrong, /data-next>下一題/);
+  const right = renderBranchStage({ ...base, correct: true, selectedAnswer: 2, nextId: null });
+  assert.match(right, /✓ 答對了/);
+  assert.doesNotMatch(right, /wrong-answer-explanation/);
+  assert.match(right, /data-next>看練習結果/);
+  assert.match(right, /data-read/);
 });
 
 test("only LINE questions 1, 5, and 9 are active; question 9 uses chat actions instead of answer cards", () => {

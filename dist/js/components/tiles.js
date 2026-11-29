@@ -10,7 +10,12 @@ const paths = {
     '<path d="m6 3 4 5-3 3c2 4 3 5 7 7l3-3 5 4c-1 6-6 5-11 2C5 17 1 11 2 6z"/>',
   shop: '<path d="M4 7h16l-1 14H5L4 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>',
 };
+import { pixelIcon } from "./pixel-art.js?v=levels-2";
+
+// Pixel-art icons for the tiles (falls back to the line icons for anything not drawn).
 export function tileIcon(name) {
+  if (["award", "play", "grid", "review", "help", "line", "phone", "shop"].includes(name))
+    return `<span class="ios-tile-icon pixel-tile-icon" aria-hidden="true">${pixelIcon(name, { size: 4 })}</span>`;
   return `<span class="ios-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.grid}</svg></span>`;
 }
 export function tile({ title, description, icon, color, href, start }) {

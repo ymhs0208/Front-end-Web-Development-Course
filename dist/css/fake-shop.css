@@ -1,0 +1,820 @@
+/* Fake-shop spot-the-scam module. Loaded last; scales with the site's text-size variables.
+   The fictional brand uses teal so it is not mistaken for a real shopping platform. */
+.shop-page .exercise-shell {
+  max-width: 860px;
+  margin: 0 auto;
+}
+.shop-task {
+  margin: 16px 0;
+}
+.shop-task h1 {
+  font-size: var(--title-font, 36px);
+  line-height: 1.3;
+  margin: 4px 0 8px;
+}
+.shop-task p {
+  font-size: var(--read-font, 26px);
+  margin: 0 0 8px;
+}
+.shop-kicker {
+  color: #4b3a63;
+  font-weight: 700;
+}
+.shop-counter {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 2px solid #603595;
+  border-radius: 999px;
+  background: #fff;
+}
+
+/* Feedback after a tap; empty status box keeps the live region stable. */
+.shop-feedback:empty {
+  display: none;
+}
+.shop-feedback {
+  margin: 12px 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 3px solid #8c8098;
+  background: #fff;
+  font-size: var(--read-font, 26px);
+}
+.shop-feedback strong {
+  display: block;
+}
+.shop-feedback p {
+  margin: 4px 0 0;
+}
+.shop-feedback.is-flag {
+  border-color: #b42318;
+  background: #fff1f0;
+}
+.shop-feedback.is-ok {
+  border-color: #2f6b3a;
+  background: #effaf1;
+}
+.shop-feedback.is-hint {
+  border-color: #603595;
+  background: #f5eeff;
+}
+
+/* Simulated device frame. */
+.shop-device {
+  margin: 16px 0;
+  padding: 12px;
+  border: 3px solid #4a4a4a;
+  border-radius: 22px;
+  background: #f3f5f5;
+  display: grid;
+  gap: 10px;
+}
+.shop-device-sms {
+  background: #eef1f6;
+}
+.shop-sim-label {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #222;
+  color: #fff;
+  font-size: max(20px, calc(var(--read-font, 26px) * 0.75));
+  font-weight: 700;
+  text-align: center;
+}
+.shop-part-section {
+  margin: 8px 0 0;
+  font-weight: 700;
+  font-size: var(--read-font, 26px);
+  color: #333;
+}
+.shop-part-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #0f766e;
+  color: #fff;
+  font-size: var(--read-font, 26px);
+}
+.shop-hero-icon {
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+/* Every clickable detail is a full-width button with a large touch target. */
+.shop-spot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 2px solid #b8b8b8;
+  border-radius: 14px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: var(--read-font, 26px);
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+button.shop-spot:hover {
+  border-color: #603595;
+  box-shadow: 0 0 0 3px #e7dbf7;
+}
+.shop-part-url {
+  background: #e4e7e7;
+  border-radius: 14px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.shop-part-price {
+  color: #b42318;
+  font-weight: 800;
+}
+.shop-part-alert {
+  background: #fff7d6;
+  font-weight: 700;
+}
+.shop-part-review {
+  color: #6b4e00;
+}
+.shop-part-chat,
+.shop-part-sms {
+  border-radius: 6px 22px 22px 22px;
+  max-width: 92%;
+}
+.shop-part-sms {
+  background: #fff;
+}
+.shop-chat-who {
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 700;
+}
+.shop-part-system {
+  background: #e6f4f2;
+  border-style: dashed;
+  border-color: #0f766e;
+}
+.shop-part-sms-meta {
+  background: transparent;
+  border-style: dashed;
+  color: #333;
+}
+.shop-part-form {
+  background: #fff;
+  border-style: dashed;
+  border-color: #666;
+}
+.shop-spot-badge {
+  margin-left: auto;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: max(20px, calc(var(--read-font, 26px) * 0.8));
+  white-space: nowrap;
+}
+.shop-spot.is-flag {
+  border: 4px solid #b42318;
+  background: #fff1f0;
+}
+.shop-spot.is-flag .shop-spot-badge {
+  background: #b42318;
+  color: #fff;
+}
+.shop-spot.is-ok {
+  border: 4px solid #2f6b3a;
+  background: #effaf1;
+}
+.shop-spot.is-ok .shop-spot-badge {
+  background: #2f6b3a;
+  color: #fff;
+}
+.shop-spot.is-hint {
+  border: 4px dashed #603595;
+  animation: shop-hint 1.2s ease-in-out infinite alternate;
+}
+.shop-spot.is-hint .shop-spot-badge {
+  background: #603595;
+  color: #fff;
+}
+@keyframes shop-hint {
+  to {
+    box-shadow: 0 0 0 8px #d9c6f2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-spot.is-hint {
+    animation: none;
+    box-shadow: 0 0 0 6px #d9c6f2;
+  }
+}
+
+/* Actions and choices. */
+.shop-actions {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+.shop-actions button,
+.shop-result .answer-actions button,
+.shop-complete .answer-actions button {
+  min-height: 64px;
+  font-size: var(--choice-font, 28px);
+}
+.shop-all-found {
+  margin: 0;
+  font-size: var(--read-font, 26px);
+  font-weight: 700;
+  color: #2f6b3a;
+}
+.shop-choices {
+  display: grid;
+  gap: 12px;
+}
+.shop-choice {
+  font-size: var(--choice-font, 28px);
+  text-align: left;
+}
+
+/* Result: found / missed list. */
+.shop-flag-summary h2 {
+  font-size: var(--read-font, 26px);
+}
+.shop-flag-list,
+.shop-summary {
+  list-style: none;
+  margin: 8px 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.shop-flag-list li,
+.shop-summary li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 3px solid #2f6b3a;
+  background: #effaf1;
+  font-size: var(--read-font, 26px);
+  text-align: left;
+}
+.shop-flag-list li.is-missed {
+  border-color: #8a5a00;
+  background: #fff7e0;
+}
+.shop-summary li {
+  border-color: #8c8098;
+  background: #fff;
+}
+.shop-modal-loss {
+  font-size: calc(var(--title-font, 36px) * 1.1);
+  font-weight: 800;
+  margin: 8px 0;
+}
+
+@media (min-width: 761px) {
+  .shop-actions {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .shop-all-found {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Shared LINE styles use small text for these; keep them readable here. */
+.shop-result .line-scene-result,
+.shop-modal .bankrupt-dialog p:not(.bankrupt-kicker) {
+  font-size: var(--read-font, 26px);
+  line-height: 1.5;
+}
+.shop-modal .bankrupt-dialog h2 {
+  font-size: var(--title-font, 36px);
+}
+.shop-flag-list li {
+  display: block;
+  font-weight: 700;
+}
+.shop-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shop-task h1 + p {
+  font-weight: 700;
+}
+
+/* ---- Product-page layout for the fictional platforms 「mama」 and 「嗨皮」 ----
+   Brand colours are deliberately different from real shopping platforms. */
+.shop-site {
+  --brand: #7b2d8e;
+  --brand-soft: #f6ecf9;
+  --price: #c2255c;
+  background: #fff;
+  padding: 0 0 12px;
+  overflow: hidden;
+  gap: 0;
+}
+.shop-site-haipi {
+  --brand: #d9480f;
+  --brand-soft: #fff4e6;
+  --price: #d9480f;
+}
+.shop-site > .shop-sim-label {
+  border-radius: 0;
+}
+.shop-brandbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px;
+  background: var(--brand);
+  color: #fff;
+}
+.shop-logo {
+  font-size: calc(var(--title-font, 36px) * 0.9);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.shop-logo small {
+  margin-left: 4px;
+  font-size: 0.5em;
+  font-weight: 700;
+}
+.shop-search {
+  flex: 1 1 160px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #666;
+  font-size: max(20px, calc(var(--read-font, 26px) * 0.75));
+}
+.shop-site > .shop-part-url {
+  margin: 10px 12px 0;
+  width: auto;
+}
+.shop-product {
+  display: grid;
+  gap: 14px;
+  padding: 12px;
+}
+.shop-media-main {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  max-height: 320px;
+  margin: 0 auto;
+  width: 100%;
+  border-radius: 14px;
+  background: #f7f7f7;
+}
+.shop-media-main svg {
+  width: 70%;
+  height: auto;
+}
+.shop-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.shop-thumbs span {
+  width: 56px;
+  height: 56px;
+  padding: 4px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background: #f7f7f7;
+}
+.shop-thumbs span.is-active {
+  border-color: var(--brand);
+}
+.shop-thumbs svg {
+  width: 100%;
+  height: 100%;
+}
+.shop-info {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.shop-part-name {
+  margin: 0;
+  font-size: var(--title-font, 36px);
+  line-height: 1.3;
+}
+.shop-site .shop-part-promo {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 800;
+}
+.shop-part-price {
+  background: #fafafa;
+  color: #222;
+  font-weight: 400;
+  align-items: baseline;
+}
+.shop-price-badge {
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--price);
+  color: #fff;
+  font-weight: 800;
+}
+.shop-price-original {
+  color: #555;
+}
+.shop-price-sale {
+  flex-basis: 100%;
+  color: var(--price);
+  font-size: calc(var(--title-font, 36px) * 1.25);
+  font-weight: 900;
+  line-height: 1.1;
+}
+.shop-part-row {
+  background: #fff;
+}
+.shop-row-label {
+  min-width: 3em;
+  color: #555;
+}
+.shop-row-value {
+  font-weight: 700;
+}
+.shop-buy-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.shop-buy-buttons span {
+  display: grid;
+  place-items: center;
+  min-height: 60px;
+  padding: 6px;
+  border-radius: 10px;
+  font-size: var(--read-font, 26px);
+  font-weight: 800;
+  text-align: center;
+}
+.shop-buy-cart {
+  border: 3px solid var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.shop-buy-now {
+  background: var(--brand);
+  color: #fff;
+}
+.shop-below {
+  display: grid;
+  gap: 10px;
+  margin: 4px 12px 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f1f3f5;
+}
+.shop-site .shop-chat-who {
+  background: var(--brand);
+}
+.shop-site .shop-part-system {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+@media (min-width: 761px) {
+  .shop-product {
+    grid-template-columns: minmax(220px, 2fr) 3fr;
+    align-items: start;
+  }
+}
+@media (max-width: 520px) {
+  .shop-search {
+    display: none;
+  }
+}
+
+/* Product photo, title, seller card and buy buttons are tappable spots too. */
+.shop-spot.shop-part-image {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 8px;
+  background: #fff;
+}
+.shop-part-image .shop-spot-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.shop-spot.shop-part-name {
+  border-color: transparent;
+  font-weight: 800;
+}
+.shop-part-seller {
+  flex-wrap: nowrap;
+  background: #fafafa;
+}
+.shop-seller-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--brand-soft, #eee);
+  font-size: 28px;
+}
+.shop-seller-text {
+  display: grid;
+  min-width: 0;
+}
+.shop-seller-text small {
+  color: #555;
+  font-size: max(20px, calc(var(--read-font, 26px) * 0.85));
+}
+.shop-spot.shop-part-review {
+  background: #fffbea;
+}
+.shop-spot.shop-part-buttons {
+  padding: 8px;
+}
+.shop-part-buttons .shop-buy-buttons {
+  flex: 1 1 100%;
+}
+.shop-part-buttons .shop-spot-badge {
+  margin-left: 0;
+}
+
+/* A small "pop" when a spot is revealed, so every tap feels answered. */
+.shop-spot.is-flag .shop-spot-badge,
+.shop-spot.is-ok .shop-spot-badge {
+  animation: shop-pop 0.35s ease-out;
+}
+.shop-spot.is-flag {
+  animation: shop-shake 0.4s ease-in-out;
+}
+@keyframes shop-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes shop-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-spot.is-flag,
+  .shop-spot.is-flag .shop-spot-badge,
+  .shop-spot.is-ok .shop-spot-badge {
+    animation: none;
+  }
+}
+
+/* Wrong-answer pop-up: what you picked, why it fails, and the safe choice. */
+.shop-modal .bankrupt-dialog {
+  text-align: left;
+}
+.shop-modal .bankrupt-dialog h2,
+.shop-modal .shop-modal-loss {
+  text-align: center;
+}
+.shop-modal-box {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 6px solid #888;
+  border-radius: 10px;
+  background: #f5f5f5;
+}
+.shop-modal .bankrupt-dialog .shop-modal-box p {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+.shop-modal-tag {
+  font-size: max(18px, calc(var(--read-font, 26px) * 0.75));
+  font-weight: 800;
+  color: #555;
+}
+.shop-modal-box.is-wrong {
+  border-color: #8c8098;
+}
+.shop-modal-box.is-why {
+  border-color: #b42318;
+  background: #fff1f0;
+}
+.shop-modal-box.is-why .shop-modal-tag {
+  color: #b42318;
+}
+.shop-modal-box.is-safe {
+  border-color: #2f6b3a;
+  background: #effaf1;
+}
+.shop-modal-box.is-safe .shop-modal-tag {
+  color: #2f6b3a;
+}
+.shop-modal .bankrupt-dialog .shop-modal-note {
+  color: #555;
+  text-align: center;
+  font-size: max(18px, calc(var(--read-font, 26px) * 0.8));
+}
+.shop-modal .bankrupt-dialog button {
+  width: 100%;
+}
+
+/* Floating explanation after tapping a spot: pinned to the bottom of the
+   screen so it is never scrolled out of view. */
+.shop-tip-pop {
+  position: fixed;
+  z-index: 900;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(calc(100% - 32px), 760px);
+  max-height: 50dvh;
+  overflow-y: auto;
+  margin: 0;
+  border-width: 4px;
+  box-shadow: 0 12px 40px #0004;
+  transform: translateX(-50%);
+  animation: shop-tip-in 0.25s ease-out;
+}
+.shop-tip-text {
+  flex: 1;
+  min-width: 0;
+}
+.shop-tip-pop.is-flag strong {
+  color: #b42318;
+}
+.shop-tip-pop.is-ok strong {
+  color: #2f6b3a;
+}
+.shop-tip-text small {
+  display: block;
+  margin-top: 6px;
+  color: #555;
+  font-size: max(18px, calc(var(--read-font, 26px) * 0.75));
+  font-weight: 700;
+}
+.shop-tip-close {
+  flex: none;
+  min-height: 56px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #333;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.shop-tip-pop.is-flag .shop-tip-close {
+  background: #b42318;
+}
+.shop-tip-pop.is-ok .shop-tip-close {
+  background: #2f6b3a;
+}
+/* Leave room so the pop-up never covers the last buttons on the page. */
+.shop-task ~ .shop-actions {
+  padding-bottom: 200px;
+}
+@keyframes shop-tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@media (max-width: 520px) {
+  .shop-tip-pop {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-tip-pop {
+    animation: none;
+  }
+}
+
+/* Wallet reminder (shop version): picture + money pill, reasons beside it. */
+.shop-modal .bankrupt-kicker {
+  text-align: center;
+  font-size: max(18px, calc(var(--read-font, 26px) * 0.7));
+}
+.shop-modal .wrong-answer-dialog {
+  width: min(100%, 980px);
+}
+.shop-modal-layout {
+  display: grid;
+  gap: 8px 22px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.shop-modal .wrong-answer-image-row {
+  margin: 4px auto 0;
+}
+.shop-modal .wrong-answer-image-row img {
+  max-height: 46dvh;
+  border-radius: 12px;
+}
+.shop-modal-reasons .shop-modal-box:first-child {
+  margin-top: 0;
+}
+@media (min-width: 761px) {
+  .shop-modal-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* Result page: every option with its verdict and reason. */
+.shop-option-reviews h2 {
+  margin: 24px 0 10px;
+}
+.shop-option-reviews ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shop-option-review {
+  padding: 12px 16px;
+  border: 2px solid #ddd;
+  border-left-width: 8px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: var(--read-font, 26px);
+}
+.shop-option-review.is-wrong {
+  border-color: #f1c4c0;
+  border-left-color: #b42318;
+  background: #fff6f5;
+}
+.shop-option-review.is-right {
+  border-color: #c4e3ca;
+  border-left-color: #2f6b3a;
+  background: #effaf1;
+}
+.shop-option-review.is-picked {
+  border-width: 4px;
+  border-left-width: 8px;
+}
+.shop-option-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.shop-option-mark {
+  font-weight: 900;
+}
+.is-wrong .shop-option-mark {
+  color: #b42318;
+}
+.is-right .shop-option-mark {
+  color: #2f6b3a;
+}
+.shop-option-picked {
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #333;
+  color: #fff;
+  font-size: max(18px, calc(var(--read-font, 26px) * 0.75));
+  font-weight: 800;
+}
+.shop-option-review p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+.shop-result .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

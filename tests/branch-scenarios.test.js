@@ -33,17 +33,17 @@ function safeVerifiedPath() {
       correct: true,
     },
     {
+      nodeId: "l5",
+      questionId: "l5",
+      optionIndex: 2,
+      optionText: byId.get("l5").options[2],
+      correct: true,
+    },
+    {
       nodeId: "l6",
       questionId: "l6",
       optionIndex: 0,
       optionText: byId.get("l6").options[0],
-      correct: true,
-    },
-    {
-      nodeId: "l7",
-      questionId: "l7",
-      optionIndex: 0,
-      optionText: byId.get("l7").options[0],
       correct: true,
     },
   ];
@@ -86,6 +86,15 @@ test("every node is reachable from the start and every path terminates without a
   assert.ok(longestPath <= 8);
 });
 
+test("the phone-call practice is three questions in a fixed order, one number each", () => {
+  assert.deepEqual(branchNodes.map((question) => question.id), ["l4", "l5", "l6"]);
+  assert.deepEqual(byId.get("l4").next, ["l5", "l5", "l5"]);
+  assert.deepEqual(byId.get("l5").next, ["l6", "l6", "l6"]);
+  assert.deepEqual(byId.get("l6").next, [null, null, null]);
+  assert.deepEqual(branchNodes.map((question) => question.callerNumber), ["0933 587 487", "02 6609 4984", "未顯示號碼"]);
+  assert.equal(byId.get("l5").callerLocation, "臺北（留意偽冒風險）");
+});
+
 test("branch mode starts at the root while LINE and random practice use only questions 1, 5, and 9", () => {
   const scenario = branchScenarios[0];
   const branchStart = selectQuestions(bank, [], scenario.mode);
@@ -100,7 +109,7 @@ test("branch mode starts at the root while LINE and random practice use only que
 });
 
 test("the replacement quiz contains the nine supplied LINE scam scenarios", () => {
-  const regular = bank.filter((question) => !question.branchScenario);
+  const regular = bank.filter((question) => !question.branchScenario && question.type === "line");
   assert.equal(regular.length, 9);
   assert.deepEqual(regular.map((question) => question.id).sort(), Array.from({ length: 9 }, (_, i) => `line-scam-${i + 1}`).sort());
   assert.ok(regular.every((question) => question.type === "line" && question.options.length === 3));
@@ -152,14 +161,16 @@ test("all mode includes the three active LINE questions without branch-only node
   assert.ok(selected.every((question) => !question.branchScenario));
 });
 
-test("the practice page exposes the branch scenario entry", () => {
-  assert.match(practice(), /data-start="borrow-branch"/);
-  assert.match(practice(), /熟人借錢分支/);
-  assert.match(practice(), /data-start="line"/);
-  assert.match(practice(), /第 1、5、9 題/);
-  assert.match(practice(), /3 題完整練習/);
-  assert.match(practice(), /data-start="random"/);
-  assert.match(practice(), /答錯扣 NT\$100/);
+test("the practice page opens a level map for each theme", () => {
+  const markup = practice();
+  assert.match(markup, /href="#levels-line"/);
+  assert.match(markup, /href="#levels-call"/);
+  assert.match(markup, /href="#levels-shop"/);
+  assert.match(markup, /熟人來電借錢/);
+  assert.match(markup, /一關一題/);
+  assert.match(markup, /data-start="random"/);
+  assert.match(markup, /答錯扣 NT\$100/);
+  assert.doesNotMatch(markup, /星/);
 });
 
 test("VaultTraining exposes scenario history and accepts the branch start mode", () => {
@@ -216,14 +227,14 @@ test("an answered branch node restores its selected answer and next target", () 
       selectedAnswer: 0,
       branchPath: [firstStep],
       branchFlow: true,
-      nextId: "l8",
+      nextId: "l5",
     },
     bank,
   );
   assert.equal(draft.branchFlow, true);
   assert.equal(draft.branchScenario, "familiar-new-account");
   assert.equal(draft.selectedAnswer, 0);
-  assert.equal(draft.nextId, "l8");
+  assert.equal(draft.nextId, "l5");
   assert.deepEqual(draft.branchPath, [firstStep]);
 
   const invalid = validateDraft(
@@ -283,7 +294,7 @@ test("a completed scenario is stored locally, retrieved as a copy, and emitted a
     const result = recordScenarioResult({
       scenarioId: "familiar-new-account",
       path: safeVerifiedPath(),
-      endingId: "verified-stopped-reported",
+      endingId: "hidden-number-verified",
       score: 3,
       maxScore: 3,
       completedAt: 1234,
@@ -291,7 +302,7 @@ test("a completed scenario is stored locally, retrieved as a copy, and emitted a
     assert.equal(result.scenarioId, "familiar-new-account");
     assert.equal(result.path.length, 3);
     assert.equal(result.path[0].optionText, byId.get("l4").options[2]);
-    assert.equal(result.endingId, "verified-stopped-reported");
+    assert.equal(result.endingId, "hidden-number-verified");
     assert.equal(result.score, 3);
     assert.equal(result.maxScore, 3);
     assert.equal(events.at(-1).type, "vault:scenario-result-saved");
