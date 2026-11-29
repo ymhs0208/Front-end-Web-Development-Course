@@ -1,7 +1,7 @@
 import {
   activeLineQuestionIds,
   branchScenarios,
-} from "../data/questions.js?v=nav-2";
+} from "../data/questions.js?v=nav-3";
 
 export function shuffle(a) {
   const out = [...a];

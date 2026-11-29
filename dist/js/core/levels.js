@@ -1,6 +1,6 @@
 // Level progress: each practice theme is three levels (one question each), unlocked in order.
 // The wallet carries over between a theme's levels, and the result is graded by the money left.
-import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=nav-2";
+import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=nav-3";
 
 export const LEVEL_COUNT = 3;
 const KEY = "vault-levels-v1";

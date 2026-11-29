@@ -1,7 +1,7 @@
-import { $ } from "../core/dom.js?v=nav-2";
-import { compactOptions } from "../data/compact-options.js?v=nav-2";
-import { branchCallerAvatar } from "./branch-chat.js?v=nav-2";
-import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=nav-2";
+import { $ } from "../core/dom.js?v=nav-3";
+import { compactOptions } from "../data/compact-options.js?v=nav-3";
+import { branchCallerAvatar } from "./branch-chat.js?v=nav-3";
+import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=nav-3";
 
 export function focusText(session) {
   const q = session.qs[session.index];

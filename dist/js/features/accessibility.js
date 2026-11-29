@@ -1,9 +1,9 @@
-import { pageNarration } from "./page-narration.js?v=nav-2";
-import { $ } from "../core/dom.js?v=nav-2";
-import { getState, updateSettings } from "../core/store.js?v=nav-2";
-import { toast } from "../components/notifications.js?v=nav-2";
-import { createTaiwaneseSpeech } from "./taiwanese-tts.js?v=nav-2";
-import { createHakkaSpeech } from "./hakka-tts.js?v=nav-2";
+import { pageNarration } from "./page-narration.js?v=nav-3";
+import { $ } from "../core/dom.js?v=nav-3";
+import { getState, updateSettings } from "../core/store.js?v=nav-3";
+import { toast } from "../components/notifications.js?v=nav-3";
+import { createTaiwaneseSpeech } from "./taiwanese-tts.js?v=nav-3";
+import { createHakkaSpeech } from "./hakka-tts.js?v=nav-3";
 function updateReadButton(state) {
   if (typeof document?.querySelectorAll !== "function") return;
   document.querySelectorAll("[data-read], #pageReadBtn").forEach((button) => {

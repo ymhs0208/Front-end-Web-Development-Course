@@ -1,5 +1,5 @@
-import { $ } from "../core/dom.js?v=nav-2";
-import { WRONG_ANSWER_PENALTY } from "../core/money.js?v=nav-2";
+import { $ } from "../core/dom.js?v=nav-3";
+import { WRONG_ANSWER_PENALTY } from "../core/money.js?v=nav-3";
 import {
   allFlagsFound,
   createShopSession,
@@ -11,15 +11,15 @@ import {
   tapSpot,
   useHint,
   validateShopSession,
-} from "../core/shop-engine.js?v=nav-2";
-import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=nav-2";
-import { flagIds, shopPlatforms } from "../data/shop-scenarios.js?v=nav-2";
-import { getState, recordResult, recordShopResult } from "../core/store.js?v=nav-2";
-import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelMiss, recordLevelResult } from "../core/levels.js?v=nav-2";
-import { renderMoneyBar } from "./branch-chat.js?v=nav-2";
-import { escapeHtml } from "./line-chat.js?v=nav-2";
-import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=nav-2";
-import { toast } from "../components/notifications.js?v=nav-2";
+} from "../core/shop-engine.js?v=nav-3";
+import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=nav-3";
+import { flagIds, shopPlatforms } from "../data/shop-scenarios.js?v=nav-3";
+import { getState, recordResult, recordShopResult } from "../core/store.js?v=nav-3";
+import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelMiss, recordLevelResult } from "../core/levels.js?v=nav-3";
+import { renderMoneyBar } from "./branch-chat.js?v=nav-3";
+import { escapeHtml } from "./line-chat.js?v=nav-3";
+import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=nav-3";
+import { toast } from "../components/notifications.js?v=nav-3";
 
 const SESSION_KEY = "vault-shop-session-v1";
 

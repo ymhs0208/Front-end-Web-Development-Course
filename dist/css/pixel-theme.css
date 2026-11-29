@@ -1650,3 +1650,23 @@ body.pixel-theme .exercise-hud .branch-money-icon {
   .is-speech-loading::after { animation: none; content: "…"; }
   .nav-back { transition: none; }
 }
+
+/* 回首頁 sign is an important button: shadow, lift on hover, sink on press (like 開始闖關). */
+body.pixel-theme .header-brand,
+body.pixel-theme[data-text-size] .header-brand {
+  box-shadow: 4px 4px 0 var(--px-ink) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+@media (hover: hover) {
+  body.pixel-theme .header-brand:hover,
+  body.pixel-theme[data-text-size] .header-brand:hover {
+    transform: translate(-2px, -2px) !important;
+    background-color: #ffdd66 !important;
+    box-shadow: 6px 6px 0 var(--px-ink) !important;
+  }
+}
+body.pixel-theme .header-brand:active,
+body.pixel-theme[data-text-size] .header-brand:active {
+  transform: translate(4px, 4px) !important;
+  box-shadow: 0 0 0 var(--px-ink) !important;
+}

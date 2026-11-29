@@ -1,6 +1,6 @@
-import { bank } from "../data/questions.js?v=nav-2";
-import { LEVEL_COUNT, clearLevelEvent, getLevelProgress, gradeFor, levelState, levelThemes } from "../core/levels.js?v=nav-2";
-import { pixelIcon } from "../components/pixel-art.js?v=nav-2";
+import { bank } from "../data/questions.js?v=nav-3";
+import { LEVEL_COUNT, clearLevelEvent, getLevelProgress, gradeFor, levelState, levelThemes } from "../core/levels.js?v=nav-3";
+import { pixelIcon } from "../components/pixel-art.js?v=nav-3";
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);

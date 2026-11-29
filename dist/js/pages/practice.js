@@ -1,4 +1,4 @@
-import { tile } from "../components/tiles.js?v=nav-2";
+import { tile } from "../components/tiles.js?v=nav-3";
 
 // Each theme opens its level map (three levels, unlocked in order). 隨機練習 stays a quick 3-question run.
 export function practice() {

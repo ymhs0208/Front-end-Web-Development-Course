@@ -1,5 +1,5 @@
-import { STARTING_MONEY, applyWrongAnswerPenalty } from "./money.js?v=nav-2";
-import { flagIds, shopScenes } from "../data/shop-scenarios.js?v=nav-2";
+import { STARTING_MONEY, applyWrongAnswerPenalty } from "./money.js?v=nav-3";
+import { flagIds, shopScenes } from "../data/shop-scenarios.js?v=nav-3";
 
 // Pure state transitions for the fake-shop module: no DOM or storage access.
 // Stages: "find" (spot suspicious details) → "decide" (choose an action) → "result".

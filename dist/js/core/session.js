@@ -1,6 +1,6 @@
 // Keep an in-progress exercise through refreshes without recording answers twice.
-import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=nav-2";
-import { activeLineQuestionIds } from "../data/questions.js?v=nav-2";
+import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=nav-3";
+import { activeLineQuestionIds } from "../data/questions.js?v=nav-3";
 const KEY = "vault-exercise-v1";
 export function validateDraft(draft, questions) {
   const maxQuestions = draft?.branchFlow === true ? 8 : 3;

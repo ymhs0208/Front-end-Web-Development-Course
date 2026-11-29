@@ -1,4 +1,4 @@
-import { taigiDictionary, taigiTemplates, taigiWordRules } from "../data/taigi-dictionary.js?v=nav-2";
+import { taigiDictionary, taigiTemplates, taigiWordRules } from "../data/taigi-dictionary.js?v=nav-3";
 
 // Text that is already written in Taiwanese starts with this invisible marker and is sent as-is.
 export const TAIGI_READY = "⁣";

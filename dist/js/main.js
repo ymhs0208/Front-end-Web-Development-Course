@@ -1,13 +1,13 @@
-import { toast } from "./components/notifications.js?v=nav-2";
-import { loadState, resetProgress } from "./core/store.js?v=nav-2";
-import { createRouter } from "./core/router.js?v=nav-2";
-import { initAccessibility } from "./features/accessibility.js?v=nav-2";
-import { createExerciseController } from "./features/exercise.js?v=nav-2";
-import { initIntegration } from "./features/integration.js?v=nav-2";
-import { exportProgress } from "./features/export.js?v=nav-2";
-import { resetAllLevels, resetLevels } from "./core/levels.js?v=nav-2";
-import { initPointerFx } from "./features/pointer-fx.js?v=nav-2";
-import { createShopController } from "./features/fake-shop.js?v=nav-2";
+import { toast } from "./components/notifications.js?v=nav-3";
+import { loadState, resetProgress } from "./core/store.js?v=nav-3";
+import { createRouter } from "./core/router.js?v=nav-3";
+import { initAccessibility } from "./features/accessibility.js?v=nav-3";
+import { createExerciseController } from "./features/exercise.js?v=nav-3";
+import { initIntegration } from "./features/integration.js?v=nav-3";
+import { exportProgress } from "./features/export.js?v=nav-3";
+import { resetAllLevels, resetLevels } from "./core/levels.js?v=nav-3";
+import { initPointerFx } from "./features/pointer-fx.js?v=nav-3";
+import { createShopController } from "./features/fake-shop.js?v=nav-3";
 
 loadState(toast);
 let router;

@@ -1,11 +1,11 @@
-import { $ } from "./dom.js?v=nav-2";
-import { home } from "../pages/home.js?v=nav-2";
-import { practice } from "../pages/practice.js?v=nav-2";
-import { mistakePage } from "../pages/mistakes.js?v=nav-2";
-import { rewardsPage } from "../pages/rewards.js?v=nav-2";
-import { levelsPage } from "../pages/levels.js?v=nav-2";
-import { guide } from "../pages/guide.js?v=nav-2";
-import { stopSpeech } from "../features/accessibility.js?v=nav-2";
+import { $ } from "./dom.js?v=nav-3";
+import { home } from "../pages/home.js?v=nav-3";
+import { practice } from "../pages/practice.js?v=nav-3";
+import { mistakePage } from "../pages/mistakes.js?v=nav-3";
+import { rewardsPage } from "../pages/rewards.js?v=nav-3";
+import { levelsPage } from "../pages/levels.js?v=nav-3";
+import { guide } from "../pages/guide.js?v=nav-3";
+import { stopSpeech } from "../features/accessibility.js?v=nav-3";
 export function createRouter(exercise, shop) {
   // The screen before the current one (used by 返回 on 使用說明 / 我的成績).
   let currentHash = location.hash || "#home";

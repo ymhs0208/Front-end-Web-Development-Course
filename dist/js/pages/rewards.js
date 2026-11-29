@@ -1,9 +1,9 @@
-import { bank } from "../data/questions.js?v=nav-2";
-import { getState } from "../core/store.js?v=nav-2";
-import { getRewards } from "../core/rewards.js?v=nav-2";
-import { LEVEL_COUNT, getLevelProgress, gradeFor, levelThemes } from "../core/levels.js?v=nav-2";
-import { rewardBadges } from "../components/badges.js?v=nav-2";
-import { pixelIcon } from "../components/pixel-art.js?v=nav-2";
+import { bank } from "../data/questions.js?v=nav-3";
+import { getState } from "../core/store.js?v=nav-3";
+import { getRewards } from "../core/rewards.js?v=nav-3";
+import { LEVEL_COUNT, getLevelProgress, gradeFor, levelThemes } from "../core/levels.js?v=nav-3";
+import { rewardBadges } from "../components/badges.js?v=nav-3";
+import { pixelIcon } from "../components/pixel-art.js?v=nav-3";
 
 function themeCard(theme) {
   const progress = getLevelProgress(theme.id);

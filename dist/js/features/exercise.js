@@ -1,7 +1,7 @@
-import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelMiss, recordLevelResult, resetLevels } from "../core/levels.js?v=nav-2";
-import { toast } from "../components/notifications.js?v=nav-2";
-import { completionCard } from "../components/completion.js?v=nav-2";
-import { renderFocusExercise } from "./focus-reader.js?v=nav-2";
+import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelMiss, recordLevelResult, resetLevels } from "../core/levels.js?v=nav-3";
+import { toast } from "../components/notifications.js?v=nav-3";
+import { completionCard } from "../components/completion.js?v=nav-3";
+import { renderFocusExercise } from "./focus-reader.js?v=nav-3";
 import {
   renderBankruptcyModal,
   branchCallSpeech as branchCallSpeechFor,
@@ -15,21 +15,21 @@ import {
   renderCorrectAnswerModal,
   renderMoneyBar,
   renderWrongAnswerModal,
-} from "./branch-chat.js?v=nav-2";
-import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=nav-2";
-import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, applyWrongAnswerPenalty } from "../core/money.js?v=nav-2";
-import { compactOptions } from "../data/compact-options.js?v=nav-2";
-import { $ } from "../core/dom.js?v=nav-2";
-import { bank, types } from "../data/questions.js?v=nav-2";
+} from "./branch-chat.js?v=nav-3";
+import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=nav-3";
+import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, applyWrongAnswerPenalty } from "../core/money.js?v=nav-3";
+import { compactOptions } from "../data/compact-options.js?v=nav-3";
+import { $ } from "../core/dom.js?v=nav-3";
+import { bank, types } from "../data/questions.js?v=nav-3";
 import {
   getState,
   recordResult,
   recordScenarioResult,
-} from "../core/store.js?v=nav-2";
-import { selectQuestions } from "../core/engine.js?v=nav-2";
-import { restoreSession, saveSession } from "../core/session.js?v=nav-2";
-import { say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=nav-2";
-import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=nav-2";
+} from "../core/store.js?v=nav-3";
+import { selectQuestions } from "../core/engine.js?v=nav-3";
+import { restoreSession, saveSession } from "../core/session.js?v=nav-3";
+import { say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=nav-3";
+import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=nav-3";
 export function createExerciseController({ refresh }) {
   let session = restoreSession(bank);
   let lastFocusSpeech = "";
