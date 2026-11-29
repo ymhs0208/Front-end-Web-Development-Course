@@ -1,4 +1,4 @@
-import { STARTING_MONEY, applyWrongAnswerPenalty } from "./money.js?v=job-9-4";
+import { STARTING_MONEY, applyWrongAnswerPenalty } from "./money.js?v=levels-2";
 import { flagIds, shopScenes } from "../data/shop-scenarios.js?v=shop-7";
 
 // Pure state transitions for the fake-shop module: no DOM or storage access.
@@ -165,5 +165,6 @@ export function validateShopSession(raw, questions) {
     modalOpen: raw.stage === "result" && raw.modalOpen === true,
     complete: raw.complete === true && raw.stage === "result",
     results: structuredClone(raw.results),
+    level: Number.isInteger(raw.level) && raw.level >= 1 && raw.level <= 3 && raw.ids.length === 1 ? raw.level : null,
   };
 }

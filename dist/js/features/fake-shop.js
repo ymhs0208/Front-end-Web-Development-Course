@@ -1,5 +1,5 @@
 import { $ } from "../core/dom.js?v=job-9-4";
-import { WRONG_ANSWER_PENALTY } from "../core/money.js?v=job-9-4";
+import { WRONG_ANSWER_PENALTY } from "../core/money.js?v=levels-2";
 import {
   allFlagsFound,
   createShopSession,
@@ -11,13 +11,14 @@ import {
   tapSpot,
   useHint,
   validateShopSession,
-} from "../core/shop-engine.js?v=shop-7";
-import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=shop-7";
+} from "../core/shop-engine.js?v=levels-2";
+import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=levels-3";
 import { flagIds, shopPlatforms } from "../data/shop-scenarios.js?v=shop-7";
-import { getState, recordResult, recordShopResult } from "../core/store.js?v=shop-7";
-import { renderMoneyBar } from "./branch-chat.js?v=q9-payment-return-1";
+import { getState, recordResult, recordShopResult } from "../core/store.js?v=levels-3";
+import { LEVEL_COUNT, canPlayLevel, getLevelProgress, levelThemes, recordLevelResult } from "../core/levels.js?v=levels-2";
+import { renderMoneyBar } from "./branch-chat.js?v=pixel-4";
 import { escapeHtml } from "./line-chat.js?v=q5-repeat-call-2";
-import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=job-9-4";
+import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=pixel-4";
 import { toast } from "../components/notifications.js?v=job-9-4";
 
 const SESSION_KEY = "vault-shop-session-v1";
@@ -155,22 +156,23 @@ function renderOptionReview(session, question) {
 
 function renderResult(session, question, scene) {
   const last = session.index + 1 === session.ids.length;
+  const nextLabel = session.level ? (session.level < LEVEL_COUNT ? "過關！回關卡地圖" : "看這個主題的成績") : last ? "看結果" : "下一題";
   const verdict = session.correct
     ? `<span class="answer-label">✓ 答對了</span><h1 tabindex="-1">做得好！</h1>`
     : `<span class="answer-label">答錯了</span><h1 tabindex="-1">這樣會被騙</h1>`;
-  return `<article class="quiz-content answer-page shop-result" data-shop-speech>${verdict}<section class="safe-action"><h2>這樣做才安全</h2><p>${escapeHtml(question.options[question.answer])}</p></section><p class="answer-explanation">${escapeHtml(question.explain)}</p>${renderOptionReview(session, question)}<section class="shop-flag-summary"><h2>可疑的地方</h2>${renderFlagList(session, scene)}</section><div class="answer-actions"><button class="primary" type="button" data-shop-action="next">${last ? "看結果" : "下一題"} <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-shop-action="read">唸給我聽</button></div></article>${session.modalOpen ? renderModal(session, question) : ""}`;
+  return `<article class="quiz-content answer-page shop-result" data-shop-speech>${verdict}<section class="safe-action"><h2>這樣做才安全</h2><p>${escapeHtml(question.options[question.answer])}</p></section><p class="answer-explanation">${escapeHtml(question.explain)}</p>${renderOptionReview(session, question)}<section class="shop-flag-summary"><h2>可疑的地方</h2>${renderFlagList(session, scene)}</section><div class="answer-actions"><button class="primary" type="button" data-shop-action="next">${nextLabel} <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-shop-action="read">唸給我聽</button></div></article>${session.modalOpen ? renderModal(session, question) : ""}`;
 }
 
 function renderComplete(session) {
   const rows = session.results.map((result, index) =>
     `<li><span>第 ${index + 1} 題</span><strong>${result.correct ? "✓ 答對" : "再練練"}</strong></li>`,
   ).join("");
-  return `<div class="quiz-content center result-page completion-card shop-complete" data-shop-speech><h1 tabindex="-1">完成了，真棒！</h1><p>得到 <strong>${session.results.length}</strong> 顆星</p><ul class="shop-summary">${rows}</ul><div class="answer-actions"><button class="primary" type="button" data-shop-action="finish">看獎勵 <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-shop-action="restart">再玩一次</button></div></div>`;
+  return `<div class="quiz-content center result-page completion-card shop-complete" data-shop-speech><h1 tabindex="-1">完成了，真棒！</h1><p>錢包還有 <strong>NT$${session.money}</strong></p><ul class="shop-summary">${rows}</ul><div class="answer-actions"><button class="primary" type="button" data-shop-action="finish">看獎勵 <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-shop-action="restart">再玩一次</button></div></div>`;
 }
 
 function speechFor(session) {
   if (!session) return "";
-  if (session.complete) return `完成了，真棒！得到 ${session.results.length} 顆星。`;
+  if (session.complete) return `完成了，真棒！錢包還有新台幣${session.money}元。`;
   const question = questionFor(session);
   const scene = currentScene(session);
   if (session.stage === "find") {
@@ -199,12 +201,12 @@ export function createShopController() {
       save();
     }
     document.title = "假購物網站找碴｜金庫防爆特攻隊";
-    const header = `${renderMoneyBar(session, "quiz-money")}<div class="quiz-top"><span>${types.shop.name}</span><span>${session.complete ? "練習結果" : `第 ${session.index + 1} / ${session.ids.length} 題`}</span></div>`;
+    const header = `${renderMoneyBar(session, "quiz-money")}<div class="quiz-top"><span>${types.shop.name}</span><span>${session.complete ? "練習結果" : session.level ? `第 ${session.level} 關` : `第 ${session.index + 1} / ${session.ids.length} 題`}</span></div>`;
     if (session.complete) body.innerHTML = `${header}${renderComplete(session)}`;
     else {
       const question = questionFor(session);
       const scene = currentScene(session);
-      const progress = `<div class="exercise-progress" aria-label="目前第 ${session.index + 1} 題，共 ${session.ids.length} 題"><i style="width:${((session.index + 1) / session.ids.length) * 100}%"></i></div>`;
+      const progress = session.level ? "" : `<div class="exercise-progress" aria-label="目前第 ${session.index + 1} 題，共 ${session.ids.length} 題"><i style="width:${((session.index + 1) / session.ids.length) * 100}%"></i></div>`;
       const stage =
         session.stage === "find"
           ? renderFind(session, question, scene)
@@ -220,6 +222,18 @@ export function createShopController() {
   function start() {
     stopSpeech();
     session = createShopSession(activeShopQuestionIds);
+    save();
+    if (location.hash === "#shop") {
+      render();
+      window.scrollTo(0, 0);
+    } else location.hash = "shop";
+  }
+  function startLevel(level) {
+    if (!canPlayLevel("shop", level)) return;
+    stopSpeech();
+    const next = createShopSession([levelThemes.shop.ids[level - 1]]);
+    if (!next) return;
+    session = { ...next, money: getLevelProgress("shop").money, level };
     save();
     if (location.hash === "#shop") {
       render();
@@ -286,6 +300,12 @@ export function createShopController() {
       session = dismissModal(session);
       save();
       render({ speak: false, focus: ".shop-result h1" });
+    } else if (name === "next" && session.level && session.stage === "result" && !session.modalOpen) {
+      recordLevelResult("shop", session.level, { correct: session.correct, moneyAfter: session.money, optionIndex: session.choice });
+      stopSpeech();
+      session = null;
+      save();
+      location.hash = "levels-shop";
     } else if (name === "next") {
       session = nextScene(session);
       save();
@@ -295,6 +315,7 @@ export function createShopController() {
   }
   return {
     start,
+    startLevel,
     render,
     action,
     pageSpeech: () => speechFor(session),

@@ -1,4 +1,4 @@
-import { activeLineQuestionIds } from "../data/questions.js?v=shop-7";
+import { activeLineQuestionIds } from "../data/questions.js?v=levels-3";
 
 // Each saved, valid attempt earns one star, including repeat practice and mistakes.
 export function getRewards(attempts, questions) {

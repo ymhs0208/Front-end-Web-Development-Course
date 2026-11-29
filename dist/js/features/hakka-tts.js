@@ -67,7 +67,7 @@ export async function resolveHakkaAudio(text, { fetchImpl, signal }) {
         "yourtts-htia-240704",
         "預設語者",
         null,
-        "朱品諭",
+        "江芮敏",
         "sixian",
         1.1,
         normalizeHakkaText(text),

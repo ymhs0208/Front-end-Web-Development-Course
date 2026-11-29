@@ -1,6 +1,6 @@
 // Keep an in-progress exercise through refreshes without recording answers twice.
-import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=job-9-4";
-import { activeLineQuestionIds } from "../data/questions.js?v=shop-7";
+import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=levels-2";
+import { activeLineQuestionIds } from "../data/questions.js?v=levels-3";
 const KEY = "vault-exercise-v1";
 export function validateDraft(draft, questions) {
   const maxQuestions = draft?.branchFlow === true ? 8 : 3;
@@ -140,7 +140,7 @@ export function validateDraft(draft, questions) {
       : [],
     interactionStage: draft.interactionStage === "job-refusal"
       ? "job-block-ready"
-      : ["compose", "fake-site", "screen-share", "hangup", "call-incoming", "call-active", "call-followup", "call-ended", "call-declined", "call-final-declined", "call-followup-declined", "call-followup-missed", "call-result-risk", "call-result-safe", "job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked"].includes(draft.interactionStage)
+      : ["compose", "fake-site", "screen-share", "hangup", "call-incoming", "call-active", "call-followup", "call-ended", "call-declined", "call-final-declined", "call-followup-declined", "call-followup-missed", "call-result-risk", "call-result-safe", "job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked", "branch-ringing"].includes(draft.interactionStage)
       ? draft.interactionStage
       : "chat",
     jobMenuReturnStage: ["job-contact", "job-block-ready"].includes(draft.jobMenuReturnStage)
@@ -155,6 +155,10 @@ export function validateDraft(draft, questions) {
           ? 1
           : 0,
     sentMessage: typeof draft.sentMessage === "string" ? draft.sentMessage : "",
+    declineCount: Number.isInteger(draft.declineCount) && draft.declineCount >= 0 && draft.declineCount <= 2 ? draft.declineCount : 0,
+    declinedCall: draft.declinedCall === true,
+    level: Number.isInteger(draft.level) && draft.level >= 1 && draft.level <= 3 ? draft.level : null,
+    levelTheme: ["line", "call", "shop"].includes(draft.levelTheme) ? draft.levelTheme : null,
   };
 }
 export function restoreSession(questions) {
@@ -195,6 +199,10 @@ export function saveSession(session) {
           callStartedAt: session.callStartedAt ?? null,
           callCount: session.callCount ?? 0,
           sentMessage: session.sentMessage,
+          declineCount: session.declineCount ?? 0,
+          level: session.level ?? null,
+          levelTheme: session.levelTheme ?? null,
+          declinedCall: session.declinedCall === true,
         }),
       );
   } catch {

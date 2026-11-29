@@ -1,9 +1,9 @@
-import { pageNarration } from "./page-narration.js?v=shop-7";
+import { pageNarration } from "./page-narration.js?v=pixel-2";
 import { $ } from "../core/dom.js?v=job-9-4";
-import { getState, updateSettings } from "../core/store.js?v=shop-7";
+import { getState, updateSettings } from "../core/store.js?v=levels-3";
 import { toast } from "../components/notifications.js?v=job-9-4";
-import { createTaiwaneseSpeech } from "./taiwanese-tts.js?v=job-9-4";
-import { createHakkaSpeech } from "./hakka-tts.js?v=job-9-4";
+import { createTaiwaneseSpeech } from "./taiwanese-tts.js?v=pixel-4";
+import { createHakkaSpeech } from "./hakka-tts.js?v=branch-call-16";
 function updateReadButton(state) {
   document.querySelectorAll("[data-read], #pageReadBtn").forEach((button) => {
     const pageButton = button.id === "pageReadBtn";
@@ -90,6 +90,13 @@ function applySettings() {
   $("#voiceSelect").value = data.settings.voice
     ? data.settings.speechLanguage
     : "off";
+}
+// Used by the simulated phone call to switch Mandarin / Taiwanese / Hakka.
+export function setSpeechLanguage(language) {
+  if (!["mandarin", "taigi", "hakka"].includes(language)) return;
+  stopSpeech();
+  updateSettings({ voice: getState().settings.voice, speechLanguage: language });
+  applySettings();
 }
 export function stopSpeech() {
   speechGeneration++;

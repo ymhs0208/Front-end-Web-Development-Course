@@ -213,7 +213,7 @@ test("the controller renders the fake site, records the answer and shows the wal
   const stubs = installBrowserStubs();
   try {
     // Same specifier the browser modules use, so the test shares their store instance.
-    const store = await import("../dist/js/core/store.js?v=shop-7");
+    const store = await import("../dist/js/core/store.js?v=levels-3");
     store.loadState();
     const shopBefore = store.getShopResults().length;
     const { createShopController } = await import("../dist/js/features/fake-shop.js");

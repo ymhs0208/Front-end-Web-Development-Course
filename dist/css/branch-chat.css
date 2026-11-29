@@ -1,4 +1,4 @@
-/* LINE-inspired chat treatment for the familiar-account branch only. */
+/* Shared chat and call styles for LINE questions and the familiar-caller branch. */
 .line-chat-card {
   width: min(100%, 700px);
   margin: 18px auto 22px;
@@ -3320,4 +3320,1072 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-job-explanation-page b
 @media (prefers-reduced-motion: reduce) {
   .line-job-explanation-pending,
   .line-job-explanation-page { animation: none; }
+}
+
+
+/* Familiar-caller branch: old iPhone + large-type panel. Sizes follow the 字體 setting (data-text-size 0–3). */
+main:has(.call-sim) {
+  max-width: 1440px !important;
+}
+.exercise-page:has(.call-sim),
+.exercise-shell:has(> .call-sim) {
+  max-width: none !important;
+}
+.call-sim {
+  --phone-w: 380px;
+  --cs-step: 21px;
+  --cs-title: 40px;
+  --cs-lead: 28px;
+  --cs-said: 29px;
+  --cs-choice: 28px;
+  --cs-button: 26px;
+  --cs-label: 20px;
+  --cs-result: 26px;
+  --cs-h2: 22px;
+  --cs-question: 34px;
+  --cs-badge: 30px;
+  --cs-big: 30px;
+  --cs-num: 44px;
+  display: grid;
+  width: 100%;
+  grid-template-areas: "phone panel";
+  grid-template-columns: var(--phone-w) minmax(0, 1fr);
+  align-items: start;
+  column-gap: clamp(28px, 4vw, 56px);
+  row-gap: 20px;
+  margin: 12px auto 24px;
+}
+body[data-text-size="0"] .call-sim {
+  --phone-w: 340px;
+  --cs-step: 18px; --cs-title: 30px; --cs-lead: 21px; --cs-said: 22px; --cs-choice: 21px; --cs-button: 22px;
+  --cs-label: 17px; --cs-result: 20px; --cs-h2: 19px; --cs-question: 26px; --cs-badge: 24px; --cs-big: 26px; --cs-num: 34px;
+}
+body[data-text-size="1"] .call-sim {
+  --phone-w: 360px;
+  --cs-step: 19px; --cs-title: 34px; --cs-lead: 24px; --cs-said: 25px; --cs-choice: 24px; --cs-button: 24px;
+  --cs-label: 18px; --cs-result: 23px; --cs-h2: 20px; --cs-question: 30px; --cs-badge: 27px; --cs-big: 28px; --cs-num: 38px;
+}
+body[data-text-size="3"] .call-sim {
+  --phone-w: 400px;
+  --cs-step: 23px; --cs-title: 46px; --cs-lead: 32px; --cs-said: 34px; --cs-choice: 33px; --cs-button: 30px;
+  --cs-label: 22px; --cs-result: 30px; --cs-h2: 25px; --cs-question: 38px; --cs-badge: 34px; --cs-big: 34px; --cs-num: 50px;
+}
+.call-sim-phone {
+  display: flex;
+  min-width: 0;
+  grid-area: phone;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.call-sim-panel {
+  min-width: 0;
+  grid-area: panel;
+  padding: clamp(18px, 3vw, 32px);
+  border: 2px solid #d9d3e6;
+  border-radius: 26px;
+  background: #fff;
+  color: #1d1b22;
+  box-shadow: 0 10px 30px #3a2d5a14;
+}
+.call-sim-note {
+  margin: 0;
+  color: #5a5566;
+  font-size: calc(var(--cs-label) - 3px);
+  text-align: center;
+}
+/* Captions off (computer only): phone + choices move to the middle together as one group. */
+@media (min-width: 861px) {
+  .call-sim.captions-off {
+    grid-template-areas: "phone panel";
+    grid-template-columns: var(--phone-w) minmax(0, 560px);
+    justify-content: center;
+  }
+  .call-sim.captions-off .call-panel-captions {
+    display: none;
+  }
+  .call-sim.captions-off .call-panel-question {
+    margin-top: 0;
+  }
+}
+@media (min-width: 861px) and (max-width: 1150px) {
+  .call-sim.captions-off {
+    grid-template-areas: "phone" "panel";
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .call-sim.captions-off .call-sim-panel {
+    width: min(100%, 760px);
+  }
+}
+
+/* Old (home-button) iPhone frame */
+.old-iphone {
+  width: 100%;
+  padding: 0 calc(var(--phone-w) * 0.042);
+  border: 1px solid #cdd0d6;
+  border-radius: calc(var(--phone-w) * 0.15);
+  background: linear-gradient(145deg, #ffffff, #e8e9ed);
+  box-shadow: inset 0 0 0 4px #f7f7f9, 0 18px 40px #2a223a30;
+}
+.old-iphone-top {
+  position: relative;
+  height: calc(var(--phone-w) * 0.22);
+}
+.old-iphone-top::before {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  width: calc(var(--phone-w) * 0.026);
+  height: calc(var(--phone-w) * 0.026);
+  border-radius: 50%;
+  background: #2b2e35;
+  content: "";
+  transform: translateX(-50%);
+}
+.old-iphone-camera {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - var(--phone-w) * 0.235);
+  width: calc(var(--phone-w) * 0.042);
+  height: calc(var(--phone-w) * 0.042);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #52638d, #0c0f1c 62%);
+}
+.old-iphone-speaker {
+  position: absolute;
+  top: 53%;
+  left: 50%;
+  width: calc(var(--phone-w) * 0.2);
+  height: calc(var(--phone-w) * 0.024);
+  border-radius: 6px;
+  background: #3b3e45;
+  transform: translateX(-50%);
+}
+.old-iphone-glass {
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  border: 2px solid #1b1d22;
+  border-radius: 3px;
+  background: #000;
+  container-type: inline-size;
+}
+.old-iphone-bottom {
+  display: grid;
+  height: calc(var(--phone-w) * 0.24);
+  place-items: center;
+}
+.old-iphone-home {
+  width: calc(var(--phone-w) * 0.17);
+  height: calc(var(--phone-w) * 0.17);
+  border: 2px solid #c4c6cc;
+  border-radius: 50%;
+  background: linear-gradient(#fbfbfc, #eceef1);
+  box-shadow: inset 0 1px 3px #0000001a;
+}
+
+/* Screen contents scale with the phone width (cqw = 1% of the screen width). */
+.iphone-screen {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding-bottom: 4cqw;
+  color: #fff;
+  font-family: -apple-system, "SF Pro Text", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+}
+.iphone-screen.is-ringing {
+  background:
+    radial-gradient(circle at 18% 82%, #3e4b26 0, transparent 42%),
+    radial-gradient(circle at 85% 88%, #595a55 0, transparent 38%),
+    radial-gradient(circle at 70% 62%, #0f4b46 0, transparent 48%),
+    radial-gradient(circle at 25% 30%, #1b3b32 0, transparent 55%),
+    linear-gradient(172deg, #17302b, #12302c 55%, #24382c);
+}
+.iphone-screen.is-active,
+.iphone-screen.is-ended {
+  background:
+    radial-gradient(circle at 78% 34%, #6f3e4a 0, transparent 44%),
+    radial-gradient(circle at 18% 56%, #42576b 0, transparent 50%),
+    linear-gradient(180deg, #5c5c5d, #4d5056 62%, #515358);
+}
+.iphone-statusbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 1.7cqw 2.7cqw;
+  font-size: 4cqw;
+  font-weight: 600;
+}
+.iphone-carrier {
+  display: inline-flex;
+  align-items: center;
+  gap: 1cqw;
+}
+.iphone-carrier i {
+  font-size: 2.4cqw;
+  font-style: normal;
+  letter-spacing: 0.3cqw;
+}
+.iphone-carrier svg {
+  width: 4.4cqw;
+  height: 4.4cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.iphone-battery {
+  position: relative;
+  justify-self: end;
+  width: 7.4cqw;
+  height: 3.4cqw;
+  margin-right: 1cqw;
+  padding: 0.35cqw;
+  border: 1px solid #ffffffd9;
+  border-radius: 1cqw;
+}
+.iphone-battery::after {
+  position: absolute;
+  top: 0.8cqw;
+  right: -1cqw;
+  width: 0.7cqw;
+  height: 1.1cqw;
+  background: #ffffffd9;
+  content: "";
+}
+.iphone-battery b {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: #fff;
+}
+.iphone-caller {
+  margin-top: 13%;
+  padding: 0 3.4cqw;
+  text-align: center;
+}
+.iphone-caller strong {
+  display: block;
+  font-size: 9cqw;
+  font-weight: 300;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.iphone-caller span,
+.iphone-caller time {
+  display: block;
+  margin-top: 2cqw;
+  color: #ffffffd6;
+  font-size: 4.4cqw;
+}
+.iphone-caller.is-call {
+  margin-top: 8%;
+}
+.iphone-caller.is-call strong {
+  font-size: 8.4cqw;
+  font-weight: 400;
+}
+.iphone-caller time {
+  font-size: 5.6cqw;
+  font-variant-numeric: tabular-nums;
+}
+.iphone-call-ended {
+  color: #ff9c94 !important;
+  font-size: 5.4cqw !important;
+  font-weight: 600;
+}
+.iphone-screen.is-muted .iphone-caller time::after {
+  content: " · 靜音中";
+}
+.iphone-ring-actions {
+  display: flex;
+  justify-content: space-around;
+  margin-top: auto;
+  padding: 0 2.7cqw 4.7cqw;
+}
+.iphone-screen button.iphone-round {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.4cqw;
+  padding: 1.3cqw;
+  border: 0;
+  border-radius: 4.7cqw;
+  background: transparent;
+  color: #fff;
+  font-size: 4.7cqw;
+}
+.iphone-round > span {
+  display: grid;
+  width: 20cqw;
+  height: 20cqw;
+  place-items: center;
+  border-radius: 50%;
+  background: #4cd964;
+}
+.iphone-round.is-decline > span {
+  background: #ff3b30;
+}
+.iphone-round svg,
+.iphone-hangup svg {
+  width: 9.4cqw;
+  height: 9.4cqw;
+  fill: #fff;
+  stroke: none;
+}
+.iphone-round.is-decline svg,
+.iphone-hangup svg,
+.call-big-button.is-decline svg {
+  transform: rotate(135deg);
+}
+.iphone-screen:not(.is-declined) .iphone-round.is-accept > span {
+  animation: iphone-accept-pulse 1.4s ease-out infinite;
+}
+@keyframes iphone-accept-pulse {
+  0% { box-shadow: 0 0 0 0 #4cd96499; }
+  80%, 100% { box-shadow: 0 0 0 6cqw #4cd96400; }
+}
+.iphone-screen-note {
+  align-self: center;
+  margin: auto 0 8.7cqw;
+  padding: 3.4cqw 5.4cqw;
+  border-radius: 4.7cqw;
+  background: #ffffff24;
+  font-size: 5.6cqw;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+.iphone-screen button.iphone-caption-toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 1.6cqw;
+  margin-top: 3.4cqw;
+  padding: 1.8cqw 4cqw;
+  border: 1px solid #ffffff59;
+  border-radius: 99px;
+  background: #ffffff26;
+  color: #fff;
+  font: inherit;
+  font-size: 4.3cqw;
+  font-weight: 600;
+}
+.iphone-screen button.iphone-caption-toggle.is-on {
+  border-color: #fff;
+  background: #fff;
+  color: #2b2d33;
+}
+.iphone-caption-toggle svg {
+  width: 5.4cqw;
+  height: 5.4cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+.iphone-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4.4cqw 1.4cqw;
+  margin: auto 4cqw 0;
+}
+.iphone-keys.is-dimmed {
+  opacity: 0.45;
+}
+.iphone-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.7cqw;
+  font-size: 3.7cqw;
+  white-space: nowrap;
+}
+.iphone-screen button.iphone-key {
+  padding: 0;
+  border: 0;
+  border-radius: 4cqw;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 3.7cqw;
+}
+.iphone-key > span {
+  display: grid;
+  width: 17.4cqw;
+  height: 17.4cqw;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff38;
+  transition: background 0.15s, color 0.15s;
+}
+.iphone-key svg {
+  width: 8cqw;
+  height: 8cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.iphone-screen button.iphone-key:hover > span {
+  background: #ffffff55;
+}
+.iphone-screen button.iphone-key:active > span {
+  background: #ffffff80;
+}
+.iphone-screen button.iphone-key.is-on > span {
+  background: #fff;
+  color: #2b2d33;
+}
+.iphone-screen .iphone-hangup {
+  display: grid;
+  width: 20cqw;
+  height: 20cqw;
+  flex: 0 0 auto;
+  place-items: center;
+  align-self: center;
+  margin: 6cqw 0 1.3cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ff3b30;
+}
+.iphone-screen .iphone-hangup.is-ended {
+  background: #8e8e93;
+}
+.iphone-banner {
+  margin: 3.3cqw 3.3cqw 0;
+  padding: 2.6cqw 3.4cqw;
+  border-radius: 4cqw;
+  background: #f5f5f7f2;
+  box-shadow: 0 6px 16px #0005;
+  color: #1c1c1e;
+  font-size: 4.4cqw;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  animation: iphone-banner-in 0.25s ease-out;
+}
+@keyframes iphone-banner-in {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+.iphone-caller.is-keypad {
+  margin-top: 6%;
+}
+.iphone-caller.is-keypad strong.is-digits {
+  font-size: 8.7cqw;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+}
+.iphone-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 18.7cqw);
+  justify-content: center;
+  gap: 3cqw 6cqw;
+  margin: auto 0 0;
+}
+.iphone-screen button.iphone-dial {
+  display: flex;
+  width: 18.7cqw;
+  height: 18.7cqw;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff38;
+  color: #fff;
+  font: inherit;
+  line-height: 1;
+}
+.iphone-dial strong {
+  font-size: 8cqw;
+  font-weight: 400;
+}
+.iphone-dial small {
+  margin-top: 0.6cqw;
+  font-size: 2.4cqw;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.iphone-screen button.iphone-dial:active {
+  background: #ffffffa6;
+}
+.iphone-keypad-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 3.3cqw;
+}
+.iphone-keypad-footer .iphone-hangup {
+  margin: 0 !important;
+}
+.iphone-screen button.iphone-text-button {
+  justify-self: center;
+  padding: 2cqw;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 4.7cqw;
+}
+.iphone-screen.is-contacts {
+  background: #f2f2f7;
+  color: #1c1c1e;
+}
+.iphone-screen.is-contacts .iphone-battery {
+  border-color: #1c1c1e;
+}
+.iphone-screen.is-contacts .iphone-battery b,
+.iphone-screen.is-contacts .iphone-battery::after {
+  background: #1c1c1e;
+}
+.iphone-contacts {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.iphone-contacts-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 2cqw 3.3cqw;
+}
+.iphone-contacts-head strong {
+  font-size: 5cqw;
+}
+.iphone-screen .iphone-contacts-head button {
+  justify-self: start;
+  padding: 1.3cqw;
+  border: 0;
+  background: transparent;
+  color: #0a7aff;
+  font: inherit;
+  font-size: 4.7cqw;
+}
+.iphone-contacts-search {
+  margin: 0.7cqw 3.3cqw 2.7cqw;
+  padding: 1.7cqw 3cqw;
+  border-radius: 3cqw;
+  background: #e3e3e8;
+  color: #8a8a8f;
+  font-size: 4cqw;
+}
+.iphone-contacts ul {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  background: #fff;
+  list-style: none;
+}
+.iphone-contacts li + li {
+  border-top: 1px solid #e5e5ea;
+}
+.iphone-screen button.iphone-contact {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 3cqw;
+  padding: 2.7cqw 3.3cqw;
+  border: 0;
+  background: #fff;
+  color: #1c1c1e;
+  font: inherit;
+  text-align: left;
+}
+.iphone-screen button.iphone-contact:hover {
+  background: #f2f2f7;
+}
+.iphone-contact-avatar {
+  display: grid;
+  width: 10.7cqw;
+  height: 10.7cqw;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(#a6a9b6, #858894);
+  color: #fff;
+  font-size: 3.8cqw;
+  font-weight: 700;
+}
+.iphone-contact strong,
+.iphone-contact small {
+  display: block;
+}
+.iphone-contact strong {
+  font-size: 4.7cqw;
+}
+.iphone-contact small {
+  margin-top: 0.3cqw;
+  color: #6c6c70;
+  font-size: 3.7cqw;
+}
+.iphone-screen.is-contacts .iphone-banner {
+  position: absolute;
+  right: 2.7cqw;
+  bottom: 3.3cqw;
+  left: 2.7cqw;
+  margin: 0;
+  background: #1c1c1ef0;
+  color: #fff;
+}
+.iphone-screen button:focus-visible {
+  outline: 3px solid #8fc3ff;
+  outline-offset: 2px;
+}
+
+/* Right-hand panel */
+.call-panel-step {
+  margin: 0 0 12px;
+  color: #5b4b80;
+  font-size: var(--cs-step);
+  font-weight: 800;
+}
+.call-sim-panel .call-panel-money {
+  margin: 0 0 18px;
+  border-radius: 14px;
+}
+.call-sim .branch-money-label {
+  font-size: var(--cs-label);
+}
+.call-sim .branch-money-value {
+  font-size: calc(var(--cs-label) + 4px);
+}
+.call-sim .branch-money small {
+  font-size: calc(var(--cs-label) - 3px);
+}
+.call-panel-title {
+  margin: 4px 0 12px;
+  color: #1d1b22;
+  font-size: var(--cs-title);
+  line-height: 1.3;
+}
+.call-panel-lead {
+  margin: 0 0 22px;
+  font-size: var(--cs-lead);
+  line-height: 1.65;
+}
+.call-panel-big-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.call-sim-panel button.call-big-button {
+  display: flex;
+  min-height: calc(var(--cs-big) * 2.8);
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 22px;
+  background: #1c8f43;
+  color: #fff;
+  font-size: var(--cs-big);
+  font-weight: 800;
+}
+.call-sim-panel button.call-big-button.is-decline {
+  background: #d23a2e;
+}
+.call-sim-panel button.call-big-button:hover {
+  filter: brightness(1.08);
+}
+.call-big-button svg {
+  width: calc(var(--cs-big) * 1.15);
+  height: calc(var(--cs-big) * 1.15);
+  fill: #fff;
+}
+.call-sim-panel button.call-panel-read {
+  width: 100%;
+  min-height: 64px;
+  margin-top: 16px;
+  font-size: var(--cs-button);
+}
+.call-panel-said {
+  padding: 18px 20px;
+  border: 2px solid #d8cfea;
+  border-radius: 22px;
+  background: #f5f2fb;
+}
+.call-panel-label {
+  color: #5b4b80;
+  font-size: var(--cs-label);
+  font-weight: 800;
+}
+.call-panel-said p {
+  margin: 8px 0 16px;
+  color: #16141a;
+  font-size: var(--cs-said);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.call-voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.call-voice > span {
+  width: 100%;
+  color: #4a4458;
+  font-size: var(--cs-label);
+}
+.call-sim-panel button.call-voice-button {
+  min-width: 88px;
+  min-height: calc(var(--cs-button) * 2.2);
+  padding: 6px 18px;
+  border: 2px solid #6a5a92;
+  border-radius: 99px;
+  background: #fff;
+  color: #3d2f66;
+  font-size: var(--cs-button);
+  font-weight: 800;
+}
+.call-sim-panel button.call-voice-button[aria-pressed="true"] {
+  border-color: #4b3a7a;
+  background: #4b3a7a;
+  color: #fff;
+}
+.call-sim-panel button.call-voice-button.is-replay {
+  margin-left: auto;
+  border-color: transparent;
+  background: #ece7f6;
+}
+.call-panel-question {
+  margin: 26px 0 10px;
+  color: #1d1b22;
+  font-size: var(--cs-question);
+}
+.call-choice-hint {
+  margin: 0 0 10px;
+  color: #b3261e;
+  font-size: var(--cs-label);
+  font-weight: 700;
+}
+.call-choices {
+  display: grid;
+  gap: 14px;
+}
+.call-sim-panel button.call-choice {
+  display: flex;
+  width: 100%;
+  min-height: calc(var(--cs-choice) * 3);
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 3px solid #b9b0cc;
+  border-radius: 20px;
+  background: #fff;
+  color: #16141a;
+  font-size: var(--cs-choice);
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+}
+.call-choice b {
+  display: grid;
+  width: var(--cs-num);
+  height: var(--cs-num);
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #4b3a7a;
+  color: #fff;
+  font-size: calc(var(--cs-num) * 0.52);
+}
+.call-sim-panel button.call-choice:hover {
+  border-color: #4b3a7a;
+  background: #f6f2fd;
+}
+.call-result-badge {
+  display: inline-block;
+  margin: 4px 0 6px;
+  padding: 8px 22px;
+  border-radius: 99px;
+  font-size: var(--cs-badge);
+  font-weight: 900;
+}
+.call-result-badge.is-correct {
+  background: #e3f6e8;
+  color: #13692f;
+}
+.call-result-badge.is-wrong {
+  background: #fde7e5;
+  color: #b3261e;
+}
+.call-result-block {
+  margin-top: 12px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: #f6f4fa;
+}
+.call-result-block h2 {
+  margin: 0 0 6px;
+  color: #5b4b80;
+  font-size: var(--cs-h2);
+}
+.call-result-block p,
+.call-result-details p {
+  margin: 0;
+  color: #1d1b22;
+  font-size: var(--cs-result);
+  line-height: 1.6;
+}
+.call-result-block.is-outcome { background: #fff6e6; }
+.call-result-block.is-safe { background: #e8f6ed; }
+.call-result-block.is-safe h2 { color: #13692f; }
+.call-result-block.is-why { background: #fdecea; }
+.call-result-block.is-why h2 { color: #b3261e; }
+.call-result-details {
+  margin-top: 12px;
+  font-size: var(--cs-h2);
+}
+.call-result-details summary {
+  min-height: 48px;
+  color: #4b3a7a;
+  font-weight: 800;
+  cursor: pointer;
+}
+.call-result-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+.call-sim-panel .call-result-actions button {
+  min-height: calc(var(--cs-button) * 2.7);
+  font-size: var(--cs-button);
+}
+
+/* Correct-answer pop-up (wrong answers reuse the shared wallet pop-up). */
+.correct-answer-dialog {
+  text-align: center;
+}
+.correct-answer-icon {
+  display: grid;
+  width: 84px;
+  height: 84px;
+  margin: 6px auto 4px;
+  place-items: center;
+  border-radius: 50%;
+  background: #1c8f43;
+  color: #fff;
+  font-size: 50px;
+  font-weight: 900;
+  animation: correct-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes correct-pop {
+  from { opacity: 0; transform: scale(0.4); }
+}
+.correct-answer-dialog h2 {
+  color: #13692f;
+}
+.correct-answer-money {
+  margin: 6px 0 18px;
+  font-size: 24px;
+  font-weight: 700;
+}
+.correct-answer-money strong {
+  color: #13692f;
+}
+
+/* Phone-sized screens: stacked, captions always on (no 即時字幕 switch). */
+@media (max-width: 860px) {
+  .call-sim,
+  body[data-text-size] .call-sim {
+    --phone-w: min(78vw, 290px);
+    grid-template-areas: "phone" "panel";
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    margin-top: 6px;
+  }
+  .call-sim-phone {
+    width: var(--phone-w);
+  }
+  .call-sim-panel {
+    width: 100%;
+    padding: 18px 16px;
+    border-radius: 22px;
+  }
+  .iphone-screen button.iphone-caption-toggle {
+    display: none;
+  }
+  .call-panel-big-actions,
+  .call-result-actions {
+    grid-template-columns: 1fr;
+  }
+  .call-sim-panel button.call-choice {
+    padding: 14px;
+    gap: 12px;
+  }
+}
+@media (max-width: 860px) {
+  body[data-text-size="0"] .call-sim { --cs-said: 21px; --cs-choice: 20px; }
+  body[data-text-size="1"] .call-sim { --cs-said: 23px; --cs-choice: 22px; }
+  body[data-text-size="2"] .call-sim { --cs-said: 26px; --cs-choice: 25px; --cs-title: 34px; --cs-lead: 24px; }
+  body[data-text-size="3"] .call-sim { --cs-said: 30px; --cs-choice: 29px; --cs-title: 38px; --cs-lead: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iphone-screen:not(.is-declined) .iphone-round.is-accept > span,
+  .iphone-banner,
+  .correct-answer-icon { animation: none; }
+  .iphone-key > span { transition: none; }
+}
+/* Keep the wallet label on one line at large text sizes. */
+.call-sim .branch-money {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.call-sim .branch-money-label,
+.call-sim .branch-money-value {
+  white-space: nowrap;
+}
+
+/* Larger text on the simulated phone (cqw = % of the phone screen width). */
+.iphone-statusbar { font-size: 4.6cqw; }
+.iphone-caller strong { font-size: 10.6cqw; }
+.iphone-caller span { font-size: 5.6cqw; }
+.iphone-caller time { font-size: 6.8cqw; }
+.iphone-caller.is-call strong { font-size: 9.8cqw; }
+.iphone-call-ended { font-size: 6.6cqw !important; }
+.iphone-round > span { width: 22cqw; height: 22cqw; }
+.iphone-screen button.iphone-round { font-size: 6.2cqw; font-weight: 600; }
+.iphone-screen-note { font-size: 6.6cqw; }
+.iphone-screen button.iphone-caption-toggle { font-size: 5.2cqw; padding: 2cqw 4.4cqw; }
+.iphone-key,
+.iphone-screen button.iphone-key { font-size: 4.6cqw; }
+.iphone-keys { gap: 4cqw 1cqw; }
+.iphone-banner { font-size: 5.2cqw; }
+.iphone-dial strong { font-size: 9cqw; }
+.iphone-dial small { font-size: 2.8cqw; }
+.iphone-screen button.iphone-text-button { font-size: 5.6cqw; }
+.iphone-contacts-head strong { font-size: 5.8cqw; }
+.iphone-screen .iphone-contacts-head button { font-size: 5.4cqw; }
+.iphone-contacts-search { font-size: 4.8cqw; }
+.iphone-contact strong { font-size: 5.6cqw; }
+.iphone-contact small { font-size: 4.4cqw; }
+
+/* Ringing: the answer buttons live on the phone; the panel just points at them. */
+.call-panel-pointer {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 99px;
+  background: #e8f6ed;
+  color: #13692f;
+  font-size: var(--cs-lead);
+  font-weight: 800;
+}
+.call-panel-pointer-arrow {
+  display: inline-block;
+  animation: call-pointer-nudge 1.2s ease-in-out infinite;
+}
+@keyframes call-pointer-nudge {
+  50% { transform: translateX(-8px); }
+}
+@media (max-width: 860px) {
+  .call-panel-pointer-arrow { transform: rotate(90deg); animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-panel-pointer-arrow { animation: none; }
+}
+
+/* Smoother transitions for the phone-call practice. */
+.call-sim ~ .bankrupt-overlay {
+  animation: call-overlay-in 0.32s ease-out both;
+}
+.call-sim ~ .bankrupt-overlay .bankrupt-dialog {
+  animation: call-dialog-in 0.55s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes call-overlay-in {
+  from { background-color: #15251b00; backdrop-filter: blur(0); }
+  to { backdrop-filter: blur(3px); }
+}
+@keyframes call-dialog-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.94); }
+}
+.call-sim-panel button.call-choice,
+.call-sim-panel button.call-voice-button,
+.call-sim-panel .call-result-actions button {
+  transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1), border-color 0.18s, background-color 0.18s, box-shadow 0.18s;
+}
+.call-sim-panel button.call-choice:hover {
+  box-shadow: 0 6px 16px #4b3a7a1f;
+}
+.call-sim-panel button.call-choice:active,
+.call-sim-panel button.call-voice-button:active,
+.call-sim-panel .call-result-actions button:active {
+  transform: scale(0.985);
+}
+.iphone-screen button.iphone-key > span,
+.iphone-round > span,
+.iphone-screen .iphone-hangup,
+.iphone-screen button.iphone-dial {
+  transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.16s, filter 0.16s;
+}
+.iphone-screen button.iphone-key:active > span,
+.iphone-screen button.iphone-round:active > span,
+.iphone-screen .iphone-hangup:active,
+.iphone-screen button.iphone-dial:active {
+  transform: scale(0.92);
+}
+.iphone-screen button.iphone-round:hover > span {
+  filter: brightness(1.08);
+}
+.iphone-screen button.iphone-caption-toggle {
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.16s;
+}
+.iphone-screen button.iphone-caption-toggle:active {
+  transform: scale(0.95);
+}
+.iphone-screen-note.is-safe {
+  background: #34c75933;
+}
+.iphone-screen.is-missed .iphone-caller span {
+  color: #ff9c94;
+}
+.call-sim[data-stage-key$=":again"] .call-panel-title {
+  color: #b3261e;
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-sim ~ .bankrupt-overlay,
+  .call-sim ~ .bankrupt-overlay .bankrupt-dialog { animation: none; }
+  .call-sim-panel button.call-choice,
+  .iphone-screen button.iphone-key > span,
+  .iphone-round > span { transition: none; }
+}
+
+/* Bigger buttons for older learners. */
+.iphone-round > span { width: 26cqw; height: 26cqw; }
+.iphone-round svg { width: 11.5cqw; height: 11.5cqw; }
+.iphone-screen button.iphone-round { font-size: 6.8cqw; gap: 2.6cqw; }
+.iphone-ring-actions { padding: 0 1.5cqw 5cqw; }
+.iphone-screen .iphone-hangup { width: 24cqw; height: 24cqw; margin-top: 5cqw; }
+.iphone-hangup svg { width: 11cqw; height: 11cqw; }
+.iphone-key > span { width: 20.5cqw; height: 20.5cqw; }
+.iphone-key svg { width: 9.6cqw; height: 9.6cqw; }
+.iphone-keys { gap: 3.4cqw 1cqw; margin: auto 3cqw 0; }
+.iphone-keypad { grid-template-columns: repeat(3, 21cqw); gap: 2.6cqw 5.5cqw; }
+.iphone-screen button.iphone-dial { width: 21cqw; height: 21cqw; }
+.iphone-dial strong { font-size: 10cqw; }
+.iphone-screen button.iphone-caption-toggle { font-size: 5.8cqw; padding: 2.4cqw 5cqw; margin-top: 3cqw; }
+.iphone-caption-toggle svg { width: 6.4cqw; height: 6.4cqw; }
+.call-sim-panel button.call-voice-button {
+  min-width: calc(var(--cs-button) * 4);
+  min-height: calc(var(--cs-button) * 2.6);
+  padding: 8px 22px;
+  font-size: calc(var(--cs-button) + 2px);
+}
+.call-sim-panel button.call-panel-read {
+  min-height: calc(var(--cs-button) * 2.9);
+  font-size: calc(var(--cs-button) + 2px);
+}
+.call-sim-panel .call-result-actions button {
+  min-height: calc(var(--cs-button) * 3);
+  font-size: calc(var(--cs-button) + 2px);
 }

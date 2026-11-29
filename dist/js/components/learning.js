@@ -1,6 +1,6 @@
-import { types } from "../data/questions.js?v=shop-7";
-import { getState, getMistakes } from "../core/store.js?v=shop-7";
-import { moduleArt } from "./illustrations.js?v=job-9-4";
+import { types } from "../data/questions.js?v=levels-3";
+import { getState, getMistakes } from "../core/store.js?v=levels-3";
+import { moduleArt } from "./illustrations.js?v=branch-call-8";
 export function moduleCards(filter = "all") {
   return `<div class="cards">${Object.entries(types)
     .filter(([k]) => filter === "all" || k === filter)

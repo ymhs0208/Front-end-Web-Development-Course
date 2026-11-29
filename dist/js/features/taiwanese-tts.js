@@ -1,5 +1,8 @@
 import { createRemoteSpeech } from "./remote-speech.js?v=job-9-4";
+import { toTaigiText } from "./taigi-text.js?v=pixel-4";
 // Same public model6 API used by the Taiwanese-tts Hugging Face Space.
+// The engine reads characters with Taiwanese pronunciations, so Mandarin text is first rewritten
+// into Taiwanese wording (see data/taigi-dictionary.js).
 const ENDPOINT = "https://learn-language.tokyo/taigiTTS/taigi-text-to-speech";
 export function createTaiwaneseSpeech(options = {}) {
   return createRemoteSpeech({
@@ -10,7 +13,7 @@ export function createTaiwaneseSpeech(options = {}) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "omit",
-        body: JSON.stringify({ text, model: "model6" }),
+        body: JSON.stringify({ text: toTaigiText(text), model: "model6" }),
         signal,
       });
       if (!response.ok)
