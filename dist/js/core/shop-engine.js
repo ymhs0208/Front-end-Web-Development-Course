@@ -166,5 +166,6 @@ export function validateShopSession(raw, questions) {
     complete: raw.complete === true && raw.stage === "result",
     results: structuredClone(raw.results),
     level: Number.isInteger(raw.level) && raw.level >= 1 && raw.level <= 3 && raw.ids.length === 1 ? raw.level : null,
+    replay: raw.replay === true,
   };
 }

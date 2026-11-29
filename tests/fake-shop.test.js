@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { activeShopQuestionIds, bank, types } from "../dist/js/data/questions.js";
 import { compactOptions } from "../dist/js/data/compact-options.js";
 import { flagIds, shopScenes } from "../dist/js/data/shop-scenarios.js";
@@ -213,7 +214,10 @@ test("the controller renders the fake site, records the answer and shows the wal
   const stubs = installBrowserStubs();
   try {
     // Same specifier the browser modules use, so the test shares their store instance.
-    const store = await import("../dist/js/core/store.js?v=levels-3");
+    // Same specifier the browser modules use (read from fake-shop.js), so the test shares their store instance.
+    const shopSource = readFileSync(new URL("../dist/js/features/fake-shop.js", import.meta.url), "utf8");
+    const storeVersion = /core\/store\.js(\?v=[^"']*)/.exec(shopSource)?.[1] ?? "";
+    const store = await import(`../dist/js/core/store.js${storeVersion}`);
     store.loadState();
     const shopBefore = store.getShopResults().length;
     const { createShopController } = await import("../dist/js/features/fake-shop.js");

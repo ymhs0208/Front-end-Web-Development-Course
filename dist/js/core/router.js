@@ -1,12 +1,31 @@
 import { $ } from "./dom.js?v=job-9-4";
 import { home } from "../pages/home.js?v=levels-2";
 import { practice } from "../pages/practice.js?v=levels-2";
-import { mistakePage } from "../pages/mistakes.js?v=branch-call-8";
-import { rewardsPage } from "../pages/rewards.js?v=levels-2";
-import { levelsPage } from "../pages/levels.js?v=pixel-2";
+import { mistakePage } from "../pages/mistakes.js?v=pixel-21";
+import { rewardsPage } from "../pages/rewards.js?v=pixel-21";
+import { levelsPage } from "../pages/levels.js?v=pixel-21";
 import { guide } from "../pages/guide.js?v=pixel-2";
-import { stopSpeech } from "../features/accessibility.js?v=pixel-4";
+import { stopSpeech } from "../features/accessibility.js?v=pixel-21";
 export function createRouter(exercise, shop) {
+  // Where the guide's "返回上一頁" goes: the screen the user was on before opening the guide.
+  let currentHash = location.hash || "#home";
+  let previousHash = "#home";
+  function updateFooterLink(key) {
+    const link = document.querySelector("footer .footer-link");
+    if (!link) return;
+    if (key === "guide") {
+      const back = previousHash && previousHash !== "#guide" ? previousHash : "#home";
+      link.href = back;
+      link.innerHTML = '<span aria-hidden="true">‹</span> 返回上一頁';
+      link.setAttribute("aria-label", "返回上一頁");
+      link.dataset.footerBack = "1";
+    } else {
+      link.href = "#guide";
+      link.textContent = "使用說明 ↗";
+      link.removeAttribute("aria-label");
+      delete link.dataset.footerBack;
+    }
+  }
   function render() {
     const session = exercise.getSession();
     let key = location.hash.slice(1) || "home";
@@ -28,7 +47,8 @@ export function createRouter(exercise, shop) {
     );
     document.body.classList.toggle("is-home", key === "home");
     document.body.classList.toggle("is-shopping", key === "shop");
-    $("#backBar").hidden = key === "home" || key === "explanation";
+    // Leaving a practice screen: silence its ringtones and timers (progress is kept).
+    if (key !== "exercise" && key !== "explanation") exercise.pause?.();
     const pages = {
       home,
       practice,
@@ -49,6 +69,7 @@ export function createRouter(exercise, shop) {
     } else {
       $("#main").innerHTML = (pages[key] || home)();
     }
+    updateFooterLink(key);
     document.querySelectorAll("nav a").forEach((a) => {
       const active =
         a.hash ===
@@ -76,6 +97,10 @@ export function createRouter(exercise, shop) {
   }
   function init() {
     window.addEventListener("hashchange", () => {
+      if (location.hash !== currentHash) {
+        if (currentHash !== "#guide") previousHash = currentHash;
+        currentHash = location.hash || "#home";
+      }
       stopSpeech();
       render();
       window.scrollTo(0, 0);

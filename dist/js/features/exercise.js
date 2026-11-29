@@ -1,6 +1,6 @@
-import { LEVEL_COUNT, canPlayLevel, getLevelProgress, levelThemes, recordLevelResult, resetLevels } from "../core/levels.js?v=levels-2";
+import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelResult, resetLevels } from "../core/levels.js?v=pixel-21";
 import { completionCard } from "../components/completion.js?v=levels-2";
-import { renderFocusExercise } from "./focus-reader.js?v=pixel-4";
+import { renderFocusExercise } from "./focus-reader.js?v=pixel-18";
 import {
   renderBankruptcyModal,
   branchCallSpeech as branchCallSpeechFor,
@@ -14,7 +14,7 @@ import {
   renderCorrectAnswerModal,
   renderMoneyBar,
   renderWrongAnswerModal,
-} from "./branch-chat.js?v=pixel-4";
+} from "./branch-chat.js?v=pixel-9";
 import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q5-repeat-call-2";
 import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, applyWrongAnswerPenalty } from "../core/money.js?v=levels-2";
 import { compactOptions } from "../data/compact-options.js?v=branch-call-8";
@@ -24,11 +24,11 @@ import {
   getState,
   recordResult,
   recordScenarioResult,
-} from "../core/store.js?v=levels-3";
+} from "../core/store.js?v=pixel-21";
 import { selectQuestions } from "../core/engine.js?v=branch-call-8";
-import { restoreSession, saveSession } from "../core/session.js?v=levels-2";
-import { say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=pixel-4";
-import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=pixel-5";
+import { restoreSession, saveSession } from "../core/session.js?v=pixel-8";
+import { say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=pixel-21";
+import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=pixel-19";
 export function createExerciseController({ refresh }) {
   let session = restoreSession(bank);
   let lastFocusSpeech = "";
@@ -391,16 +391,23 @@ export function createExerciseController({ refresh }) {
     return "";
   }
   // Play one level of a theme: a single question with the theme's carried-over wallet.
-  function startLevel(themeId, level) {
+  function startLevel(themeId, level, { replay = false } = {}) {
     const theme = levelThemes[themeId];
-    if (!theme || theme.mode === "shop" || !canPlayLevel(themeId, level)) return;
+    if (!theme || theme.mode === "shop") return;
+    if (replay ? !canReplayLevel(themeId, level) : !canPlayLevel(themeId, level)) return;
     const question = bank.find((item) => item.id === theme.ids[level - 1]);
     if (!question) return;
-    start(theme.mode, null, { questions: [question], money: getLevelProgress(themeId).money, level, theme: themeId });
+    const money = replay ? moneyBeforeLevel(themeId, level) : getLevelProgress(themeId).money;
+    start(theme.mode, null, { questions: [question], money, level, theme: themeId, replay });
   }
   function finishLevel() {
     const themeId = session.levelTheme;
     const level = session.level;
+    if (session.replay) {
+      noteLevelReplay(themeId, level);
+      closeQuiz(`levels-${themeId}`);
+      return;
+    }
     const progress = recordLevelResult(themeId, level, {
       correct: session.correct,
       moneyAfter: session.money,
@@ -463,6 +470,7 @@ export function createExerciseController({ refresh }) {
       money: Number.isInteger(options.money) ? options.money : mode === "borrow-branch" ? PHONE_CALL_STARTING_MONEY : STARTING_MONEY,
       level: options.level ?? null,
       levelTheme: options.theme ?? null,
+      replay: options.replay === true,
       lastMoneyLoss: 0,
       wrongAnswerAcknowledged: false,
       wrongActionPending: false,
@@ -527,7 +535,20 @@ export function createExerciseController({ refresh }) {
     });
     body.querySelectorAll(".exercise-progress").forEach((bar) => bar.remove());
   }
+  // When the screen changes (answered, next stage, next page…), stop whatever was being read
+  // for the previous screen; the new screen starts its own reading if auto-read is on.
+  let lastScreenKey = "";
+  function screenKey() {
+    if (!session) return "";
+    const question = session.qs?.[session.index];
+    return [session.index, question?.id, session.answered, session.complete, session.interactionStage, session.questionView, session.readerOffset ?? 0, location.hash].join("|");
+  }
   function renderQuestion(options = {}) {
+    const key = screenKey();
+    if (key !== lastScreenKey) {
+      if (lastScreenKey) stopSpeech();
+      lastScreenKey = key;
+    }
     renderQuestionInner(options);
     labelLevelScreen();
   }
@@ -942,6 +963,11 @@ export function createExerciseController({ refresh }) {
     if (!session || session.money !== 0) return;
     if (session.level) {
       const themeId = session.levelTheme;
+      if (session.replay) {
+        noteLevelReplay(themeId, session.level);
+        closeQuiz(`levels-${themeId}`);
+        return;
+      }
       resetLevels(themeId, "bankrupt");
       closeQuiz(`levels-${themeId}`);
       return;
@@ -1170,6 +1196,23 @@ export function createExerciseController({ refresh }) {
       answer(1);
     }
   }
+  // Stop sounds and timers when another page is shown; the session stays so the user can come back.
+  function pause() {
+    stopSpeech();
+    clearBranchRedialTimer();
+    phoneRingtone.stop();
+    callRingtone.stop();
+    clearJobBlockExplanationTimer();
+    clearCallIncomingTimer();
+    clearCallResultTimer();
+    if (callClockTimer !== null) {
+      window.clearInterval(callClockTimer);
+      callClockTimer = null;
+    }
+    document.body.classList.remove("support-call-screen-open");
+    document.body.classList.remove("support-call-chat-open");
+    document.body.classList.remove("line-job-menu-open");
+  }
   function closeQuiz(destination = "practice") {
     stopSpeech();
     clearBranchRedialTimer();
@@ -1347,6 +1390,7 @@ export function createExerciseController({ refresh }) {
     sendChatMessage,
     sceneAction,
     startLevel,
+    pause,
     next,
     dismissWrongAnswer,
     dismissBankruptcy,

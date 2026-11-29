@@ -1,5 +1,5 @@
 import { types } from "../data/questions.js?v=levels-3";
-import { getState, getMistakes } from "../core/store.js?v=levels-3";
+import { getState, getMistakes } from "../core/store.js?v=pixel-21";
 import { moduleArt } from "./illustrations.js?v=branch-call-8";
 export function moduleCards(filter = "all") {
   return `<div class="cards">${Object.entries(types)

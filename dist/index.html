@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" />
-    <link rel="stylesheet" href="style.css?v=pixel-5" />
+    <link rel="stylesheet" href="style.css?v=pixel-22" />
   </head>
   <body class="pixel-theme">
     <a class="skip" href="#main">跳到主要內容</a>
@@ -32,7 +32,7 @@
             stroke-linecap="round"
             stroke-linejoin="round"
           /></svg
-        ><strong>金庫防爆特攻隊</strong></a
+        ><strong>金庫防爆特攻隊</strong><small class="header-brand-home">回首頁</small></a
       >
       <button
         id="pageReadBtn"
@@ -69,12 +69,13 @@
       <a class="brand footer-brand" href="#home"
         ><span class="brand-icon">▥</span><span>金庫防爆特攻隊</span></a
       >
-      <a href="#guide">使用說明 ↗</a>
+      <a class="footer-link" href="#guide">使用說明 ↗</a>
     </footer>
-    <div class="ios-backbar" id="backBar" hidden>
-      <button data-home><span aria-hidden="true">‹</span> 返回主畫面</button>
-    </div>
+    <button class="to-top" id="toTop" type="button" aria-label="回到最上面" hidden>
+      <svg viewBox="0 0 10 10" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="4" height="1" fill="currentColor"/><rect x="2" y="3" width="6" height="1" fill="currentColor"/><rect x="1" y="4" width="8" height="1" fill="currentColor"/><rect x="4" y="5" width="2" height="4" fill="currentColor"/></svg>
+      <span>最上面</span>
+    </button>
     <div id="toast" role="status"></div>
-    <script type="module" src="js/main.js?v=pixel-5"></script>
+    <script type="module" src="js/main.js?v=pixel-21"></script>
   </body>
 </html>

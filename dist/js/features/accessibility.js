@@ -1,10 +1,11 @@
 import { pageNarration } from "./page-narration.js?v=pixel-2";
 import { $ } from "../core/dom.js?v=job-9-4";
-import { getState, updateSettings } from "../core/store.js?v=levels-3";
+import { getState, updateSettings } from "../core/store.js?v=pixel-21";
 import { toast } from "../components/notifications.js?v=job-9-4";
-import { createTaiwaneseSpeech } from "./taiwanese-tts.js?v=pixel-4";
+import { createTaiwaneseSpeech } from "./taiwanese-tts.js?v=pixel-9";
 import { createHakkaSpeech } from "./hakka-tts.js?v=branch-call-16";
 function updateReadButton(state) {
+  if (typeof document?.querySelectorAll !== "function") return;
   document.querySelectorAll("[data-read], #pageReadBtn").forEach((button) => {
     const pageButton = button.id === "pageReadBtn";
     button.textContent =

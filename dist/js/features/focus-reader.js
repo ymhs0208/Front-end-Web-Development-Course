@@ -1,6 +1,6 @@
 import { $ } from "../core/dom.js?v=job-9-4";
 import { compactOptions } from "../data/compact-options.js?v=branch-call-8";
-import { branchCallerAvatar } from "./branch-chat.js?v=pixel-4";
+import { branchCallerAvatar } from "./branch-chat.js?v=pixel-9";
 import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q5-repeat-call-2";
 
 export function focusText(session) {
@@ -176,7 +176,7 @@ export function renderFocusExercise(
   const element = $(".reading-copy");
   const controls = $(".focus-controls");
   const body = $(".focus-reader");
-  const backTop = $("#backBar").getBoundingClientRect().top;
+  const backTop = document.querySelector("#backBar")?.getBoundingClientRect().top ?? window.innerHeight;
   const viewportBottom = Math.min(
     window.innerHeight,
     window.visualViewport?.height || window.innerHeight,

@@ -1,5 +1,5 @@
 import { createRemoteSpeech } from "./remote-speech.js?v=job-9-4";
-import { toTaigiText } from "./taigi-text.js?v=pixel-4";
+import { toTaigiText } from "./taigi-text.js?v=pixel-9";
 // Same public model6 API used by the Taiwanese-tts Hugging Face Space.
 // The engine reads characters with Taiwanese pronunciations, so Mandarin text is first rewritten
 // into Taiwanese wording (see data/taigi-dictionary.js).

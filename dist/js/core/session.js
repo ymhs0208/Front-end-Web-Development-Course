@@ -159,6 +159,7 @@ export function validateDraft(draft, questions) {
     declinedCall: draft.declinedCall === true,
     level: Number.isInteger(draft.level) && draft.level >= 1 && draft.level <= 3 ? draft.level : null,
     levelTheme: ["line", "call", "shop"].includes(draft.levelTheme) ? draft.levelTheme : null,
+    replay: draft.replay === true,
   };
 }
 export function restoreSession(questions) {
@@ -202,6 +203,7 @@ export function saveSession(session) {
           declineCount: session.declineCount ?? 0,
           level: session.level ?? null,
           levelTheme: session.levelTheme ?? null,
+          replay: session.replay === true,
           declinedCall: session.declinedCall === true,
         }),
       );

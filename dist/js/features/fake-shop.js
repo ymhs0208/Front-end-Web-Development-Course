@@ -11,14 +11,14 @@ import {
   tapSpot,
   useHint,
   validateShopSession,
-} from "../core/shop-engine.js?v=levels-2";
+} from "../core/shop-engine.js?v=pixel-8";
 import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=levels-3";
 import { flagIds, shopPlatforms } from "../data/shop-scenarios.js?v=shop-7";
-import { getState, recordResult, recordShopResult } from "../core/store.js?v=levels-3";
-import { LEVEL_COUNT, canPlayLevel, getLevelProgress, levelThemes, recordLevelResult } from "../core/levels.js?v=levels-2";
-import { renderMoneyBar } from "./branch-chat.js?v=pixel-4";
+import { getState, recordResult, recordShopResult } from "../core/store.js?v=pixel-21";
+import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelResult } from "../core/levels.js?v=pixel-21";
+import { renderMoneyBar } from "./branch-chat.js?v=pixel-9";
 import { escapeHtml } from "./line-chat.js?v=q5-repeat-call-2";
-import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=pixel-4";
+import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=pixel-21";
 import { toast } from "../components/notifications.js?v=job-9-4";
 
 const SESSION_KEY = "vault-shop-session-v1";
@@ -193,9 +193,16 @@ export function createShopController() {
   function save() {
     storeSession(session);
   }
+  // Stop reading the previous screen whenever the shop screen changes.
+  let lastScreenKey = "";
   function render({ speak = true, focus = null } = {}) {
     const body = $("#shopBody");
     if (!body) return;
+    const key = session ? [session.ids?.join(","), session.index, session.stage, session.complete, session.modalOpen, session.lastSpot, session.found?.length].join("|") : "";
+    if (key !== lastScreenKey) {
+      if (lastScreenKey) stopSpeech();
+      lastScreenKey = key;
+    }
     if (!session) {
       session = createShopSession(activeShopQuestionIds);
       save();
@@ -228,12 +235,12 @@ export function createShopController() {
       window.scrollTo(0, 0);
     } else location.hash = "shop";
   }
-  function startLevel(level) {
-    if (!canPlayLevel("shop", level)) return;
+  function startLevel(level, { replay = false } = {}) {
+    if (replay ? !canReplayLevel("shop", level) : !canPlayLevel("shop", level)) return;
     stopSpeech();
     const next = createShopSession([levelThemes.shop.ids[level - 1]]);
     if (!next) return;
-    session = { ...next, money: getLevelProgress("shop").money, level };
+    session = { ...next, money: replay ? moneyBeforeLevel("shop", level) : getLevelProgress("shop").money, level, replay };
     save();
     if (location.hash === "#shop") {
       render();
@@ -301,7 +308,8 @@ export function createShopController() {
       save();
       render({ speak: false, focus: ".shop-result h1" });
     } else if (name === "next" && session.level && session.stage === "result" && !session.modalOpen) {
-      recordLevelResult("shop", session.level, { correct: session.correct, moneyAfter: session.money, optionIndex: session.choice });
+      if (session.replay) noteLevelReplay("shop", session.level);
+      else recordLevelResult("shop", session.level, { correct: session.correct, moneyAfter: session.money, optionIndex: session.choice });
       stopSpeech();
       session = null;
       save();

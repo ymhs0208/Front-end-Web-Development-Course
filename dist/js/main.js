@@ -1,12 +1,13 @@
 import { toast } from "./components/notifications.js?v=job-9-4";
-import { loadState } from "./core/store.js?v=levels-3";
-import { createRouter } from "./core/router.js?v=pixel-4";
-import { initAccessibility } from "./features/accessibility.js?v=pixel-4";
-import { createExerciseController } from "./features/exercise.js?v=pixel-5";
-import { initIntegration } from "./features/integration.js?v=branch-call-8";
-import { exportProgress } from "./features/export.js?v=branch-call-8";
-import { resetLevels } from "./core/levels.js?v=levels-2";
-import { createShopController } from "./features/fake-shop.js?v=pixel-4";
+import { loadState, resetProgress } from "./core/store.js?v=pixel-21";
+import { createRouter } from "./core/router.js?v=pixel-21";
+import { initAccessibility } from "./features/accessibility.js?v=pixel-21";
+import { createExerciseController } from "./features/exercise.js?v=pixel-21";
+import { initIntegration } from "./features/integration.js?v=pixel-21";
+import { exportProgress } from "./features/export.js?v=pixel-21";
+import { resetAllLevels, resetLevels } from "./core/levels.js?v=pixel-21";
+import { initPointerFx } from "./features/pointer-fx.js?v=pixel-6";
+import { createShopController } from "./features/fake-shop.js?v=pixel-21";
 
 loadState(toast);
 let router;
@@ -14,6 +15,48 @@ const exercise = createExerciseController({ refresh: () => router.render() });
 const shop = createShopController();
 router = createRouter(exercise, shop);
 initAccessibility();
+initPointerFx();
+// Confirmation before "重置進度" (it cannot be undone). Focus starts on 取消 to avoid accidents.
+let resetReturnFocus = null;
+function openResetDialog() {
+  if (document.querySelector("[data-reset-dialog]")) return;
+  resetReturnFocus = document.activeElement;
+  document.body.insertAdjacentHTML("beforeend", `<div class="bankrupt-overlay reset-overlay" data-reset-dialog role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc"><section class="bankrupt-dialog reset-dialog"><p class="bankrupt-kicker">重置進度</p><h2 id="reset-title">確定要重置所有進度嗎？</h2><p id="reset-desc">三個主題的關卡、錢包、最佳成績和勳章都會清空，從第 1 關重新開始。這個動作不能復原。字體和朗讀設定會保留。</p><div class="reset-actions"><button type="button" class="secondary" data-reset-cancel>取消</button><button type="button" class="primary reset-confirm" data-reset-confirm>確定重置</button></div></section></div>`);
+  document.querySelector("[data-reset-cancel]")?.focus();
+}
+function closeResetDialog() {
+  document.querySelector("[data-reset-dialog]")?.remove();
+  resetReturnFocus?.focus?.({ preventScroll: true });
+}
+document.addEventListener("keydown", (event) => {
+  const dialog = document.querySelector("[data-reset-dialog]");
+  if (!dialog) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeResetDialog();
+  } else if (event.key === "Tab") {
+    const buttons = [...dialog.querySelectorAll("button")];
+    const index = buttons.indexOf(document.activeElement);
+    event.preventDefault();
+    buttons[(index + (event.shiftKey ? buttons.length - 1 : 1)) % buttons.length]?.focus();
+  }
+});
+
+// "回到最上面": shows after scrolling down a little, scrolls smoothly back to the top.
+const toTop = document.querySelector("#toTop");
+if (toTop) {
+  const sync = () => {
+    toTop.hidden = window.scrollY < 320;
+  };
+  window.addEventListener("scroll", sync, { passive: true });
+  window.addEventListener("hashchange", () => window.requestAnimationFrame(sync));
+  toTop.addEventListener("click", () => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    document.querySelector(".header-brand")?.focus({ preventScroll: true });
+  });
+  sync();
+}
 initIntegration(exercise, shop);
 router.init();
 
@@ -23,8 +66,29 @@ document.addEventListener("click", (event) => {
   if (!button) return;
   if (button.dataset.levelStart) {
     const level = Number(button.dataset.level);
-    if (button.dataset.levelStart === "shop") shop.startLevel(level);
-    else exercise.startLevel(button.dataset.levelStart, level);
+    const options = { replay: button.dataset.replay === "1" };
+    if (button.dataset.levelStart === "shop") shop.startLevel(level, options);
+    else exercise.startLevel(button.dataset.levelStart, level, options);
+    return;
+  }
+  if (button.hasAttribute("data-reset-progress")) {
+    openResetDialog();
+    return;
+  }
+  if (button.hasAttribute("data-reset-cancel")) {
+    closeResetDialog();
+    return;
+  }
+  if (button.hasAttribute("data-reset-confirm")) {
+    resetProgress();
+    resetAllLevels();
+    try {
+      sessionStorage.removeItem("vault-exercise-v1");
+      sessionStorage.removeItem("vault-shop-session-v1");
+    } catch {}
+    closeResetDialog();
+    router.render();
+    toast("已重置進度，可以從第 1 關重新開始。");
     return;
   }
   if (button.dataset.levelReset) {

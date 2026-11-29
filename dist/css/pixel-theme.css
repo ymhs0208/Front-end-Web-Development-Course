@@ -911,3 +911,549 @@ body.pixel-theme footer a[href="#guide"] {
 .iphone-screen .iphone-hangup {
   margin: 4cqw 0 1cqw;
 }
+
+/* ─────────────────────────────────────────────────────────────
+   One hover / press style for every clickable thing in the skin:
+   hover = lift up-left with a bigger shadow, press = sink down.
+   (Simulated LINE chat, iPhone and fake shop keep their own.)
+   ───────────────────────────────────────────────────────────── */
+body.pixel-theme :is(
+  .primary, .secondary, .ios-backbar button, .page-listen, .header-control,
+  .levels-back, .score-go, footer a[href="#guide"], .guide-start-link,
+  .call-sim-panel .call-choice, .call-sim-panel .call-voice-button
+) {
+  box-shadow: var(--px-shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+body.pixel-theme :is(
+  .ios-grid .ios-tile, .home-shortcuts a, .pixel-home .home-start-button,
+  .level-node.is-open .level-button
+) {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+@media (hover: hover) {
+  body.pixel-theme :is(
+    .primary, .secondary, .ios-backbar button, .page-listen, .header-control,
+    .levels-back, .score-go, footer a[href="#guide"], .guide-start-link,
+    .call-sim-panel .call-choice, .call-sim-panel .call-voice-button
+  ):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--px-ink) !important;
+  }
+  body.pixel-theme :is(
+    .ios-grid .ios-tile, .home-shortcuts a, .pixel-home .home-start-button,
+    .level-node.is-open .level-button
+  ):hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 var(--px-ink) !important;
+  }
+  /* Same colour change everywhere: yellow gets a touch brighter, white/paper gets a warm tint. */
+  body.pixel-theme :is(.primary, .score-go, .pixel-home .home-start-button):hover {
+    background-color: #ffdd66 !important;
+  }
+  body.pixel-theme :is(.secondary, .ios-backbar button, .levels-back, .ios-grid .ios-tile, .home-shortcuts a,
+    .call-sim-panel .call-choice, .call-sim-panel .call-voice-button:not([aria-pressed="true"])):hover {
+    background-color: #fff6d6 !important;
+  }
+  body.pixel-theme .page-listen:hover {
+    background-color: #ff9d42;
+  }
+  body.pixel-theme footer a[href="#guide"]:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+}
+body.pixel-theme :is(
+  .primary, .secondary, .ios-backbar button, .page-listen, .header-control,
+  .levels-back, .score-go, footer a[href="#guide"], .guide-start-link,
+  .call-sim-panel .call-choice, .call-sim-panel .call-voice-button,
+  .ios-grid .ios-tile, .home-shortcuts a, .pixel-home .home-start-button,
+  .level-node.is-open .level-button
+):active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--px-ink) !important;
+}
+/* The phone practice's choices use the same pixel frame as other buttons. */
+body.pixel-theme .call-sim-panel button.call-choice {
+  border: 3px solid var(--px-ink);
+  border-radius: var(--px-radius);
+  background: var(--px-white);
+}
+body.pixel-theme .call-sim-panel button.call-voice-button {
+  border: 3px solid var(--px-ink);
+}
+/* Icon boxes in cards: square pixel frames, not rounded. */
+body.pixel-theme .ios-tile-icon,
+body.pixel-theme .pixel-tile-icon {
+  border-radius: 6px !important;
+}
+/* Notes are not buttons: dashed outline, no hard shadow, no hover. */
+body.pixel-theme .ios-reassurance,
+body.pixel-theme[data-text-size] .ios-reassurance {
+  border: 3px dashed var(--px-white) !important;
+  background: rgba(27, 29, 58, 0.35) !important;
+  color: var(--px-white) !important;
+  box-shadow: none !important;
+  text-shadow: 2px 2px 0 var(--px-ink) !important;
+}
+
+/* ── Pointer glow on the sky grid (mouse only, see features/pointer-fx.js) ── */
+html.has-pointer-fx body.pixel-theme::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(220px circle at var(--mx, -999px) var(--my, -999px), rgba(255, 255, 255, 0.16), transparent 70%),
+    radial-gradient(520px circle at var(--mx, -999px) var(--my, -999px), rgba(255, 210, 63, 0.08), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+html.has-pointer-fx .pixel-sky .cloud {
+  translate: calc(var(--px-par-x, 0) * -14px) calc(var(--px-par-y, 0) * -6px);
+  transition: translate 0.4s ease-out;
+}
+html.has-pointer-fx .pixel-sky .cloud-2 {
+  translate: calc(var(--px-par-x, 0) * -24px) calc(var(--px-par-y, 0) * -10px);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.pixel-theme :is(.primary, .secondary, .ios-grid .ios-tile, .home-shortcuts a, .level-button, .call-choice) {
+    transition: none !important;
+  }
+}
+/* #main is focused by script after each page change (for screen readers); no visible frame needed. */
+body.pixel-theme main:focus,
+body.pixel-theme main:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+
+/* ── Header brand: a big sign button that clearly goes back to the cover ── */
+body.pixel-theme .header-brand,
+body.pixel-theme[data-text-size] .header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border: var(--px-border);
+  border-radius: var(--px-radius);
+  background: var(--px-yellow);
+  color: var(--px-ink);
+  text-decoration: none;
+  text-shadow: none;
+  box-shadow: var(--px-shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+body.pixel-theme .header-brand .header-home-icon {
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border: 3px solid var(--px-ink);
+  border-radius: 6px;
+  background: var(--px-white);
+  box-shadow: none;
+}
+body.pixel-theme .header-brand strong,
+body.pixel-theme[data-text-size] .header-brand strong {
+  color: var(--px-ink) !important;
+  font-size: clamp(24px, 2.3vw, 32px) !important;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-shadow: none !important;
+}
+body.pixel-theme .header-brand-home {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--px-ink);
+  color: var(--px-white);
+  font-size: 0.95rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  body.pixel-theme .header-brand:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--px-ink);
+    background-color: #ffdd66;
+  }
+}
+body.pixel-theme .header-brand:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--px-ink);
+}
+@media (max-width: 860px) {
+  body.pixel-theme .header-brand .header-home-icon { width: 36px; height: 36px; padding: 4px; }
+  body.pixel-theme .header-brand strong,
+  body.pixel-theme[data-text-size] .header-brand strong { font-size: 21px !important; }
+  body.pixel-theme .header-brand-home { font-size: 0.85rem; padding: 2px 8px; }
+}
+
+/* ── Footer and back bar read as one dark block (no gap) ── */
+body.pixel-theme:not(.is-home) {
+  padding-bottom: var(--backbar-h, 112px) !important;
+}
+body.pixel-theme.is-home {
+  padding-bottom: 0 !important;
+}
+body.pixel-theme .ios-backbar {
+  border-top: 0;
+  background: var(--px-ink);
+}
+
+/* ── Pointer glow: much softer ── */
+html.has-pointer-fx body.pixel-theme::before {
+  background: radial-gradient(180px circle at var(--mx, -999px) var(--my, -999px), rgba(255, 255, 255, 0.06), transparent 70%);
+}
+
+/* ── Replay button on cleared level cards ── */
+.level-node.is-cleared .level-button {
+  cursor: default;
+}
+body.pixel-theme .level-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  margin-top: 4px;
+  padding: 6px 16px;
+  font-size: 1em;
+}
+@media (hover: hover) {
+  body.pixel-theme .level-replay:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--px-ink) !important;
+    background-color: #fff6d6 !important;
+  }
+}
+/* Back button on the dark bar: yellow with a light outline so it still reads as a button. */
+body.pixel-theme .ios-backbar button {
+  border: 3px solid var(--px-white) !important;
+  background: var(--px-yellow) !important;
+  color: var(--px-ink);
+  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.28) !important;
+}
+@media (hover: hover) {
+  body.pixel-theme .ios-backbar button:hover {
+    transform: translate(-2px, -2px);
+    background: #ffdd66 !important;
+    box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.28) !important;
+  }
+}
+body.pixel-theme .ios-backbar button:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 transparent !important;
+}
+
+/* ── Level card header: 第 N 關 ｜ 再玩一次 on one row ── */
+.level-head {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+body.pixel-theme .level-button .level-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 12px 4px 10px;
+  border: 3px solid var(--px-ink);
+  border-radius: 6px;
+  font-size: 0.82em;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 var(--px-ink);
+}
+body.pixel-theme .level-button .level-replay .pixel-sprite {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  body.pixel-theme .level-button .level-replay:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--px-ink) !important;
+  }
+}
+body.pixel-theme .level-button .level-replay:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--px-ink) !important;
+}
+/* Slightly larger replay label so it stays readable at 最大 without dwarfing 第 N 關. */
+body.pixel-theme .level-button .level-replay {
+  min-height: 46px;
+  font-size: 0.9em;
+}
+body.pixel-theme .level-button .level-replay .pixel-sprite {
+  width: 18px;
+  height: 18px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Font-size setting reaches every label in the skin.
+   --fs: 大字 0.82 · 更大 0.91 · 特大 1 · 最大 1.14
+   (Sizes below are the 特大 values.) Only 「再玩一次」 stays fixed.
+   ───────────────────────────────────────────────────────────── */
+body.pixel-theme { --fs: 1; }
+body.pixel-theme[data-text-size="0"] { --fs: 0.82; }
+body.pixel-theme[data-text-size="1"] { --fs: 0.91; }
+body.pixel-theme[data-text-size="2"] { --fs: 1; }
+body.pixel-theme[data-text-size="3"] { --fs: 1.14; }
+
+body.pixel-theme .header-brand strong,
+body.pixel-theme[data-text-size] .header-brand strong { font-size: calc(30px * var(--fs)) !important; }
+body.pixel-theme .header-brand-home { font-size: calc(16px * var(--fs)) !important; }
+body.pixel-theme .page-listen,
+body.pixel-theme[data-text-size] .page-listen { font-size: calc(25px * var(--fs)) !important; }
+body.pixel-theme .header-control > span,
+body.pixel-theme[data-text-size] .header-control > span { font-size: calc(24px * var(--fs)) !important; }
+
+body.pixel-theme .pixel-headline { font-size: calc(clamp(44px, 6.4vw, 84px) * var(--fs)) !important; }
+body.pixel-theme .pixel-home .home-start-button strong { font-size: calc(clamp(32px, 3.4vw, 44px) * var(--fs)) !important; }
+
+body.pixel-theme footer,
+body.pixel-theme footer a,
+body.pixel-theme footer .footer-brand span { font-size: calc(24px * var(--fs)) !important; }
+body.pixel-theme footer .brand-icon { font-size: calc(22px * var(--fs)) !important; }
+body.pixel-theme .ios-backbar button,
+body.pixel-theme[data-text-size] .ios-backbar button { font-size: calc(28px * var(--fs)) !important; }
+body.pixel-theme :is(.ios-backbar button, .levels-back) span { font-size: 1.4em !important; }
+
+body.pixel-theme .levels-back { font-size: calc(26px * var(--fs)) !important; }
+body.pixel-theme :is(.levels-kicker, .levels-sub) { font-size: calc(26px * var(--fs)) !important; }
+body.pixel-theme .levels-head h1 { font-size: calc(clamp(36px, 4.6vw, 56px) * var(--fs)) !important; }
+body.pixel-theme :is(.level-wallet, .level-banner, .level-button, .level-result, .level-best) { font-size: calc(26px * var(--fs)) !important; }
+
+body.pixel-theme :is(.score-card, .score-go) { font-size: calc(26px * var(--fs)) !important; }
+body.pixel-theme .score-copy h2 { font-size: calc(36px * var(--fs)) !important; }
+body.pixel-theme .rewards-page .section-head h2 { font-size: calc(29px * var(--fs)) !important; }
+body.pixel-theme :is(.reward-badge strong, .reward-rules strong) { font-size: calc(23px * var(--fs)) !important; }
+body.pixel-theme .visual-step .step-count { font-size: calc(25px * var(--fs)) !important; }
+
+body.pixel-theme .branch-money-icon { font-size: calc(21px * var(--fs)) !important; }
+body.pixel-theme .branch-money:not(.call-panel-money) .branch-money-label { font-size: calc(17px * var(--fs)) !important; }
+body.pixel-theme .branch-money:not(.call-panel-money) .branch-money-value { font-size: calc(22px * var(--fs)) !important; }
+body.pixel-theme .branch-money:not(.call-panel-money) small { font-size: calc(14px * var(--fs)) !important; }
+body.pixel-theme :is(.line-scenario-kicker, .line-scenario-count) { font-size: calc(16px * var(--fs)) !important; }
+
+/* 「再玩一次」 keeps one size at every setting. */
+body.pixel-theme .level-button .level-replay,
+body.pixel-theme[data-text-size] .level-button .level-replay { font-size: 22px !important; }
+
+@media (max-width: 860px) {
+  body.pixel-theme .header-brand strong,
+  body.pixel-theme[data-text-size] .header-brand strong { font-size: calc(21px * var(--fs)) !important; }
+  body.pixel-theme .header-brand-home { font-size: calc(14px * var(--fs)) !important; }
+}
+body.pixel-theme .home-shortcuts .shortcut-arrow { font-size: calc(30px * var(--fs)) !important; }
+
+
+/* Footer link (使用說明 / 返回上一頁 on the guide page). */
+body.pixel-theme footer .footer-link {
+  padding: 8px 16px;
+  border: 3px solid var(--px-white);
+  border-radius: 6px;
+  color: var(--px-white) !important;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+body.pixel-theme footer .footer-link[data-footer-back] {
+  border-color: var(--px-yellow);
+  background: var(--px-yellow);
+  color: var(--px-ink) !important;
+}
+@media (hover: hover) {
+  body.pixel-theme footer .footer-link:hover {
+    transform: translate(-2px, -2px);
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.28);
+  }
+  body.pixel-theme footer .footer-link[data-footer-back]:hover {
+    background-color: #ffdd66;
+  }
+}
+body.pixel-theme footer .footer-link:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+/* Values shown inside the 字體 / 自動朗讀 menus follow the size setting too. */
+body.pixel-theme .header-control select,
+body.pixel-theme[data-text-size] .header-control select {
+  font-size: calc(26px * var(--fs)) !important;
+}
+body.pixel-theme footer .footer-link,
+body.pixel-theme footer .footer-link:visited {
+  text-decoration: none !important;
+}
+body.pixel-theme .guide-start {
+  display: flex;
+  justify-content: center;
+}
+body.pixel-theme footer .footer-link span { font-size: 1.3em; line-height: 1; }
+
+
+/* ── No fixed back bar any more; "回到最上面" floats at the bottom-right instead ── */
+body.pixel-theme:not(.is-home),
+body.pixel-theme.is-home {
+  padding-bottom: 0 !important;
+}
+.to-top {
+  position: fixed;
+  z-index: 40;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  width: calc(84px * var(--fs, 1));
+  height: calc(84px * var(--fs, 1));
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  border: 4px solid var(--px-ink, #1b1d3a);
+  border-radius: 8px;
+  background: var(--px-yellow, #ffd23f);
+  color: var(--px-ink, #1b1d3a);
+  font: inherit;
+  font-size: calc(17px * var(--fs, 1));
+  font-weight: 900;
+  line-height: 1.1;
+  box-shadow: 4px 4px 0 var(--px-ink, #1b1d3a);
+  cursor: pointer;
+  animation: to-top-in 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.to-top[hidden] {
+  display: none;
+}
+.to-top svg {
+  width: 44%;
+  height: auto;
+  image-rendering: pixelated;
+}
+@media (hover: hover) {
+  .to-top:hover {
+    transform: translate(-2px, -2px);
+    background-color: #ffdd66;
+    box-shadow: 6px 6px 0 var(--px-ink, #1b1d3a);
+  }
+}
+.to-top:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--px-ink, #1b1d3a);
+}
+.to-top:focus-visible {
+  outline: 4px solid var(--px-white, #fff);
+  outline-offset: 3px;
+}
+@keyframes to-top-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@media (max-width: 860px) {
+  .to-top {
+    width: calc(70px * var(--fs, 1));
+    height: calc(70px * var(--fs, 1));
+    font-size: calc(15px * var(--fs, 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top { animation: none; transition: none; }
+}
+/* Leave room at the footer's right for the floating "最上面" button. */
+body.pixel-theme footer {
+  padding-right: max(calc(84px * var(--fs, 1) + 48px), calc((100% - 1200px) / 2)) !important;
+}
+@media (max-width: 860px) {
+  body.pixel-theme footer {
+    padding-right: calc(70px * var(--fs, 1) + 36px) !important;
+  }
+}
+
+
+/* ── 重置進度 (bottom of 我的成績) ── */
+body.pixel-theme .reset-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 34px;
+  padding: 18px 20px;
+  border: 3px dashed var(--px-white);
+  border-radius: var(--px-radius);
+  background: rgba(27, 29, 58, 0.35);
+}
+body.pixel-theme .reset-progress p {
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--px-white);
+  font-size: calc(22px * var(--fs, 1));
+  font-weight: 700;
+  text-shadow: 2px 2px 0 var(--px-ink);
+}
+body.pixel-theme .reset-progress-button {
+  min-height: calc(60px * var(--fs, 1));
+  padding: 6px 22px;
+  border-color: var(--px-ink);
+  background: var(--px-white);
+  color: #b3261e;
+  font-size: calc(24px * var(--fs, 1)) !important;
+  font-weight: 900;
+}
+body.pixel-theme .reset-dialog {
+  text-align: center;
+}
+body.pixel-theme .reset-dialog h2 {
+  margin: 6px 0 10px;
+  font-size: calc(30px * var(--fs, 1));
+}
+body.pixel-theme .reset-dialog p {
+  margin: 0 0 18px;
+  font-size: calc(21px * var(--fs, 1));
+  line-height: 1.6;
+}
+body.pixel-theme .reset-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+body.pixel-theme .reset-actions button {
+  min-height: calc(64px * var(--fs, 1));
+  font-size: calc(24px * var(--fs, 1)) !important;
+}
+body.pixel-theme .reset-actions .reset-confirm {
+  background: var(--px-red) !important;
+  color: var(--px-white) !important;
+}
+@media (hover: hover) {
+  body.pixel-theme .reset-actions .reset-confirm:hover {
+    background: #f05a4f !important;
+  }
+}
+
+/* ── Phone practice: more breathing room between the phone and the panel frame ── */
+body.pixel-theme .exercise-shell:has(> .call-sim) {
+  padding: clamp(20px, 3vw, 40px) !important;
+}
+
+/* Page title + subtitle: subtitle sits under the title with the full width, so big text stays on one line. */
+body.pixel-theme .ios-title,
+body.pixel-theme[data-text-size] .ios-title {
+  display: block !important;
+  text-align: left !important;
+}
+body.pixel-theme .ios-title h1 {
+  margin: 0 !important;
+}
+body.pixel-theme .ios-title p,
+body.pixel-theme[data-text-size] .ios-title p {
+  max-width: none !important;
+  margin: 10px 0 0 !important;
+  text-align: left !important;
+  font-size: calc(24px * var(--fs, 1)) !important;
+  line-height: 1.5;
+  text-wrap: pretty;
+}

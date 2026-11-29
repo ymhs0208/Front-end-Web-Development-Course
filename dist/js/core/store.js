@@ -80,6 +80,17 @@ function persist() {
     notifyWarning("瀏覽器無法儲存，目前紀錄只保留在本次開啟期間。");
   }
 }
+// "重置進度": forget answers, badges and saved results; keep font and voice settings.
+export function resetProgress() {
+  state = { ...state, attempts: [] };
+  scenarioResults = [];
+  shopResults = [];
+  persist();
+  try {
+    localStorage.removeItem(SCENARIO_RESULTS_KEY);
+    localStorage.removeItem(SHOP_RESULTS_KEY);
+  } catch {}
+}
 // Return a copy so pages and external modules cannot mutate stored state.
 export function getState() {
   return structuredClone(state);

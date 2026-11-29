@@ -4,7 +4,7 @@ import {
   getScenarioResults,
   getShopResults,
   recordResult,
-} from "../core/store.js?v=levels-3";
+} from "../core/store.js?v=pixel-21";
 import { toast } from "../components/notifications.js?v=job-9-4";
 // Public compatibility boundary shared by the three team modules.
 export function initIntegration(exercise, shop) {

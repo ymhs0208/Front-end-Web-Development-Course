@@ -1,5 +1,5 @@
 import { activeLineQuestionIds, types } from "../data/questions.js?v=levels-3";
-import { getState, getMistakes as mistakes } from "../core/store.js?v=levels-3";
+import { getState, getMistakes as mistakes } from "../core/store.js?v=pixel-21";
 export function mistakePage() {
   const data = getState();
   const list = mistakes().filter((question) => activeLineQuestionIds.includes(question.id));

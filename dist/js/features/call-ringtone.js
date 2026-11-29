@@ -167,10 +167,13 @@ export function createPhoneRingtone() {
     try {
       const result = audio.play();
       if (result && typeof result.catch === "function")
-        result.catch(() => {
+        result.catch((error) => {
           if (!active) return;
-          fileFailed = true;
-          fileAudio = null;
+          // Blocked by the browser's autoplay rule: use the synth this time, try the file again next ring.
+          if (error?.name !== "NotAllowedError") {
+            fileFailed = true;
+            fileAudio = null;
+          }
           if (loopTimer === null) startSynth();
         });
     } catch {

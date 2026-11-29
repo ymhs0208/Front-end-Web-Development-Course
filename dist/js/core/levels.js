@@ -102,6 +102,24 @@ export function canPlayLevel(themeId, level) {
   return levelState(themeId, level) === "open";
 }
 
+// A cleared level can be played again as practice: it starts with the money the level began with.
+export function canReplayLevel(themeId, level) {
+  return levelState(themeId, level) === "cleared";
+}
+
+export function moneyBeforeLevel(themeId, level) {
+  const theme = levelThemes[themeId];
+  const progress = getLevelProgress(themeId);
+  if (!theme || !progress) return 0;
+  return level <= 1 ? theme.startMoney : progress.results[level - 2]?.moneyAfter ?? theme.startMoney;
+}
+
+// One-time banner after a replay (nothing else in the progress changes).
+export function noteLevelReplay(themeId, level) {
+  const progress = getLevelProgress(themeId);
+  if (progress) saveProgress(themeId, { ...progress, lastEvent: `replayed-${level}` });
+}
+
 // Grade by money kept: every wrong answer costs one penalty.
 export function gradeFor(money, startMoney) {
   if (money <= 0) return { key: "broke", label: "破產", title: "錢被騙光了", note: "再練一次，把錢守住！" };
@@ -143,6 +161,11 @@ export function resetLevels(themeId, reason = "restart") {
   const next = { ...fresh(theme), best: progress?.best ?? null, lastEvent: reason };
   saveProgress(themeId, next);
   return next;
+}
+
+// "重置進度": every theme back to level 1 with a full wallet, best results forgotten.
+export function resetAllLevels() {
+  writeAll({});
 }
 
 export function clearLevelEvent(themeId) {

@@ -1,5 +1,5 @@
 import { bank } from "../data/questions.js?v=levels-3";
-import { LEVEL_COUNT, clearLevelEvent, getLevelProgress, gradeFor, levelState, levelThemes } from "../core/levels.js?v=levels-2";
+import { LEVEL_COUNT, clearLevelEvent, getLevelProgress, gradeFor, levelState, levelThemes } from "../core/levels.js?v=pixel-21";
 import { pixelIcon } from "../components/pixel-art.js?v=levels-2";
 
 function escapeHtml(value = "") {
@@ -16,12 +16,22 @@ function levelNode(theme, level, progress) {
       ? `<span class="level-status is-go">${pixelIcon("play", { size: 3 })}開始這關</span>`
       : `<span class="level-status">${pixelIcon("lock", { size: 3 })}先過第 ${level - 1} 關</span>`;
   const label = `第 ${level} 關，${question?.title || ""}，${state === "cleared" ? "已過關" : state === "open" ? "可以開始" : "還沒解鎖"}`;
-  return `<li class="level-node is-${state}"><button type="button" class="level-button" data-level-start="${theme.id}" data-level="${level}"${state === "open" ? "" : " disabled"} aria-label="${escapeHtml(label)}"><span class="level-number">第 ${level} 關</span><span class="level-title">${escapeHtml(question?.title || "")}</span>${status}</button></li>`;
+  // Cleared levels show a small "再玩一次" next to the level number: 第 1 關 ｜ 再玩一次.
+  const replay = state === "cleared"
+    ? `<button type="button" class="secondary level-replay" data-level-start="${theme.id}" data-level="${level}" data-replay="1" aria-label="再玩一次第 ${level} 關，不會改變錢包">${pixelIcon("play", { size: 2 })}再玩一次</button>`
+    : "";
+  const inner = `<span class="level-head"><span class="level-number">第 ${level} 關</span>${replay}</span><span class="level-title">${escapeHtml(question?.title || "")}</span>${status}`;
+  if (state === "open")
+    return `<li class="level-node is-open"><button type="button" class="level-button" data-level-start="${theme.id}" data-level="${level}" aria-label="${escapeHtml(label)}">${inner}</button></li>`;
+  return `<li class="level-node is-${state}"><div class="level-button" role="group" aria-label="${escapeHtml(label)}">${inner}</div></li>`;
 }
 
 function banner(theme, progress) {
   if (progress.lastEvent === "bankrupt")
     return `<p class="level-banner is-bad" role="status">錢被騙光了！錢包已補回 NT$${theme.startMoney}，從第 1 關重新開始。</p>`;
+  const replayed = /^replayed-(\d)$/.exec(progress.lastEvent || "");
+  if (replayed)
+    return `<p class="level-banner" role="status">第 ${replayed[1]} 關重玩完成！重玩只是練習，不會改變錢包和成績。</p>`;
   const match = /^cleared-(\d)$/.exec(progress.lastEvent || "");
   if (!match) return "";
   const level = Number(match[1]);

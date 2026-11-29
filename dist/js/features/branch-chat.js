@@ -1,5 +1,5 @@
 import { taigiDigits, taigiPhrases, taigiQuestions } from "../data/taigi-speech.js?v=taigi-3";
-import { markTaigi } from "./taigi-text.js?v=pixel-4";
+import { markTaigi } from "./taigi-text.js?v=pixel-9";
 import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "../core/money.js?v=levels-2";
 
 function escapeHtml(value = "") {
