@@ -1,30 +1,50 @@
-import { $ } from "./dom.js?v=job-9-4";
-import { home } from "../pages/home.js?v=levels-2";
-import { practice } from "../pages/practice.js?v=levels-2";
-import { mistakePage } from "../pages/mistakes.js?v=pixel-21";
-import { rewardsPage } from "../pages/rewards.js?v=pixel-21";
-import { levelsPage } from "../pages/levels.js?v=pixel-21";
-import { guide } from "../pages/guide.js?v=pixel-2";
-import { stopSpeech } from "../features/accessibility.js?v=pixel-21";
+import { $ } from "./dom.js?v=nav-2";
+import { home } from "../pages/home.js?v=nav-2";
+import { practice } from "../pages/practice.js?v=nav-2";
+import { mistakePage } from "../pages/mistakes.js?v=nav-2";
+import { rewardsPage } from "../pages/rewards.js?v=nav-2";
+import { levelsPage } from "../pages/levels.js?v=nav-2";
+import { guide } from "../pages/guide.js?v=nav-2";
+import { stopSpeech } from "../features/accessibility.js?v=nav-2";
 export function createRouter(exercise, shop) {
-  // Where the guide's "返回上一頁" goes: the screen the user was on before opening the guide.
+  // The screen before the current one (used by 返回 on 使用說明 / 我的成績).
   let currentHash = location.hash || "#home";
   let previousHash = "#home";
-  function updateFooterLink(key) {
-    const link = document.querySelector("footer .footer-link");
-    if (!link) return;
-    if (key === "guide") {
-      const back = previousHash && previousHash !== "#guide" ? previousHash : "#home";
-      link.href = back;
-      link.innerHTML = '<span aria-hidden="true">‹</span> 返回上一頁';
-      link.setAttribute("aria-label", "返回上一頁");
-      link.dataset.footerBack = "1";
-    } else {
-      link.href = "#guide";
-      link.textContent = "使用說明 ↗";
-      link.removeAttribute("aria-label");
-      delete link.dataset.footerBack;
+  const PRACTICE_KEYS = ["exercise", "explanation", "shop"];
+  function backTarget(key) {
+    if (key === "home") return null;
+    if (key === "practice") return "#home";
+    if (key.startsWith("levels-")) return "#practice";
+    if (key === "mistakes") return "#rewards";
+    if (PRACTICE_KEYS.includes(key)) return "leave";
+    const previous = previousHash && previousHash !== `#${key}` ? previousHash : "#home";
+    // Going back into a practice screen only makes sense while that practice is still open.
+    const previousKey = previous.slice(1);
+    if (previousKey === "shop" && !shop?.getSession?.()) return "#home";
+    if ((previousKey === "exercise" || previousKey === "explanation") && !exercise.getSession()) return "#home";
+    return previous;
+  }
+  function updateNav(key) {
+    const back = document.querySelector("#navBack");
+    if (back) {
+      const target = backTarget(key);
+      back.hidden = !target;
+      back.dataset.target = target || "";
     }
+    // The footer's 使用說明 link is pointless on the guide itself.
+    const link = document.querySelector("footer .footer-link");
+    if (link) link.hidden = key === "guide";
+  }
+  // Keep 我的金錢 out of the question: move the wallet bar into a strip above the panel.
+  function liftWallet(shell, hud) {
+    const sync = () => {
+      const bars = shell.querySelectorAll(".branch-money");
+      if (!bars.length) return;
+      hud.replaceChildren(bars[0]);
+      bars.forEach((bar, index) => index && bar.remove());
+    };
+    sync();
+    new MutationObserver(sync).observe(shell, { childList: true, subtree: true });
   }
   function render() {
     const session = exercise.getSession();
@@ -58,18 +78,20 @@ export function createRouter(exercise, shop) {
     };
     if (key === "exercise" || key === "explanation") {
       $("#main").innerHTML =
-        `<section class="exercise-page"><div class="exercise-shell" id="quizBody"></div></section>`;
+        `<section class="exercise-page"><div class="exercise-hud" id="exerciseHud"></div><div class="exercise-shell" id="quizBody"></div></section>`;
+      liftWallet($("#quizBody"), $("#exerciseHud"));
       exercise.render();
     } else if (key === "shop" && shop) {
       $("#main").innerHTML =
-        `<section class="exercise-page shop-page"><div class="exercise-shell" id="shopBody"></div></section>`;
+        `<section class="exercise-page shop-page"><div class="exercise-hud" id="shopHud"></div><div class="exercise-shell" id="shopBody"></div></section>`;
+      liftWallet($("#shopBody"), $("#shopHud"));
       shop.render();
     } else if (key.startsWith("levels-")) {
       $("#main").innerHTML = levelsPage(key.slice("levels-".length)) || home();
     } else {
       $("#main").innerHTML = (pages[key] || home)();
     }
-    updateFooterLink(key);
+    updateNav(key);
     document.querySelectorAll("nav a").forEach((a) => {
       const active =
         a.hash ===
@@ -114,5 +136,5 @@ export function createRouter(exercise, shop) {
     });
     render();
   }
-  return { render, init };
+  return { render, init, backTarget: () => backTarget(location.hash.slice(1) || "home") };
 }

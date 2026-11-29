@@ -1,6 +1,6 @@
 // Level progress: each practice theme is three levels (one question each), unlocked in order.
 // The wallet carries over between a theme's levels, and the result is graded by the money left.
-import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=levels-2";
+import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=nav-2";
 
 export const LEVEL_COUNT = 3;
 const KEY = "vault-levels-v1";
@@ -67,7 +67,7 @@ function writeAll(all, { silent = false } = {}) {
 }
 
 function fresh(theme) {
-  return { cleared: 0, money: theme.startMoney, results: [], best: null, lastEvent: null };
+  return { cleared: 0, money: theme.startMoney, results: [], best: null, lastEvent: null, misses: {} };
 }
 
 // Read one theme's progress, repairing anything out of range.
@@ -81,7 +81,10 @@ export function getLevelProgress(themeId) {
   const results = Array.isArray(saved.results) ? saved.results.slice(0, cleared) : [];
   const best = saved.best && Number.isInteger(saved.best.money) ? saved.best : null;
   const lastEvent = typeof saved.lastEvent === "string" ? saved.lastEvent : null;
-  return { cleared, money, results, best, lastEvent };
+  const misses = {};
+  for (const [level, count] of Object.entries(saved.misses && typeof saved.misses === "object" ? saved.misses : {}))
+    if (Number.isInteger(count) && count > 0 && Number(level) >= 1 && Number(level) <= LEVEL_COUNT) misses[level] = count;
+  return { cleared, money, results, best, lastEvent, misses };
 }
 
 function saveProgress(themeId, progress, options) {
@@ -120,6 +123,18 @@ export function noteLevelReplay(themeId, level) {
   if (progress) saveProgress(themeId, { ...progress, lastEvent: `replayed-${level}` });
 }
 
+// A wrong answer in the open level: the money is gone for good, and the level stays open until answered correctly.
+export function recordLevelMiss(themeId, level, moneyAfter) {
+  const theme = levelThemes[themeId];
+  const progress = getLevelProgress(themeId);
+  if (!theme || !progress || level !== progress.cleared + 1) return progress;
+  const money = Number.isInteger(moneyAfter) ? Math.max(0, Math.min(moneyAfter, progress.money)) : progress.money;
+  const misses = { ...progress.misses, [level]: (progress.misses[level] || 0) + 1 };
+  const next = { ...progress, money, misses, lastEvent: `missed-${level}` };
+  saveProgress(themeId, next, { silent: true });
+  return next;
+}
+
 // Grade by money kept: every wrong answer costs one penalty.
 export function gradeFor(money, startMoney) {
   if (money <= 0) return { key: "broke", label: "破產", title: "錢被騙光了", note: "再練一次，把錢守住！" };
@@ -141,9 +156,10 @@ export function recordLevelResult(themeId, level, result) {
     correct: result.correct === true,
     optionIndex: Number.isInteger(result.optionIndex) ? result.optionIndex : null,
     declined: result.declined === true,
+    misses: progress.misses[level] || 0,
     moneyAfter: money,
   }];
-  const next = { cleared: level, money, results, best: progress.best, lastEvent: `cleared-${level}` };
+  const next = { cleared: level, money, results, best: progress.best, lastEvent: `cleared-${level}`, misses: progress.misses };
   if (level === LEVEL_COUNT) {
     const grade = gradeFor(money, theme.startMoney);
     if (!progress.best || money > progress.best.money)

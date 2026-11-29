@@ -1,6 +1,7 @@
-import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelResult, resetLevels } from "../core/levels.js?v=pixel-21";
-import { completionCard } from "../components/completion.js?v=levels-2";
-import { renderFocusExercise } from "./focus-reader.js?v=pixel-18";
+import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelMiss, recordLevelResult, resetLevels } from "../core/levels.js?v=nav-2";
+import { toast } from "../components/notifications.js?v=nav-2";
+import { completionCard } from "../components/completion.js?v=nav-2";
+import { renderFocusExercise } from "./focus-reader.js?v=nav-2";
 import {
   renderBankruptcyModal,
   branchCallSpeech as branchCallSpeechFor,
@@ -14,21 +15,21 @@ import {
   renderCorrectAnswerModal,
   renderMoneyBar,
   renderWrongAnswerModal,
-} from "./branch-chat.js?v=pixel-9";
-import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q5-repeat-call-2";
-import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, applyWrongAnswerPenalty } from "../core/money.js?v=levels-2";
-import { compactOptions } from "../data/compact-options.js?v=branch-call-8";
-import { $ } from "../core/dom.js?v=job-9-4";
-import { bank, types } from "../data/questions.js?v=levels-3";
+} from "./branch-chat.js?v=nav-2";
+import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=nav-2";
+import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, applyWrongAnswerPenalty } from "../core/money.js?v=nav-2";
+import { compactOptions } from "../data/compact-options.js?v=nav-2";
+import { $ } from "../core/dom.js?v=nav-2";
+import { bank, types } from "../data/questions.js?v=nav-2";
 import {
   getState,
   recordResult,
   recordScenarioResult,
-} from "../core/store.js?v=pixel-21";
-import { selectQuestions } from "../core/engine.js?v=branch-call-8";
-import { restoreSession, saveSession } from "../core/session.js?v=pixel-8";
-import { say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=pixel-21";
-import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=pixel-19";
+} from "../core/store.js?v=nav-2";
+import { selectQuestions } from "../core/engine.js?v=nav-2";
+import { restoreSession, saveSession } from "../core/session.js?v=nav-2";
+import { say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=nav-2";
+import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=nav-2";
 export function createExerciseController({ refresh }) {
   let session = restoreSession(bank);
   let lastFocusSpeech = "";
@@ -400,9 +401,30 @@ export function createExerciseController({ refresh }) {
     const money = replay ? moneyBeforeLevel(themeId, level) : getLevelProgress(themeId).money;
     start(theme.mode, null, { questions: [question], money, level, theme: themeId, replay });
   }
+  // Keep a wrong answer's lost money even if the player leaves before retrying.
+  function settleMiss() {
+    if (!session?.level || session.replay || !session.answered || session.correct !== false || session.missRecorded) return;
+    recordLevelMiss(session.levelTheme, session.level, session.money);
+    session.missRecorded = true;
+  }
+  // Leave the level from the 返回 button / header (after the confirmation).
+  function leaveLevel() {
+    if (!session) return;
+    const destination = session.level ? `levels-${session.levelTheme}` : "practice";
+    settleMiss();
+    closeQuiz(destination);
+  }
   function finishLevel() {
     const themeId = session.levelTheme;
     const level = session.level;
+    if (session.correct === false) {
+      // Not cleared: play the same level again until it is answered correctly.
+      const replay = session.replay === true;
+      settleMiss();
+      startLevel(themeId, level, { replay });
+      toast(`再試一次第 ${level} 關，答對才能過關。`);
+      return;
+    }
     if (session.replay) {
       noteLevelReplay(themeId, level);
       closeQuiz(`levels-${themeId}`);
@@ -529,7 +551,11 @@ export function createExerciseController({ refresh }) {
     const pattern = /第\s*\d+\s*\/\s*\d+\s*題/;
     for (let node = walker.nextNode(); node; node = walker.nextNode())
       if (pattern.test(node.nodeValue)) node.nodeValue = node.nodeValue.replace(pattern, `第 ${session.level} 關`);
-    const label = session.level < LEVEL_COUNT ? "過關！回關卡地圖" : "看這個主題的成績";
+    const label = session.answered && session.correct === false
+      ? "再試一次這一關"
+      : session.replay
+        ? "重玩完成，回關卡地圖"
+        : session.level < LEVEL_COUNT ? "過關！回關卡地圖" : "看這個主題的成績";
     body.querySelectorAll("[data-next]").forEach((button) => {
       button.innerHTML = `${label} <span aria-hidden="true">→</span>`;
     });
@@ -773,6 +799,7 @@ export function createExerciseController({ refresh }) {
         correct: session.correct,
       });
     recordResult({ questionId: q.id, correct: session.correct });
+    settleMiss();
     saveSession(session);
     renderQuestion();
     if (moneyLoss && session.money > 0) animateMoneyLoss(moneyLoss);
@@ -1390,6 +1417,7 @@ export function createExerciseController({ refresh }) {
     sendChatMessage,
     sceneAction,
     startLevel,
+    leaveLevel,
     pause,
     next,
     dismissWrongAnswer,

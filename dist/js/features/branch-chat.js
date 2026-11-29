@@ -1,6 +1,6 @@
-import { taigiDigits, taigiPhrases, taigiQuestions } from "../data/taigi-speech.js?v=taigi-3";
-import { markTaigi } from "./taigi-text.js?v=pixel-9";
-import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "../core/money.js?v=levels-2";
+import { taigiDigits, taigiPhrases, taigiQuestions } from "../data/taigi-speech.js?v=nav-2";
+import { markTaigi } from "./taigi-text.js?v=nav-2";
+import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "../core/money.js?v=nav-2";
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (character) => ({

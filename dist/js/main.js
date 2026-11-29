@@ -1,13 +1,13 @@
-import { toast } from "./components/notifications.js?v=job-9-4";
-import { loadState, resetProgress } from "./core/store.js?v=pixel-21";
-import { createRouter } from "./core/router.js?v=pixel-21";
-import { initAccessibility } from "./features/accessibility.js?v=pixel-21";
-import { createExerciseController } from "./features/exercise.js?v=pixel-21";
-import { initIntegration } from "./features/integration.js?v=pixel-21";
-import { exportProgress } from "./features/export.js?v=pixel-21";
-import { resetAllLevels, resetLevels } from "./core/levels.js?v=pixel-21";
-import { initPointerFx } from "./features/pointer-fx.js?v=pixel-6";
-import { createShopController } from "./features/fake-shop.js?v=pixel-21";
+import { toast } from "./components/notifications.js?v=nav-2";
+import { loadState, resetProgress } from "./core/store.js?v=nav-2";
+import { createRouter } from "./core/router.js?v=nav-2";
+import { initAccessibility } from "./features/accessibility.js?v=nav-2";
+import { createExerciseController } from "./features/exercise.js?v=nav-2";
+import { initIntegration } from "./features/integration.js?v=nav-2";
+import { exportProgress } from "./features/export.js?v=nav-2";
+import { resetAllLevels, resetLevels } from "./core/levels.js?v=nav-2";
+import { initPointerFx } from "./features/pointer-fx.js?v=nav-2";
+import { createShopController } from "./features/fake-shop.js?v=nav-2";
 
 loadState(toast);
 let router;
@@ -16,6 +16,73 @@ const shop = createShopController();
 router = createRouter(exercise, shop);
 initAccessibility();
 initPointerFx();
+// 返回 / 回首頁 while a practice is open asks first: leaving restarts that level.
+function practiceOpen() {
+  const hash = location.hash;
+  if (hash === "#shop") return shop.getSession() ? "shop" : null;
+  if (hash === "#exercise" || hash === "#explanation") return exercise.getSession() ? "exercise" : null;
+  return null;
+}
+let leaveDestination = null;
+function openLeaveDialog(destination) {
+  if (document.querySelector("[data-leave-dialog]")) return;
+  const kind = practiceOpen();
+  const level = kind === "shop" ? shop.getSession()?.level : exercise.getSession()?.level;
+  leaveDestination = destination;
+  const title = level ? `要離開第 ${level} 關嗎？` : "要離開練習嗎？";
+  const text = level
+    ? "離開後，這一關下次要從頭開始。答錯已經扣掉的錢不會退回。"
+    : "離開後，這次的作答不會保留，之後可以再練習。";
+  document.body.insertAdjacentHTML("beforeend", `<div class="bankrupt-overlay reset-overlay" data-leave-dialog role="dialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-desc"><section class="bankrupt-dialog reset-dialog"><p class="bankrupt-kicker">即將離開${level ? "關卡" : "練習"}</p><h2 id="leave-title">${title}</h2><p id="leave-desc">${text}</p><div class="reset-actions"><button type="button" class="primary" data-leave-stay>繼續作答</button><button type="button" class="secondary leave-confirm" data-leave-go>離開${level ? "關卡" : "練習"}</button></div></section></div>`);
+  document.querySelector("[data-leave-stay]")?.focus();
+}
+function closeLeaveDialog() {
+  document.querySelector("[data-leave-dialog]")?.remove();
+}
+function leavePractice(destination) {
+  const kind = practiceOpen();
+  if (kind === "shop") shop.leaveLevel();
+  else if (kind === "exercise") exercise.leaveLevel();
+  if (destination && destination !== "leave") location.hash = destination;
+}
+function goBack() {
+  const target = router.backTarget();
+  if (!target) return;
+  if (target === "leave") {
+    if (practiceOpen()) openLeaveDialog("leave");
+    else location.hash = "#practice";
+    return;
+  }
+  location.hash = target;
+}
+document.querySelector("#navBack")?.addEventListener("click", goBack);
+document.querySelector(".header-brand")?.addEventListener("click", (event) => {
+  if (!practiceOpen()) return;
+  event.preventDefault();
+  openLeaveDialog("#home");
+});
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-leave-stay]")) closeLeaveDialog();
+  else if (event.target.closest("[data-leave-go]")) {
+    const destination = leaveDestination;
+    closeLeaveDialog();
+    leavePractice(destination);
+  }
+});
+document.addEventListener("keydown", (event) => {
+  const dialog = document.querySelector("[data-leave-dialog]");
+  if (!dialog) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeLeaveDialog();
+  } else if (event.key === "Tab") {
+    const buttons = [...dialog.querySelectorAll("button")];
+    const index = buttons.indexOf(document.activeElement);
+    event.preventDefault();
+    buttons[(index + (event.shiftKey ? buttons.length - 1 : 1)) % buttons.length]?.focus();
+  }
+});
+
 // Confirmation before "重置進度" (it cannot be undone). Focus starts on 取消 to avoid accidents.
 let resetReturnFocus = null;
 function openResetDialog() {

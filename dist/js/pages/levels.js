@@ -1,6 +1,6 @@
-import { bank } from "../data/questions.js?v=levels-3";
-import { LEVEL_COUNT, clearLevelEvent, getLevelProgress, gradeFor, levelState, levelThemes } from "../core/levels.js?v=pixel-21";
-import { pixelIcon } from "../components/pixel-art.js?v=levels-2";
+import { bank } from "../data/questions.js?v=nav-2";
+import { LEVEL_COUNT, clearLevelEvent, getLevelProgress, gradeFor, levelState, levelThemes } from "../core/levels.js?v=nav-2";
+import { pixelIcon } from "../components/pixel-art.js?v=nav-2";
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -10,10 +10,11 @@ function levelNode(theme, level, progress) {
   const state = levelState(theme.id, level);
   const question = bank.find((item) => item.id === theme.ids[level - 1]);
   const result = progress.results[level - 1];
+  const misses = state === "cleared" ? result?.misses || 0 : progress.misses?.[level] || 0;
   const status = state === "cleared"
-    ? `<span class="level-status">${pixelIcon("check", { size: 3 })}${result?.correct ? "答對，錢保住了" : "答錯，被騙走 NT$100"}</span>`
+    ? `<span class="level-status">${pixelIcon("check", { size: 3 })}${misses ? `答錯 ${misses} 次後答對` : "一次就答對"}</span>`
     : state === "open"
-      ? `<span class="level-status is-go">${pixelIcon("play", { size: 3 })}開始這關</span>`
+      ? `<span class="level-status is-go">${pixelIcon("play", { size: 3 })}${misses ? "再試一次" : "開始這關"}</span>${misses ? `<span class="level-miss-note">已答錯 ${misses} 次，答對才能過關</span>` : ""}`
       : `<span class="level-status">${pixelIcon("lock", { size: 3 })}先過第 ${level - 1} 關</span>`;
   const label = `第 ${level} 關，${question?.title || ""}，${state === "cleared" ? "已過關" : state === "open" ? "可以開始" : "還沒解鎖"}`;
   // Cleared levels show a small "再玩一次" next to the level number: 第 1 關 ｜ 再玩一次.
@@ -32,6 +33,9 @@ function banner(theme, progress) {
   const replayed = /^replayed-(\d)$/.exec(progress.lastEvent || "");
   if (replayed)
     return `<p class="level-banner" role="status">第 ${replayed[1]} 關重玩完成！重玩只是練習，不會改變錢包和成績。</p>`;
+  const missed = /^missed-(\d)$/.exec(progress.lastEvent || "");
+  if (missed)
+    return `<p class="level-banner is-bad" role="status">第 ${missed[1]} 關還沒答對。要答對才能過關，錢包還有 NT$${progress.money}。</p>`;
   const match = /^cleared-(\d)$/.exec(progress.lastEvent || "");
   if (!match) return "";
   const level = Number(match[1]);
@@ -51,7 +55,7 @@ export function levelsPage(themeId) {
   if (!theme) return "";
   const progress = getLevelProgress(themeId);
   const best = progress.best ? `<p class="level-best">最佳成績：${gradeFor(progress.best.money, theme.startMoney).label}（NT$${progress.best.money}）</p>` : "";
-  const html = `<section class="levels-page" aria-labelledby="levels-title"><a class="levels-back" href="#practice"><span aria-hidden="true">‹</span> 選其他主題</a><div class="levels-head"><span class="levels-icon">${pixelIcon(theme.icon, { size: 6 })}</span><div><p class="levels-kicker">選擇關卡</p><h1 id="levels-title">${escapeHtml(theme.title)}</h1><p class="levels-sub">${escapeHtml(theme.subtitle)}</p></div></div>${banner(theme, progress)}<div class="level-wallet" role="status">${pixelIcon("coin", { size: 4 })}<span>錢包</span><strong>NT$${progress.money}</strong><small>答錯一次扣 NT$100，三關共用</small></div><ol class="level-map">${Array.from({ length: LEVEL_COUNT }, (_, index) => levelNode(theme, index + 1, progress)).join("")}</ol>${resultCard(theme, progress)}${best}</section>`;
+  const html = `<section class="levels-page" aria-labelledby="levels-title"><div class="levels-head"><span class="levels-icon">${pixelIcon(theme.icon, { size: 6 })}</span><div><p class="levels-kicker">選擇關卡</p><h1 id="levels-title">${escapeHtml(theme.title)}</h1><p class="levels-sub">${escapeHtml(theme.subtitle)}</p></div></div>${banner(theme, progress)}<div class="level-wallet" role="status">${pixelIcon("coin", { size: 4 })}<span>錢包</span><strong>NT$${progress.money}</strong><small>答錯一次扣 NT$100，三關共用</small></div><ol class="level-map">${Array.from({ length: LEVEL_COUNT }, (_, index) => levelNode(theme, index + 1, progress)).join("")}</ol>${resultCard(theme, progress)}${best}</section>`;
   clearLevelEvent(themeId);
   return html;
 }

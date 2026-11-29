@@ -1419,3 +1419,25 @@ test("large-type question 9 keeps the full interactive chat flow and never shows
     else delete globalThis.document;
   }
 });
+
+test("online voices start with a short first piece and keep the Taiwanese mark on every piece", async () => {
+  const { splitSpeech, createRemoteSpeech } = await import("../dist/js/features/remote-speech.js");
+  const text = "喂，你臆看覓我是啥人？著啦，是我阿哲啦！我換新的號碼矣。阮老爸這馬佇急診，愛先納兩萬八，你先借我，今暗就還你。毋通敲我舊的號碼，彼支歹去矣。";
+  const pieces = splitSpeech(text);
+  assert.ok(pieces.length >= 2);
+  assert.ok(pieces[0].length <= 40, "first piece is short so the first sound comes quickly");
+  assert.equal(pieces.join(""), text.replace(/\s/g, ""));
+  const asked = [];
+  const played = [];
+  const speech = createRemoteSpeech({
+    label: "台語",
+    resolveAudio: async (piece) => { asked.push(piece); return `https://example.test/${asked.length}.wav`; },
+    createAudio: (url) => {
+      const audio = { play: () => { played.push(url); setTimeout(() => audio.onended?.(), 0); return Promise.resolve(); }, pause() {}, removeAttribute() {}, load() {} };
+      return audio;
+    },
+  });
+  await speech.speak("\u2063" + text);
+  assert.equal(played.length, pieces.length, "every piece is played in order");
+  assert.ok(asked.every((piece) => piece.startsWith("\u2063")), "each piece stays marked as Taiwanese text");
+});

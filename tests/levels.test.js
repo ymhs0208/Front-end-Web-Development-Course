@@ -8,6 +8,7 @@ import {
   gradeFor,
   levelState,
   levelThemes,
+  recordLevelMiss,
   recordLevelResult,
   resetLevels,
 } from "../dist/js/core/levels.js";
@@ -76,4 +77,26 @@ test("grades come from the money kept", () => {
   assert.equal(gradeFor(100, 400).key, "iron");
   assert.equal(gradeFor(0, 300).key, "broke");
   assert.equal(gradeFor(300, 300).label, "金錢包");
+});
+
+test("a wrong answer keeps the level open, costs money and is counted until answered correctly", () => {
+  withStorage(() => {
+    recordLevelMiss("line", 1, 300);
+    let progress = getLevelProgress("line");
+    assert.equal(progress.cleared, 0, "still not cleared");
+    assert.equal(progress.money, 300);
+    assert.equal(progress.misses[1], 1);
+    assert.equal(levelState("line", 1), "open");
+    assert.equal(levelState("line", 2), "locked");
+    assert.match(levelsPage("line"), /第 1 關還沒答對/);
+    assert.match(levelsPage("line"), /已答錯 1 次，答對才能過關/);
+    recordLevelMiss("line", 1, 200);
+    recordLevelResult("line", 1, { correct: true, moneyAfter: 200, optionIndex: 1 });
+    progress = getLevelProgress("line");
+    assert.equal(progress.cleared, 1);
+    assert.equal(progress.results[0].misses, 2);
+    assert.match(levelsPage("line"), /答錯 2 次後答對/);
+    recordLevelMiss("line", 3, 0);
+    assert.equal(getLevelProgress("line").money, 200, "only the open level can record a miss");
+  });
 });

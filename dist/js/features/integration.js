@@ -1,11 +1,11 @@
-import { bank } from "../data/questions.js?v=levels-3";
+import { bank } from "../data/questions.js?v=nav-2";
 import {
   getState,
   getScenarioResults,
   getShopResults,
   recordResult,
-} from "../core/store.js?v=pixel-21";
-import { toast } from "../components/notifications.js?v=job-9-4";
+} from "../core/store.js?v=nav-2";
+import { toast } from "../components/notifications.js?v=nav-2";
 // Public compatibility boundary shared by the three team modules.
 export function initIntegration(exercise, shop) {
   window.VaultTraining = Object.freeze({

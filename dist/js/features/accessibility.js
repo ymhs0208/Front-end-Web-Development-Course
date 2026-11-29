@@ -1,9 +1,9 @@
-import { pageNarration } from "./page-narration.js?v=pixel-2";
-import { $ } from "../core/dom.js?v=job-9-4";
-import { getState, updateSettings } from "../core/store.js?v=pixel-21";
-import { toast } from "../components/notifications.js?v=job-9-4";
-import { createTaiwaneseSpeech } from "./taiwanese-tts.js?v=pixel-9";
-import { createHakkaSpeech } from "./hakka-tts.js?v=branch-call-16";
+import { pageNarration } from "./page-narration.js?v=nav-2";
+import { $ } from "../core/dom.js?v=nav-2";
+import { getState, updateSettings } from "../core/store.js?v=nav-2";
+import { toast } from "../components/notifications.js?v=nav-2";
+import { createTaiwaneseSpeech } from "./taiwanese-tts.js?v=nav-2";
+import { createHakkaSpeech } from "./hakka-tts.js?v=nav-2";
 function updateReadButton(state) {
   if (typeof document?.querySelectorAll !== "function") return;
   document.querySelectorAll("[data-read], #pageReadBtn").forEach((button) => {
@@ -11,8 +11,8 @@ function updateReadButton(state) {
     button.textContent =
       state === "loading"
         ? pageButton
-          ? "取消"
-          : "取消等候"
+          ? "準備中"
+          : "語音準備中"
         : state === "ready"
           ? pageButton
             ? "播放"
@@ -41,13 +41,35 @@ function updateReadButton(state) {
       String(state === "playing" || state === "loading"),
     );
     button.setAttribute("aria-busy", String(state === "loading"));
+    button.classList.toggle("is-speech-loading", state === "loading");
+    button.classList.toggle("is-speech-playing", state === "playing");
   });
 }
+// Online voices take a few seconds: say so if the wait is noticeable.
+let waitTimer = null;
+let lastWaitToast = 0;
+function remoteState(label) {
+  return (value) => {
+    updateReadButton(value);
+    if (waitTimer !== null) {
+      clearTimeout(waitTimer);
+      waitTimer = null;
+    }
+    if (value === "loading")
+      waitTimer = setTimeout(() => {
+        waitTimer = null;
+        // Say it once per reading, not again for every later piece.
+        if (Date.now() - lastWaitToast < 20000) return;
+        lastWaitToast = Date.now();
+        toast(`${label}語音準備中，大約要等幾秒，請稍候。再按一次按鈕可以取消。`);
+      }, 1500);
+  };
+}
 const taiwanese = createTaiwaneseSpeech({
-  onState: updateReadButton,
+  onState: remoteState("台語"),
   onError: toast,
 });
-const hakka = createHakkaSpeech({ onState: updateReadButton, onError: toast });
+const hakka = createHakkaSpeech({ onState: remoteState("客語"), onError: toast });
 let speechGeneration = 0;
 export function isSpeaking() {
   return (

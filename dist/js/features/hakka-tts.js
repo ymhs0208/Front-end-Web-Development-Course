@@ -1,4 +1,4 @@
-import { createRemoteSpeech } from "./remote-speech.js?v=job-9-4";
+import { createRemoteSpeech } from "./remote-speech.js?v=nav-2";
 const ORIGIN = "https://united-link-taiwanese-hakka-tts.hf.space";
 const ENDPOINT = `${ORIGIN}/gradio_api/call/text_to_speech`;
 const DIGITS = "零一二三四五六七八九";
@@ -113,6 +113,9 @@ export async function resolveHakkaAudio(text, { fetchImpl, signal }) {
 export function createHakkaSpeech(options = {}) {
   return createRemoteSpeech({
     timeoutMs: 90000,
+    // The Hakka service queues requests (about 5–10 s each, whatever the length), so pieces are
+    // asked for one by one: the voice starts after the first wait instead of waiting for the whole text.
+    pieceSizes: { first: 36, rest: 90 },
     ...options,
     label: "客語",
     resolveAudio: resolveHakkaAudio,

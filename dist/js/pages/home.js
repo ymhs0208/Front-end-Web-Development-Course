@@ -1,5 +1,5 @@
-import { tileIcon } from "../components/tiles.js?v=levels-2";
-import { pixelCloud, pixelStreet } from "../components/pixel-art.js?v=levels-2";
+import { tileIcon } from "../components/tiles.js?v=nav-2";
+import { pixelCloud, pixelStreet } from "../components/pixel-art.js?v=nav-2";
 
 // Cover page: big title on a pixel sky, one start button, and a pixel Taipei street.
 export function home() {

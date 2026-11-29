@@ -1,6 +1,6 @@
 // Keep an in-progress exercise through refreshes without recording answers twice.
-import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=levels-2";
-import { activeLineQuestionIds } from "../data/questions.js?v=levels-3";
+import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=nav-2";
+import { activeLineQuestionIds } from "../data/questions.js?v=nav-2";
 const KEY = "vault-exercise-v1";
 export function validateDraft(draft, questions) {
   const maxQuestions = draft?.branchFlow === true ? 8 : 3;
@@ -160,6 +160,7 @@ export function validateDraft(draft, questions) {
     level: Number.isInteger(draft.level) && draft.level >= 1 && draft.level <= 3 ? draft.level : null,
     levelTheme: ["line", "call", "shop"].includes(draft.levelTheme) ? draft.levelTheme : null,
     replay: draft.replay === true,
+    missRecorded: draft.missRecorded === true,
   };
 }
 export function restoreSession(questions) {
@@ -204,6 +205,7 @@ export function saveSession(session) {
           level: session.level ?? null,
           levelTheme: session.levelTheme ?? null,
           replay: session.replay === true,
+          missRecorded: session.missRecorded === true,
           declinedCall: session.declinedCall === true,
         }),
       );

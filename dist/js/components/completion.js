@@ -1,4 +1,4 @@
-import { STARTING_MONEY } from "../core/money.js?v=levels-2";
+import { STARTING_MONEY } from "../core/money.js?v=nav-2";
 
 // End of a free practice run: show the money kept (no stars).
 export function completionCard(session = {}) {

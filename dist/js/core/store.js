@@ -1,6 +1,6 @@
-import { bank, branchScenarios } from "../data/questions.js?v=levels-3";
-import { findMistakes } from "./engine.js?v=branch-call-8";
-import { flagIds, shopScenes } from "../data/shop-scenarios.js?v=shop-7";
+import { bank, branchScenarios } from "../data/questions.js?v=nav-2";
+import { findMistakes } from "./engine.js?v=nav-2";
+import { flagIds, shopScenes } from "../data/shop-scenarios.js?v=nav-2";
 const STORAGE_KEY = "vault-training-v1";
 const SCENARIO_RESULTS_KEY = "vault-scenario-results-v1";
 const SHOP_RESULTS_KEY = "vault-shop-results-v1";

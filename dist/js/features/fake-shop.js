@@ -1,5 +1,5 @@
-import { $ } from "../core/dom.js?v=job-9-4";
-import { WRONG_ANSWER_PENALTY } from "../core/money.js?v=levels-2";
+import { $ } from "../core/dom.js?v=nav-2";
+import { WRONG_ANSWER_PENALTY } from "../core/money.js?v=nav-2";
 import {
   allFlagsFound,
   createShopSession,
@@ -11,15 +11,15 @@ import {
   tapSpot,
   useHint,
   validateShopSession,
-} from "../core/shop-engine.js?v=pixel-8";
-import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=levels-3";
-import { flagIds, shopPlatforms } from "../data/shop-scenarios.js?v=shop-7";
-import { getState, recordResult, recordShopResult } from "../core/store.js?v=pixel-21";
-import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelResult } from "../core/levels.js?v=pixel-21";
-import { renderMoneyBar } from "./branch-chat.js?v=pixel-9";
-import { escapeHtml } from "./line-chat.js?v=q5-repeat-call-2";
-import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=pixel-21";
-import { toast } from "../components/notifications.js?v=job-9-4";
+} from "../core/shop-engine.js?v=nav-2";
+import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=nav-2";
+import { flagIds, shopPlatforms } from "../data/shop-scenarios.js?v=nav-2";
+import { getState, recordResult, recordShopResult } from "../core/store.js?v=nav-2";
+import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelMiss, recordLevelResult } from "../core/levels.js?v=nav-2";
+import { renderMoneyBar } from "./branch-chat.js?v=nav-2";
+import { escapeHtml } from "./line-chat.js?v=nav-2";
+import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=nav-2";
+import { toast } from "../components/notifications.js?v=nav-2";
 
 const SESSION_KEY = "vault-shop-session-v1";
 
@@ -156,7 +156,11 @@ function renderOptionReview(session, question) {
 
 function renderResult(session, question, scene) {
   const last = session.index + 1 === session.ids.length;
-  const nextLabel = session.level ? (session.level < LEVEL_COUNT ? "過關！回關卡地圖" : "看這個主題的成績") : last ? "看結果" : "下一題";
+  const nextLabel = session.level
+    ? session.correct === false
+      ? "再試一次這一關"
+      : session.replay ? "重玩完成，回關卡地圖" : session.level < LEVEL_COUNT ? "過關！回關卡地圖" : "看這個主題的成績"
+    : last ? "看結果" : "下一題";
   const verdict = session.correct
     ? `<span class="answer-label">✓ 答對了</span><h1 tabindex="-1">做得好！</h1>`
     : `<span class="answer-label">答錯了</span><h1 tabindex="-1">這樣會被騙</h1>`;
@@ -299,6 +303,7 @@ export function createShopController() {
       const outcome = decide(session, questionFor(session), Number(data.option));
       if (!outcome.result) return;
       session = outcome.session;
+      if (session.level && !session.replay && session.correct === false) recordLevelMiss("shop", session.level, session.money);
       save();
       saveResult(outcome.result);
       render({ focus: session.modalOpen ? "[data-shop-action='dismiss']" : ".shop-result h1" });
@@ -307,6 +312,9 @@ export function createShopController() {
       session = dismissModal(session);
       save();
       render({ speak: false, focus: ".shop-result h1" });
+    } else if (name === "next" && session.level && session.stage === "result" && !session.modalOpen && session.correct === false) {
+      toast(`再試一次第 ${session.level} 關，答對才能過關。`);
+      startLevel(session.level, { replay: session.replay === true });
     } else if (name === "next" && session.level && session.stage === "result" && !session.modalOpen) {
       if (session.replay) noteLevelReplay("shop", session.level);
       else recordLevelResult("shop", session.level, { correct: session.correct, moneyAfter: session.money, optionIndex: session.choice });
@@ -321,9 +329,19 @@ export function createShopController() {
       window.scrollTo(0, 0);
     }
   }
+  // Leave the level from the 返回 button / header (after the confirmation).
+  function leaveLevel() {
+    if (!session) return;
+    const destination = session.level ? "levels-shop" : "practice";
+    stopSpeech();
+    session = null;
+    save();
+    location.hash = destination;
+  }
   return {
     start,
     startLevel,
+    leaveLevel,
     render,
     action,
     pageSpeech: () => speechFor(session),
