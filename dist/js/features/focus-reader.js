@@ -1,6 +1,7 @@
-import { $ } from "../core/dom.js?v=job-9-4";
-import { compactOptions } from "../data/compact-options.js?v=job-9-4";
-import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q9-lucaslin-2";
+import { $ } from "../core/dom.js?v=nav-3";
+import { compactOptions } from "../data/compact-options.js?v=nav-3";
+import { branchCallerAvatar } from "./branch-chat.js?v=nav-3";
+import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=nav-3";
 
 export function focusText(session) {
   const q = session.qs[session.index];
@@ -70,7 +71,7 @@ export function renderFocusExercise(
           : "一起記住"
         : "先看情境";
   const step = session.branchFlow
-    ? `分支情境 · 第 ${session.index + 1} 步`
+    ? `電話來電 · 第 ${session.index + 1} 題`
     : `第 ${session.index + 1} / ${session.qs.length} 題`;
   const lineChat = !session.branchFlow && q.type === "line";
   const contact = lineChat ? getLineContact(q.sender) : null;
@@ -81,12 +82,12 @@ export function renderFocusExercise(
     session.correct &&
     session.interactionStage === "job-blocked"
   ) {
-    const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
-    $("#quizBody").innerHTML = `${moneyMarkup}${renderLineChatQuestion(q, session)}<section class="line-job-focus-result" aria-label="封鎖操作答對解說"><strong>✓ 答對了</strong><h2>做得好，記住這個方法。</h2><p><b>安全做法：</b>${escapeHtml(compactOptions[q.id][q.answer])}</p><p>${escapeHtml(q.explain)}</p><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></section>${bankruptcyMarkup}`;
+    // The controller owns the standalone explanation route after a correct block.
+    $("#quizBody").innerHTML = `${moneyMarkup}${renderLineChatQuestion(q, session)}${bankruptcyMarkup}`;
     return;
   }
   const top = session.branchFlow
-    ? `<div class="quiz-top focus-top line-focus-top"><span class="line-focus-contact"><span class="line-focus-avatar" aria-hidden="true">哲</span><span>模擬聊天 · 第 ${session.index + 1} 步</span></span><h1>${heading}</h1></div>${moneyMarkup}`
+    ? `<div class="quiz-top focus-top branch-call-focus-top"><span class="branch-call-focus-contact">${branchCallerAvatar(q, "is-small")}<span class="branch-call-focus-identity"><strong>${escapeHtml(q.caller || "來電者")}</strong><small>${session.answered ? "通話已結束" : "模擬通話中"} · 第 ${session.index + 1} 題</small></span></span><h1>${heading}</h1></div>${moneyMarkup}`
     : lineChat && q.interaction === "support-call"
       ? moneyMarkup
       : lineChat
@@ -94,16 +95,17 @@ export function renderFocusExercise(
     : `<div class="quiz-top focus-top"><span>${step}</span><h1>${heading}</h1></div>${moneyMarkup}`;
   if (lineChat && session.answered && !session.correct && q.interaction !== "support-call") {
     const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
-    $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title"><h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(q.explain)}</p><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>${bankruptcyMarkup}`;
+    const explanation = session.wrongActionReason || q.explain;
+    $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title"><h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>${bankruptcyMarkup}`;
     return;
   }
   if (lineChat && q.interaction === "vote-link" && session.answered) {
     const clickedLink = session.interactionStage === "fake-site";
     const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
-    const safeOption = "拒絕提供手機號碼和簡訊驗證碼，並用原本保存的電話確認阿明本人。";
+    const safeOption = "拒絕提供手機號碼和簡訊驗證碼，並封鎖可疑帳號、向 LINE 官方查證。";
     const result = clickedLink
       ? `<span class="line-chat-q1-result-label is-risk">情境結果</span><h2>你被騙了</h2><p>仿冒投票網站會藉由索取手機號碼和簡訊驗證碼盜取 LINE 帳號。</p>`
-      : `<span class="line-chat-q1-result-label">✓ 答對了</span><h2>做得好，記住這個方法。</h2><p>你拒絕提供手機號碼和簡訊驗證碼，並確認了朋友本人。</p>`;
+      : `<span class="line-chat-q1-result-label">✓ 答對了</span><h2>做得好，記住這個方法。</h2><p>你拒絕提供手機號碼和簡訊驗證碼；接著可封鎖這個陌生帳號。</p>`;
     $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result" role="status" aria-live="polite">${result}<section class="safe-action"><h3>安全的做法</h3><p>${escapeHtml(safeOption)}</p></section><p class="answer-explanation">${escapeHtml(q.explain)}</p><details class="trap-details"><summary>為什麼要小心？</summary><p>${escapeHtml(q.trap)}</p></details><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-read data-idle-label="唸解說給我聽">唸解說給我聽</button></div></section>${bankruptcyMarkup}`;
     return;
   }
@@ -143,7 +145,7 @@ export function renderFocusExercise(
     !session.answered &&
     session.interactionStage === "compose"
   ) {
-    $("#quizBody").innerHTML = `${top}<section class="focus-choices line-focus-regular-choices"><div class="line-focus-chat-note">${escapeHtml(q.title)} · 模擬聊天室</div><h2 class="choice-heading">訊息框已填入回覆</h2><div class="line-focus-compose-preview" role="textbox" aria-readonly="true">不了謝謝</div><p>按下傳送後，再用原本保存的電話確認阿明本人。</p><button class="primary line-focus-send" type="button" data-scene-action="send-safe-reply">傳送</button></section>${bankruptcyMarkup}`;
+    $("#quizBody").innerHTML = `${top}<section class="focus-choices line-focus-regular-choices"><div class="line-focus-chat-note">${escapeHtml(q.title)} · 模擬聊天室</div><h2 class="choice-heading">訊息框已填入回覆</h2><div class="line-focus-compose-preview" role="textbox" aria-readonly="true">不了謝謝</div><p>按下傳送後，請封鎖陌生帳號並向 LINE 官方查證。</p><button class="primary line-focus-send" type="button" data-scene-action="send-safe-reply">傳送</button></section>${bankruptcyMarkup}`;
     return;
   }
   if (!session.answered && session.questionView === "choose") {
@@ -165,7 +167,7 @@ export function renderFocusExercise(
       return `<button class="option"${action}>${escapeHtml(option)}</button>`;
     }).join("");
     $("#quizBody").innerHTML =
-      `${top}<div class="focus-choices${session.branchFlow ? " branch-focus-choices" : lineChat ? " line-focus-regular-choices" : ""}">${lineChat ? `<div class="line-focus-chat-note">${escapeHtml(q.title)} · 防詐模擬對話</div>` : ""}<h2 class="choice-heading">${lineChat && q.interaction === "support-call" ? "你會怎麼處理這通來電？" : lineChat && q.interaction === "job-offer" ? "你會怎麼回應這則求職訊息？" : lineChat ? "你會怎麼回覆？" : "你會怎麼做？"}</h2><div class="focus-tools"><button class="secondary" data-reader-back>看題目</button><button class="secondary" data-read data-idle-label="聽答案">聽答案</button></div><div class="options">${options}</div></div>${bankruptcyMarkup}`;
+      `${top}<div class="focus-choices${session.branchFlow ? " branch-focus-choices" : lineChat ? " line-focus-regular-choices" : ""}">${lineChat ? `<div class="line-focus-chat-note">${escapeHtml(q.title)} · 防詐模擬對話</div>` : ""}<h2 class="choice-heading">${session.branchFlow ? "你會怎麼處理這通電話？" : lineChat && q.interaction === "support-call" ? "你會怎麼處理這通來電？" : lineChat && q.interaction === "job-offer" ? "你會怎麼回應這則求職訊息？" : lineChat ? "你會怎麼回覆？" : "你會怎麼做？"}</h2><div class="focus-tools"><button class="secondary" data-reader-back>看題目</button><button class="secondary" data-read data-idle-label="聽答案">聽答案</button></div><div class="options">${options}</div></div>${bankruptcyMarkup}`;
     return;
   }
   $("#quizBody").innerHTML =
@@ -174,7 +176,7 @@ export function renderFocusExercise(
   const element = $(".reading-copy");
   const controls = $(".focus-controls");
   const body = $(".focus-reader");
-  const backTop = $("#backBar").getBoundingClientRect().top;
+  const backTop = document.querySelector("#backBar")?.getBoundingClientRect().top ?? window.innerHeight;
   const viewportBottom = Math.min(
     window.innerHeight,
     window.visualViewport?.height || window.innerHeight,

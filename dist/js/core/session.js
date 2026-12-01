@@ -1,6 +1,6 @@
 // Keep an in-progress exercise through refreshes without recording answers twice.
-import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=job-9-4";
-import { activeLineQuestionIds } from "../data/questions.js?v=q9-lucaslin-1";
+import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=nav-3";
+import { activeLineQuestionIds } from "../data/questions.js?v=nav-3";
 const KEY = "vault-exercise-v1";
 export function validateDraft(draft, questions) {
   const maxQuestions = draft?.branchFlow === true ? 8 : 3;
@@ -140,24 +140,27 @@ export function validateDraft(draft, questions) {
       : [],
     interactionStage: draft.interactionStage === "job-refusal"
       ? "job-block-ready"
-      : ["compose", "fake-site", "screen-share", "hangup", "call-incoming", "call-active", "call-followup", "call-ended", "call-declined", "call-followup-declined", "call-followup-missed", "call-result-risk", "call-result-safe", "job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked"].includes(draft.interactionStage)
+      : ["compose", "fake-site", "screen-share", "hangup", "call-incoming", "call-active", "call-followup", "call-ended", "call-declined", "call-final-declined", "call-followup-declined", "call-followup-missed", "call-result-risk", "call-result-safe", "job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked", "branch-ringing"].includes(draft.interactionStage)
       ? draft.interactionStage
       : "chat",
     jobMenuReturnStage: ["job-contact", "job-block-ready"].includes(draft.jobMenuReturnStage)
       ? draft.jobMenuReturnStage
       : null,
-    jobMenuNotice: typeof draft.jobMenuNotice === "string" ? draft.jobMenuNotice.slice(0, 320) : "",
-    jobNotificationsMuted: draft.jobNotificationsMuted === true,
-    jobReminderMessageCount:
-      selected[draft.index]?.id === "line-scam-9" && draft.jobNotificationsMuted === true
-        ? draft.jobReminderMessageCount === 2 ? 2 : 1
-        : 0,
-    jobReplyMessageCount:
-      selected[draft.index]?.id === "line-scam-9" && ["job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked"].includes(draft.interactionStage)
-        ? draft.jobReplyMessageCount === 2 ? 2 : 1
-        : 0,
     callStartedAt: Number.isFinite(draft.callStartedAt) ? draft.callStartedAt : null,
+    callCount: Number.isInteger(draft.callCount) && draft.callCount >= 0 && draft.callCount <= 2
+      ? draft.callCount
+      : draft.interactionStage === "call-final-declined"
+        ? 2
+        : ["call-incoming", "call-active", "call-followup", "call-ended", "call-declined", "call-followup-declined", "call-followup-missed"].includes(draft.interactionStage)
+          ? 1
+          : 0,
     sentMessage: typeof draft.sentMessage === "string" ? draft.sentMessage : "",
+    declineCount: Number.isInteger(draft.declineCount) && draft.declineCount >= 0 && draft.declineCount <= 2 ? draft.declineCount : 0,
+    declinedCall: draft.declinedCall === true,
+    level: Number.isInteger(draft.level) && draft.level >= 1 && draft.level <= 3 ? draft.level : null,
+    levelTheme: ["line", "call", "shop"].includes(draft.levelTheme) ? draft.levelTheme : null,
+    replay: draft.replay === true,
+    missRecorded: draft.missRecorded === true,
   };
 }
 export function restoreSession(questions) {
@@ -195,12 +198,15 @@ export function saveSession(session) {
           readerHistory: session.readerHistory,
           interactionStage: session.interactionStage,
           jobMenuReturnStage: session.jobMenuReturnStage ?? null,
-          jobMenuNotice: session.jobMenuNotice ?? "",
-          jobNotificationsMuted: session.jobNotificationsMuted === true,
-          jobReminderMessageCount: session.jobReminderMessageCount ?? 0,
-          jobReplyMessageCount: session.jobReplyMessageCount ?? 0,
           callStartedAt: session.callStartedAt ?? null,
+          callCount: session.callCount ?? 0,
           sentMessage: session.sentMessage,
+          declineCount: session.declineCount ?? 0,
+          level: session.level ?? null,
+          levelTheme: session.levelTheme ?? null,
+          replay: session.replay === true,
+          missRecorded: session.missRecorded === true,
+          declinedCall: session.declinedCall === true,
         }),
       );
   } catch {
