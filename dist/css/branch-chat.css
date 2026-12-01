@@ -3183,3 +3183,64 @@ body[data-text-size="3"] .line-chat-text-input { min-height: 58px; }
   .line-chat-q1-focus-result .answer-actions { flex-direction: column; }
   .line-chat-q1-focus-result .answer-actions button { width: 100%; min-height: 56px; }
 }
+
+
+/* Q9 follow-up card clarifies that muting does not block messages or calls. */
+.line-job-next-step {
+  display: grid;
+  align-self: center;
+  gap: 10px;
+  width: min(100%, 600px);
+  padding: 16px;
+  border: 2px solid #72a77a;
+  border-radius: 15px;
+  background: #fffef7;
+  color: #183b28;
+  box-shadow: 0 3px 10px #18321b12;
+}
+.line-job-next-step-kicker {
+  color: #315f38;
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: .03em;
+}
+.line-job-next-step h3 {
+  margin: 0;
+  color: #1c4328;
+  font-size: 21px;
+  line-height: 1.4;
+}
+.line-job-next-step > p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+.line-job-next-step-fact {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-left: 4px solid #d39c32;
+  border-radius: 7px;
+  background: #fff7e5;
+  color: #453417;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.line-job-next-step-fact strong { color: #6c4b0c; }
+.line-job-next-step-button { width: 100%; min-height: 56px; font-size: 19px; }
+.line-job-next-step > small {
+  color: #52645a;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+body[data-text-size] .line-job-next-step > p,
+body[data-text-size] .line-job-next-step-button,
+body[data-text-size] .line-job-next-step-fact { font-size: var(--choice-font); }
+@media (max-width: 600px) {
+  .line-job-next-step { padding: 14px 12px; }
+  .line-job-next-step h3 { font-size: 20px; }
+  .line-job-next-step > p { font-size: 16px; }
+  .line-job-next-step-button { min-height: 58px; font-size: 18px; }
+}

@@ -106,6 +106,14 @@ export function renderJobOfferStage(stage, { showMenuButton = false, notice = ""
   return `<section class="line-job-menu-overlay" role="dialog" aria-modal="true" aria-label="聊天室選單"><div class="line-job-overlay-status" aria-hidden="true"><span>10:26</span><span>◖　▰　●</span></div><header class="line-job-overlay-header"><button class="line-job-overlay-back" type="button" data-scene-action="close-job-menu" aria-label="返回聊天室"><span aria-hidden="true">‹</span><span>返回聊天室</span></button><span class="line-job-overlay-identity"><strong>${escapeHtml(identity.name)}</strong><small>${escapeHtml(identity.detail)}</small></span></header><div id="job-chat-menu" class="line-job-menu-overlay-actions" role="group" aria-label="聊天室四個操作按鈕">${menuButtons}</div></section>`;
 }
 
+function renderJobNextStep(session, stage) {
+  if (stage === "job-blocked")
+    return `<div class="line-chat-system-note" role="status">已在本機模擬封鎖，沒有操作真實 LINE。</div>`;
+  if (stage !== "job-block-ready" && !(stage === "job-contact" && session.jobNotificationsMuted === true)) return "";
+  const notice = session.jobMenuNotice || "你已拒付並退出模擬付款頁。下一步請開啟聊天室選單，選「封鎖」完成練習。";
+  return `<section class="line-job-next-step" role="status" aria-labelledby="line-job-next-step-title"><span class="line-job-next-step-kicker">聊天室下一步</span><h3 id="line-job-next-step-title">繼續處理這個帳號</h3><p>${escapeHtml(notice)}</p><div class="line-job-next-step-fact"><strong>關閉提醒 ≠ 封鎖</strong><span>聊天室仍可回看，對方仍可能傳訊或來電；封鎖則不會收到對方的訊息和來電。</span></div><button class="primary line-job-next-step-button" type="button" data-scene-action="open-job-menu">開啟選單，選「封鎖」 <span aria-hidden="true">→</span></button><small>本機教學模擬：不會真的傳訊、來電或封鎖。</small></section>`;
+}
+
 function renderJobConversation(question, session, stage) {
   const segments = getScenarioSegments(question);
   const adText = segments[0]?.text || "在家工作！徵求 LINE 打字員／商品點讚員，時薪 500 元，現領現金。";
@@ -139,9 +147,10 @@ function renderJobConversation(question, session, stage) {
   return `<div class="line-chat-conversation line-job-conversation" role="log" aria-label="高薪求職情境模擬聊天流程">
     <div class="line-chat-date">今天　10:24</div>
     ${hasJoined ? `<div class="line-chat-outgoing"><div class="line-chat-outgoing-bubble">你好，我想了解居家打字／點讚員工作。</div><time>10:25</time></div>${incomingMessage}${showPaymentLink ? `<div class="line-chat-link-preview line-job-link-preview"><span aria-hidden="true">↗</span><div><strong>居家工作報到付款</strong><small>job-onboard-pay.example · 本機模擬連結</small></div>${linkAction}</div><p class="line-chat-sim-note">連結只會開啟本機仿電子支付頁，不連到外部網站。</p>` : ""}` : `${incomingMessage}<div class="line-chat-job-action"><p>按下方按鈕，模擬回覆陌生人。</p><button class="primary" type="button" data-scene-action="join-job-chat">聊天</button><small>本機情境互動，不會傳送真實訊息</small></div>`}
-    ${hasReturned ? `<div class="line-chat-outgoing"><div class="line-chat-outgoing-bubble">我拒絕付款，並退出連結。</div><time>10:27</time></div>${reminderClosed ? "" : `<div class="line-chat-system-note" role="status">${escapeHtml(stage === "job-blocked" ? "已在本機模擬封鎖，沒有操作真實 LINE。" : session.jobMenuNotice || "已拒付並返回聊天室。請開啟右上角「選單」，再按「封鎖」完成練習。")}</div>`}` : ""}
+    ${["job-block-ready", "job-blocked"].includes(stage) ? `<div class="line-chat-outgoing"><div class="line-chat-outgoing-bubble">我拒絕付款，並退出連結。</div><time>10:27</time></div>` : ""}
     ${reminderClosed ? `<div class="line-job-muted-note" role="status">已關閉訊息通知，對方仍可傳送訊息給你</div>` : ""}
     ${reminderFollowup}
+    ${renderJobNextStep(session, stage)}
   </div>`;
 }
 
@@ -295,9 +304,6 @@ export function renderLineChatQuestion(question, session, chatState = {}) {
   const interactionStage = session.interactionStage || "chat";
   if (question.interaction === "job-offer" && interactionStage === "job-menu")
     return renderJobOfferStage("job-menu", { contact, reminderClosed: session.jobNotificationsMuted === true });
-  const blockSuccess = question.interaction === "job-offer" && session.answered && session.correct && interactionStage === "job-blocked"
-    ? `<div class="line-job-inline-success" role="status"><strong>✓ 答對了</strong><span>已在模擬選單按下「封鎖」</span></div>`
-    : "";
   const messages = segments
     .map(
       (segment, index) => renderIncomingMessage(question, segment.text, String(24 + index).padStart(2, "0"), { label: `第 ${index + 1} 段｜${segment.label}`, showLabel: !avatarQuestionIds.has(question.id) }),
@@ -355,5 +361,5 @@ export function renderLineChatQuestion(question, session, chatState = {}) {
     : question.interaction === "job-offer"
     ? "唸出聊天情境和操作提示"
     : "唸出訊息和回覆選項給我聽";
-  return `<div class="quiz-content line-question-layout line-chat-question"><section class="line-scenario-card" aria-label="${scenarioHeading.ariaLabel}"><div class="line-scenario-topline"><span class="line-scenario-kicker">模擬情境</span><span class="line-scenario-count">${step} / ${total}</span></div>${scenarioHeading.titleMarkup}${blockSuccess}<div class="line-chat-device"><div class="line-chat-statusbar" aria-hidden="true"><time>10:24</time><span class="line-chat-status-icons"><span>●●●</span><span>◖</span><span class="line-chat-battery"><i></i></span></span></div><header class="line-chat-app-header"><span class="line-chat-back" aria-hidden="true">‹</span><span class="line-sim-avatar" aria-hidden="true">${escapeHtml(contact.avatar)}</span><span class="line-sim-contact"><strong>${escapeHtml(contact.name)}</strong><small>${escapeHtml(contact.detail)} · 模擬情境</small></span>${headerActions}</header>${conversation}${composer}</div>${session.answered ? "" : `<button class="secondary line-chat-read" type="button" data-read data-idle-label="${readLabel}">${readLabel}</button>`}</section></div>`;
+  return `<div class="quiz-content line-question-layout line-chat-question"><section class="line-scenario-card" aria-label="${scenarioHeading.ariaLabel}"><div class="line-scenario-topline"><span class="line-scenario-kicker">模擬情境</span><span class="line-scenario-count">${step} / ${total}</span></div>${scenarioHeading.titleMarkup}<div class="line-chat-device"><div class="line-chat-statusbar" aria-hidden="true"><time>10:24</time><span class="line-chat-status-icons"><span>●●●</span><span>◖</span><span class="line-chat-battery"><i></i></span></span></div><header class="line-chat-app-header"><span class="line-chat-back" aria-hidden="true">‹</span><span class="line-sim-avatar" aria-hidden="true">${escapeHtml(contact.avatar)}</span><span class="line-sim-contact"><strong>${escapeHtml(contact.name)}</strong><small>${escapeHtml(contact.detail)} · 模擬情境</small></span>${headerActions}</header>${conversation}${composer}</div>${session.answered ? "" : `<button class="secondary line-chat-read" type="button" data-read data-idle-label="${readLabel}">${readLabel}</button>`}</section></div>`;
 }

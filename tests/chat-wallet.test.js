@@ -506,7 +506,8 @@ test("question 9 reveals the job scam in sequence before the local payment and b
   const ready = renderLineChatQuestion(question, { index: 0, qs, interactionStage: "job-block-ready" });
   assert.match(ready, /我拒絕付款，並退出連結/);
   assert.match(ready, /data-scene-action="open-job-menu"/);
-  assert.match(ready, /按「封鎖」完成練習/);
+  assert.match(ready, /class="line-job-next-step"/);
+  assert.match(ready, /開啟選單，選「封鎖」/);
   assert.doesNotMatch(ready, /data-answer=|class="line-chat-reply"/);
 });
 
@@ -547,6 +548,7 @@ test("question 9 opens a full-screen menu that replaces the chat and contains on
   assert.match(q9Styles, /body\.q9-reference-visual\s*\{/);
   assert.match(q9Styles, /\.line-chat-menu-indicator\s*\{[^}]*background:\s*#e53935;/s);
   assert.match(q9Styles, /\.line-chat-menu-toggle\.is-attention\s*\{[^}]*animation:\s*q9-menu-button-shake/s);
+  assert.match(q9Styles, /\.line-job-next-step-fact\s*\{/);
 });
 
 test("question 9 staggers incoming messages, mutes reminder replies, and returning from payment alone does not trigger them", () => {
@@ -628,7 +630,7 @@ test("question 9 staggers incoming messages, mutes reminder replies, and returni
     assert.match(quizBody.innerHTML, /太好了，錄取你了/);
     assert.doesNotMatch(quizBody.innerHTML, /請點下面連結完成報到/);
     assert.equal(audioInstances.length, 1);
-    assert.match(audioInstances[0].src, /assets\/lineapp_ring_16k\.mp3/);
+    assert.match(audioInstances[0].src, /assets\/line_a_7\.mp3/);
     assert.equal(audioInstances[0].playCount, 1);
     deliverOneSecond();
     assert.equal(exercise.getSession().jobReplyMessageCount, 2);
@@ -644,6 +646,10 @@ test("question 9 staggers incoming messages, mutes reminder replies, and returni
     assert.equal(exercise.getSession().interactionStage, "job-contact");
     assert.equal(exercise.getSession().answered, false);
     assert.match(quizBody.innerHTML, /已關閉訊息通知，對方仍可傳送訊息給你/);
+    assert.match(quizBody.innerHTML, /關閉提醒 ≠ 封鎖/);
+    assert.match(quizBody.innerHTML, /聊天室仍可回看，對方仍可能傳訊或來電/);
+    assert.match(quizBody.innerHTML, /封鎖則不會收到對方的訊息和來電/);
+    assert.match(quizBody.innerHTML, /data-scene-action="open-job-menu"/);
     assert.match(quizBody.innerHTML, /名額只幫你保留到今天/);
     assert.doesNotMatch(quizBody.innerHTML, /我還在等你的轉帳/);
     assert.match(quizBody.innerHTML, /line-job-muted-speaker/);
@@ -667,6 +673,18 @@ test("question 9 staggers incoming messages, mutes reminder replies, and returni
     assert.equal(exercise.getSession().interactionStage, "job-contact");
     assert.equal(exercise.getSession().jobNotificationsMuted, false);
     assert.doesNotMatch(quizBody.innerHTML, /名額只幫你保留到今天|我還在等你的轉帳/);
+    assert.doesNotMatch(quizBody.innerHTML, /line-job-next-step/);
+
+    exercise.start(null, "line-scam-9");
+    exercise.sceneAction("join-job-chat");
+    exercise.sceneAction("open-job-menu");
+    exercise.sceneAction("job-menu-recommend");
+    assert.match(quizBody.innerHTML, /朋友也可能收到同一個詐騙邀約/);
+    exercise.start(null, "line-scam-9");
+    exercise.sceneAction("join-job-chat");
+    exercise.sceneAction("open-job-menu");
+    exercise.sceneAction("job-menu-invite");
+    assert.match(quizBody.innerHTML, /把朋友邀進詐騙聊天或群組/);
   } finally {
     for (const [key, descriptor] of Object.entries(descriptors)) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
@@ -690,9 +708,7 @@ test("question 9 returns to its chat with a correct block result and no lingerin
     selectedAnswer: question.answer,
     interactionStage: "job-blocked",
   });
-  assert.match(html, /line-job-inline-success/);
-  assert.match(html, /✓ 答對了/);
-  assert.match(html, /已在模擬選單按下「封鎖」/);
+  assert.doesNotMatch(html, /line-job-inline-success|✓ 答對了/);
   assert.match(html, /已在本機模擬封鎖，沒有操作真實 LINE/);
   assert.match(html, /<button type="button" disabled>已退出<\/button>/);
   assert.doesNotMatch(html, /line-chat-composer|data-answer=|class="line-chat-reply"/);

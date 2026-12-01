@@ -1,5 +1,5 @@
 import { completionCard } from "../components/completion.js?v=job-9-4";
-import { renderFocusExercise } from "./focus-reader.js?v=q5-chat-first-2";
+import { renderFocusExercise } from "./focus-reader.js?v=q9-lucaslin-2";
 import {
   renderBankruptcyModal,
   renderBranchChat,
@@ -7,7 +7,7 @@ import {
   renderMoneyBar,
   renderWrongAnswerModal,
 } from "./branch-chat.js?v=job-9-4";
-import { escapeHtml, isSafeRefusalMessage, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q9-lucaslin-1";
+import { escapeHtml, isSafeRefusalMessage, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q9-lucaslin-2";
 import { STARTING_MONEY, applyWrongAnswerPenalty } from "../core/money.js?v=job-9-4";
 import { compactOptions } from "../data/compact-options.js?v=job-9-4";
 import { $ } from "../core/dom.js?v=job-9-4";
@@ -66,7 +66,7 @@ export function createExerciseController({ refresh }) {
     if (typeof AudioConstructor !== "function") return;
     try {
       if (!jobArrivalAudio) {
-        jobArrivalAudio = new AudioConstructor(new URL("../../assets/lineapp_ring_16k.mp3", import.meta.url).href);
+        jobArrivalAudio = new AudioConstructor(new URL("../../assets/line_a_7.mp3", import.meta.url).href);
         jobArrivalAudio.preload = "auto";
       }
       try { jobArrivalAudio.currentTime = 0; } catch {}
@@ -232,7 +232,7 @@ export function createExerciseController({ refresh }) {
     if (session.interactionStage === "job-block-ready")
       return "你已拒付並退出模擬付款頁。不要交錢，也不要交出存摺或提款卡。請按聊天室右上角的選單，再從四個操作按鈕中選擇封鎖，完成練習。這是本機模擬，不會操作真實 LINE。";
     if (session.interactionStage === "job-menu")
-      return `${session.jobMenuNotice || "聊天室選單已開啟。"}選單有關閉提醒、推薦、邀請、封鎖四個模擬按鈕。請按封鎖完成安全做法。其他按鈕不會完成題目，也不會操作真實 LINE。`;
+      return `${session.jobMenuNotice || "聊天室選單已開啟。"}選單有關閉提醒、推薦、邀請、封鎖四個模擬按鈕。推薦或邀請可能讓朋友收到同樣的詐騙邀約，請不要轉傳。請按封鎖完成安全做法；這是本機模擬，不會操作真實 LINE。`;
     return "";
   }
   function start(mode, id) {
@@ -770,7 +770,9 @@ export function createExerciseController({ refresh }) {
       session.lastMoneyLoss = debit.loss;
       session.wrongAnswerAcknowledged = false;
       session.wrongActionPending = true;
-      session.wrongActionReason = `「${actionName}」不會封鎖對方，詐騙帳號仍可繼續聯絡你；應選「封鎖」完成處理。`;
+      session.wrongActionReason = action === "job-menu-recommend"
+        ? "「推薦」不會封鎖對方；若把可疑招募帳號推薦給朋友，朋友也可能收到同一個詐騙邀約。你和朋友都可能受害；應選「封鎖」，不要轉傳。"
+        : "「邀請」不會封鎖對方；把朋友邀進詐騙聊天或群組，可能讓更多人收到先繳保證金或交出帳戶資料的要求。你和朋友都可能受害；應選「封鎖」，不要邀請。";
       if (debit.reachedZero) session.bankruptAcknowledged = false;
       session.interactionStage = "job-block-ready";
       session.jobMenuReturnStage = null;

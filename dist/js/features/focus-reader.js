@@ -1,6 +1,6 @@
 import { $ } from "../core/dom.js?v=job-9-4";
 import { compactOptions } from "../data/compact-options.js?v=job-9-4";
-import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q9-lucaslin-1";
+import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q9-lucaslin-2";
 
 export function focusText(session) {
   const q = session.qs[session.index];
