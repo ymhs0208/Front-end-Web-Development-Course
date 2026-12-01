@@ -106,7 +106,8 @@ function renderFakeSite() {
 
 function renderJobMenuToggle(stage, compact = false) {
   const isOpen = stage === "job-menu";
-  return `<button class="line-chat-menu-toggle${compact ? " line-chat-header-menu-toggle" : ""}" type="button" data-scene-action="${isOpen ? "close-job-menu" : "open-job-menu"}" aria-label="${isOpen ? "關閉" : "開啟"}聊天室選單" aria-expanded="${isOpen}"${isOpen ? ' aria-controls="job-chat-menu"' : ""}><span aria-hidden="true">${isOpen ? "×" : "☰"}</span>${compact ? "" : "<small>選單</small>"}</button>`;
+  const isShaking = stage === "job-block-ready";
+  return `<button class="line-chat-menu-toggle${compact ? " line-chat-header-menu-toggle" : ""}${isShaking ? " is-shaking" : ""}" type="button" data-scene-action="${isOpen ? "close-job-menu" : "open-job-menu"}" aria-label="${isOpen ? "關閉" : "開啟"}聊天室選單" aria-expanded="${isOpen}"${isOpen ? ' aria-controls="job-chat-menu"' : ""}><span aria-hidden="true">${isOpen ? "×" : "☰"}</span>${compact ? "" : "<small>選單</small>"}</button>`;
 }
 
 export function renderJobBlockResult() {

@@ -16,7 +16,7 @@ import {
   renderMoneyBar,
   renderWrongAnswerModal,
 } from "./branch-chat.js?v=nav-3";
-import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=nav-3";
+import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q9-menu-shake-1";
 import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, applyWrongAnswerPenalty } from "../core/money.js?v=nav-3";
 import { compactOptions } from "../data/compact-options.js?v=nav-3";
 import { $ } from "../core/dom.js?v=nav-3";

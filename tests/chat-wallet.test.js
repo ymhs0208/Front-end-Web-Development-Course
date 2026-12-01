@@ -954,6 +954,7 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
       exercise.sceneAction("join-job-chat");
       exercise.sceneAction("open-job-payment");
       exercise.sceneAction("refuse-job-payment");
+      assert.match(quizBody.innerHTML, /<button class="line-chat-menu-toggle is-shaking"[^>]*data-scene-action="open-job-menu"/);
       exercise.sceneAction("open-job-menu");
     };
 
