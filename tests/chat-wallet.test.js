@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { activeLineQuestionIds, bank } from "../dist/js/data/questions.js";
 import { applyWrongAnswerPenalty } from "../dist/js/core/money.js";
 import { restoreSession, saveSession, validateDraft } from "../dist/js/core/session.js";
@@ -530,6 +530,9 @@ test("question 9 menu exposes four ordered actions plus a return control, and no
 test("question 9 opens a full-screen menu that replaces the chat and contains only four actions", () => {
   const question = bank.find((item) => item.id === "line-scam-9");
   const qs = [question];
+  const chat = renderLineChatQuestion(question, { index: 0, qs, interactionStage: "job-contact", jobReplyMessageCount: 1 });
+  assert.match(chat, /line-chat-header-menu-toggle is-attention/);
+  assert.match(chat, /class="line-chat-menu-indicator" aria-hidden="true">!/);
   const ready = renderLineChatQuestion(question, { index: 0, qs, interactionStage: "job-block-ready" });
   assert.match(ready, /data-scene-action="open-job-menu"/);
   assert.match(ready, /line-chat-header-menu-toggle/);
@@ -540,6 +543,10 @@ test("question 9 opens a full-screen menu that replaces the chat and contains on
   assert.equal((menu.match(/<button\b/g) ?? []).length, 5);
   assert.match(menu, /data-scene-action="close-job-menu"/);
   assert.doesNotMatch(menu, /line-chat-device|data-answer=/);
+  const q9Styles = readFileSync(new URL("../dist/css/branch-chat.css", import.meta.url), "utf8");
+  assert.match(q9Styles, /body\.q9-reference-visual\s*\{/);
+  assert.match(q9Styles, /\.line-chat-menu-indicator\s*\{[^}]*background:\s*#e53935;/s);
+  assert.match(q9Styles, /\.line-chat-menu-toggle\.is-attention\s*\{[^}]*animation:\s*q9-menu-button-shake/s);
 });
 
 test("question 9 staggers incoming messages, mutes reminder replies, and returning from payment alone does not trigger them", () => {
@@ -554,6 +561,7 @@ test("question 9 staggers incoming messages, mutes reminder replies, and returni
   const localValues = new Map();
   const pendingTimers = new Map();
   const audioInstances = [];
+  const bodyClasses = new Set();
   let timerId = 0;
   class TestAudio {
     constructor(src) { this.src = src; this.playCount = 0; audioInstances.push(this); }
@@ -578,7 +586,10 @@ test("question 9 staggers incoming messages, mutes reminder replies, and returni
     configurable: true,
     value: {
       title: "",
-      body: { classList: { toggle() {}, remove() {} } },
+      body: { classList: {
+        toggle(name, enabled) { if (enabled) bodyClasses.add(name); else bodyClasses.delete(name); },
+        remove(name) { bodyClasses.delete(name); },
+      } },
       querySelectorAll: () => [],
       querySelector: (selector) => selector === "#quizBody" ? quizBody : selector === "#main" ? main : null,
     },
@@ -611,12 +622,13 @@ test("question 9 staggers incoming messages, mutes reminder replies, and returni
 
     exercise.start(null, "line-scam-9");
     exercise.sceneAction("join-job-chat");
+    assert.equal(bodyClasses.has("q9-reference-visual"), true);
     assert.equal(exercise.getSession().jobReplyMessageCount, 1);
     assert.match(quizBody.innerHTML, /你好，我想了解居家打字／點讚員工作/);
     assert.match(quizBody.innerHTML, /太好了，錄取你了/);
     assert.doesNotMatch(quizBody.innerHTML, /請點下面連結完成報到/);
     assert.equal(audioInstances.length, 1);
-    assert.match(audioInstances[0].src, /assets\/line_a_7\.mp3/);
+    assert.match(audioInstances[0].src, /assets\/lineapp_ring_16k\.mp3/);
     assert.equal(audioInstances[0].playCount, 1);
     deliverOneSecond();
     assert.equal(exercise.getSession().jobReplyMessageCount, 2);

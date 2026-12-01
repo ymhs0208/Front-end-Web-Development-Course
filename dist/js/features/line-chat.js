@@ -67,9 +67,9 @@ function renderFakeSite() {
   return `<section class="line-chat-fake-site" aria-labelledby="fake-site-title"><div class="line-chat-fake-address"><span aria-hidden="true">🔒</span><span>pet-vote-gift.example</span><small>模擬網站</small></div><div class="line-chat-fake-content"><span class="line-chat-fake-label">本機模擬，不會連到網路</span><h2 id="fake-site-title">你被騙了！！</h2><p>這個仿冒投票網站會以「幫好友投票」為由，要求你輸入手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要在這裡填任何資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>`;
 }
 
-function renderJobMenuToggle(stage, compact = false) {
+function renderJobMenuToggle(stage, compact = false, { attention = false } = {}) {
   const isOpen = stage === "job-menu";
-  return `<button class="line-chat-menu-toggle${compact ? " line-chat-header-menu-toggle" : ""}" type="button" data-scene-action="${isOpen ? "close-job-menu" : "open-job-menu"}" aria-label="${isOpen ? "關閉" : "開啟"}聊天室選單" aria-expanded="${isOpen}"${isOpen ? ' aria-controls="job-chat-menu"' : ""}><span aria-hidden="true">${isOpen ? "×" : "☰"}</span>${!isOpen ? '<span class="line-chat-menu-indicator" aria-hidden="true">!</span>' : ""}${compact ? "" : "<small>選單</small>"}</button>`;
+  return `<button class="line-chat-menu-toggle${compact ? " line-chat-header-menu-toggle" : ""}${attention && !isOpen ? " is-attention" : ""}" type="button" data-scene-action="${isOpen ? "close-job-menu" : "open-job-menu"}" aria-label="${isOpen ? "關閉" : "開啟"}聊天室選單" aria-expanded="${isOpen}"${isOpen ? ' aria-controls="job-chat-menu"' : ""}><span aria-hidden="true">${isOpen ? "×" : "☰"}</span>${!isOpen ? '<span class="line-chat-menu-indicator" aria-hidden="true">!</span>' : ""}${compact ? "" : "<small>選單</small>"}</button>`;
 }
 
 export function renderJobBlockResult() {
@@ -339,7 +339,7 @@ export function renderLineChatQuestion(question, session, chatState = {}) {
     ? `<svg class="line-job-muted-speaker" viewBox="0 0 24 24" role="img" aria-label="已關閉提醒" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m3 3 18 18"/></svg>`
     : "";
   const headerActions = question.interaction === "job-offer" && interactionStage === "job-contact"
-    ? `<span class="line-chat-header-actions"><span aria-hidden="true">⌕</span>${mutedSpeakerIcon}${renderJobMenuToggle(interactionStage, true)}</span>`
+    ? `<span class="line-chat-header-actions"><span aria-hidden="true">⌕</span>${mutedSpeakerIcon}${renderJobMenuToggle(interactionStage, true, { attention: session.jobNotificationsMuted !== true })}</span>`
     : question.interaction === "job-offer" && ["job-block-ready", "job-menu"].includes(interactionStage)
     ? `<span class="line-chat-header-actions">${mutedSpeakerIcon}${renderJobMenuToggle(interactionStage, true)}</span>`
     : '<span class="line-chat-header-actions" aria-hidden="true"><span>⌕</span><span>☰</span></span>';

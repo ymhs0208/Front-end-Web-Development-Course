@@ -66,7 +66,7 @@ export function createExerciseController({ refresh }) {
     if (typeof AudioConstructor !== "function") return;
     try {
       if (!jobArrivalAudio) {
-        jobArrivalAudio = new AudioConstructor(new URL("../../assets/line_a_7.mp3", import.meta.url).href);
+        jobArrivalAudio = new AudioConstructor(new URL("../../assets/lineapp_ring_16k.mp3", import.meta.url).href);
         jobArrivalAudio.preload = "auto";
       }
       try { jobArrivalAudio.currentTime = 0; } catch {}
@@ -78,7 +78,7 @@ export function createExerciseController({ refresh }) {
     const shouldWaitForSecondReply =
       session?.qs[session.index]?.id === "line-scam-9" &&
       isJobMessageDeliveryStage() &&
-      session.jobReplyMessageCount < 2 &&
+      session.jobReplyMessageCount === 1 &&
       !session.answered &&
       !session.complete;
     if (!shouldWaitForSecondReply) {
@@ -93,7 +93,7 @@ export function createExerciseController({ refresh }) {
         session !== pendingSession ||
         session?.qs[session.index]?.id !== "line-scam-9" ||
         !isJobMessageDeliveryStage() ||
-        session.jobReplyMessageCount >= 2 ||
+        session.jobReplyMessageCount !== 1 ||
         session.answered ||
         session.complete
       ) return;
@@ -298,6 +298,7 @@ export function createExerciseController({ refresh }) {
   }
   function renderQuestion({ suppressSpeech = false } = {}) {
     const q = session.qs[session.index];
+    document.body.classList.toggle("q9-reference-visual", q.id === "line-scam-9");
     const callOverlayOpen =
       q.interaction === "support-call" &&
       !session.answered &&
@@ -795,6 +796,7 @@ export function createExerciseController({ refresh }) {
     document.body.classList.remove("support-call-screen-open");
     document.body.classList.remove("support-call-chat-open");
     document.body.classList.remove("line-job-menu-open");
+    document.body.classList.remove("q9-reference-visual");
     session = null;
     saveSession(null);
     location.hash = "practice";
