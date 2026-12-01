@@ -1,8 +1,8 @@
 import { toast } from "./components/notifications.js?v=nav-3";
 import { loadState, resetProgress } from "./core/store.js?v=nav-3";
-import { createRouter } from "./core/router.js?v=nav-3";
+import { createRouter } from "./core/router.js?v=rp-20261201";
 import { initAccessibility } from "./features/accessibility.js?v=nav-3";
-import { createExerciseController } from "./features/exercise.js?v=q9-menu-shake-1";
+import { createExerciseController } from "./features/exercise.js?v=rp-full-20261201";
 import { initIntegration } from "./features/integration.js?v=nav-3";
 import { exportProgress } from "./features/export.js?v=nav-3";
 import { resetAllLevels, resetLevels } from "./core/levels.js?v=nav-3";

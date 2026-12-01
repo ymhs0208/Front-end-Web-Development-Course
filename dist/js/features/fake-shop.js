@@ -348,3 +348,113 @@ export function createShopController() {
     getSession: () => (session ? structuredClone(session) : null),
   };
 }
+
+// Isolated controller for embedding the complete fake-shop flow inside another
+// exercise. The original #shop controller above intentionally remains untouched.
+export function createEmbeddedShopController({
+  getBody = () => document.querySelector("#quizBody"),
+  onComplete = () => {},
+  onUpdate = () => {},
+  session: initialSession = null,
+  questionId = null,
+  money = undefined,
+  index = 0,
+  total = undefined,
+} = {}) {
+  const body = typeof getBody === "function" ? getBody : () => getBody;
+  let session = null;
+  let disposed = false;
+  let displayIndex = index;
+  let displayTotal = total;
+  if (initialSession) session = validateShopSession(initialSession, bank);
+  if (!session) {
+    const initialId = questionId || activeShopQuestionIds[0];
+    session = createShopSession([initialId]);
+    if (session && Number.isInteger(money) && money >= 0) session.money = money;
+  }
+  if (!session) throw new Error(`Unknown shop question: ${questionId}`);
+
+  const snapshot = () => session ? structuredClone(session) : null;
+  const notify = (detail = {}) => onUpdate({ ...detail, session: snapshot() });
+  const render = ({ speak = false } = {}) => {
+    const target = body();
+    if (!target || !session || disposed) return;
+    const q = questionFor(session);
+    const scene = currentScene(session);
+    const count = displayTotal ?? session.ids.length;
+    const number = displayIndex + session.index + 1;
+    const top = `<div class="quiz-top"><span>${escapeHtml(types.shop.name)}</span><span>第 ${number} / ${count} 題</span></div>`;
+    const progress = `<div class="exercise-progress" aria-label="目前第 ${number} 題，共 ${count} 題"><i style="width:${Math.min(100, (number / Math.max(1, count)) * 100)}%"></i></div>`;
+    const stage = session.stage === "find" ? renderFind(session, q, scene) : session.stage === "decide" ? renderDecide(session, q) : renderResult(session, q, scene);
+    target.innerHTML = `${renderMoneyBar(session, "quiz-money")}${top}${progress}${stage}`;
+    if (speak && getState().settings.voice) say(speechFor(session));
+  };
+  const act = (name, data = {}) => {
+    if (disposed || !session) return;
+    if (name === "read") {
+      if (isSpeaking()) stopSpeech(); else say(speechFor(session), true);
+      return;
+    }
+    if (name === "tap") session = tapSpot(session, data.spot);
+    else if (name === "close-tip") session = { ...session, lastSpot: null };
+    else if (name === "hint") session = useHint(session);
+    else if (name === "decide") session = goDecide(session);
+    else if (name === "back-to-find" && session.stage === "decide") session = { ...session, stage: "find" };
+    else if (name === "choose") {
+      const outcome = decide(session, questionFor(session), Number(data.option));
+      if (!outcome.result) return;
+      session = outcome.session;
+      render();
+      notify({ type: "answer", result: outcome.result });
+      window.scrollTo(0, 0);
+      body()?.querySelector(session.modalOpen ? "[data-shop-action='dismiss']" : ".shop-result h1")?.focus({ preventScroll: true });
+      return;
+    } else if (name === "dismiss") session = dismissModal(session);
+    else if (name === "next" && session.stage === "result" && !session.modalOpen) {
+      const completed = { questionId: session.ids[session.index], correct: session.correct, choice: session.choice, money: session.money, index: displayIndex + session.index, total: displayTotal ?? session.ids.length, result: session.results.at(-1), session: snapshot() };
+      onComplete(completed);
+      return;
+    } else return;
+    render();
+    notify({ type: name });
+    const target = body();
+    if (name === "hint") {
+      target?.querySelector(".shop-spot.is-hint")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (getState().settings.voice) say("點閃爍的地方。");
+    } else if (name === "tap") {
+      target?.querySelector(`[data-spot="${data.spot}"]`)?.focus({ preventScroll: true });
+    } else if (name === "decide" || name === "back-to-find") {
+      window.scrollTo(0, 0);
+      target?.querySelector(name === "decide" ? "#shop-decide-title" : ".shop-task h1")?.focus({ preventScroll: true });
+    } else if (name === "dismiss") {
+      target?.querySelector(".shop-result h1")?.focus({ preventScroll: true });
+    }
+  };
+  const clickHandler = (event) => {
+    const button = event.target.closest?.("[data-shop-action]");
+    if (!button || !body()?.contains(button)) return;
+    event.stopPropagation();
+    act(button.dataset.shopAction, { spot: button.dataset.spot, option: button.dataset.option });
+  };
+  body()?.addEventListener("click", clickHandler);
+  render();
+  return {
+    render,
+    action: act,
+    getSession: snapshot,
+    setSession(next, meta = {}) {
+      const checked = validateShopSession(next, bank);
+      if (!checked) throw new Error("Invalid shop session");
+      session = checked;
+      if (Number.isInteger(meta.index)) displayIndex = meta.index;
+      if (Number.isInteger(meta.total)) displayTotal = meta.total;
+      render();
+      notify({ type: "restore" });
+    },
+    destroy() {
+      disposed = true;
+      body()?.removeEventListener("click", clickHandler);
+      stopSpeech();
+    },
+  };
+}

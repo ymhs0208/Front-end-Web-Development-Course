@@ -207,7 +207,7 @@ function activePanel(session, language) {
 
 function endedPanel(session) {
   const question = session.qs[session.index];
-  const nextLabel = session.nextId ? "下一題" : "看練習結果";
+  const nextLabel = session.randomPractice ? (session.index + 1 < session.qs.length ? "下一題" : "看練習結果") : session.nextId ? "下一題" : "看練習結果";
   const chosen = session.declinedCall ? "連續兩次按「拒絕」，不接陌生來電" : question.options[session.selectedAnswer] ?? "";
   const outcome = session.declinedCall ? "對方連開口的機會都沒有，詐騙就無從開始。不認識的號碼、未顯示號碼可以先不接；真的有急事的熟人，會用你認得的方式再聯絡你。" : question.branchResponses?.[session.selectedAnswer] ?? "";
   const verdict = session.correct

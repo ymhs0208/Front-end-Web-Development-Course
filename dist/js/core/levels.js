@@ -14,6 +14,7 @@ export const levelThemes = {
     ids: ["line-scam-1", "line-scam-5", "line-scam-9"],
     startMoney: STARTING_MONEY,
     icon: "line",
+    image: "assets/card-line-scam-pixel.png",
   },
   call: {
     id: "call",
@@ -23,6 +24,7 @@ export const levelThemes = {
     ids: ["l4", "l5", "l6"],
     startMoney: PHONE_CALL_STARTING_MONEY,
     icon: "phone",
+    image: "assets/card-familiar-call-pixel.png",
   },
   shop: {
     id: "shop",
@@ -32,6 +34,7 @@ export const levelThemes = {
     ids: ["shop-scam-1", "shop-scam-2", "shop-scam-3"],
     startMoney: STARTING_MONEY,
     icon: "shop",
+    image: "assets/card-fake-shop-pixel.png",
   },
 };
 

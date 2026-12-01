@@ -15,8 +15,8 @@ import {
   renderCorrectAnswerModal,
   renderMoneyBar,
   renderWrongAnswerModal,
-} from "./branch-chat.js?v=nav-3";
-import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q9-menu-shake-1";
+} from "./branch-chat.js?v=rp-full-20261201";
+import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=nav-3";
 import { PHONE_CALL_STARTING_MONEY, STARTING_MONEY, applyWrongAnswerPenalty } from "../core/money.js?v=nav-3";
 import { compactOptions } from "../data/compact-options.js?v=nav-3";
 import { $ } from "../core/dom.js?v=nav-3";
@@ -26,12 +26,17 @@ import {
   recordResult,
   recordScenarioResult,
 } from "../core/store.js?v=nav-3";
-import { selectQuestions } from "../core/engine.js?v=nav-3";
-import { restoreSession, saveSession } from "../core/session.js?v=nav-3";
+import { selectQuestions } from "../core/engine.js?v=rp-20261201";
+import { readLastRandomPracticeQuestionIds, rememberRandomPracticeQuestionIds } from "../core/random-practice.js?v=rp-20261201";
+import { restoreSession, saveSession } from "../core/session.js?v=rp-full-20261201";
 import { say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=nav-3";
+import { createEmbeddedShopController } from "./fake-shop.js?v=rp-full-20261201";
+import { recordShopResult } from "../core/store.js?v=nav-3";
 import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=nav-3";
+const JOB_CHAT_SOUND_URL = new URL("../../assets/line_a_7.mp3", import.meta.url).href;
 export function createExerciseController({ refresh }) {
   let session = restoreSession(bank);
+  let embeddedShop = null;
   let lastFocusSpeech = "";
   const callRingtone = createCallRingtone();
   const phoneRingtone = createPhoneRingtone();
@@ -58,6 +63,9 @@ export function createExerciseController({ refresh }) {
   let chatPendingAnswerIndex = null;
   let q1ResultModalVisible = false;
   let jobBlockExplanationTimer = null;
+  let jobReminderFollowupTimer = null;
+  let jobReplyFollowupTimer = null;
+  let jobArrivalAudio = null;
   function clearChatReplyTimer() {
     if (chatReplyTimer !== null) {
       window.clearTimeout?.(chatReplyTimer);
@@ -77,6 +85,94 @@ export function createExerciseController({ refresh }) {
       window.clearTimeout?.(jobBlockExplanationTimer);
       jobBlockExplanationTimer = null;
     }
+  }
+  function clearJobReminderFollowupTimer() {
+    if (jobReminderFollowupTimer !== null) {
+      window.clearTimeout?.(jobReminderFollowupTimer);
+      jobReminderFollowupTimer = null;
+    }
+  }
+  function clearJobReplyFollowupTimer() {
+    if (jobReplyFollowupTimer !== null) {
+      window.clearTimeout?.(jobReplyFollowupTimer);
+      jobReplyFollowupTimer = null;
+    }
+  }
+  function isJobReplyDeliveryStage() {
+    return ["job-contact", "job-block-ready"].includes(session?.interactionStage) ||
+      (session?.interactionStage === "job-menu" && ["job-contact", "job-block-ready"].includes(session.jobMenuReturnStage));
+  }
+  function playJobIncomingSound() {
+    if (session?.qs[session.index]?.id !== "line-scam-9" || session.jobNotificationsMuted === true) return;
+    const AudioConstructor = globalThis.window?.Audio || globalThis.Audio;
+    if (typeof AudioConstructor !== "function") return;
+    try {
+      if (!jobArrivalAudio) {
+        jobArrivalAudio = new AudioConstructor(JOB_CHAT_SOUND_URL);
+        jobArrivalAudio.src = JOB_CHAT_SOUND_URL;
+        jobArrivalAudio.preload = "auto";
+      }
+      try { jobArrivalAudio.currentTime = 0; } catch {}
+      const result = jobArrivalAudio.play();
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    } catch {}
+  }
+  function syncJobReplyFollowupTimer() {
+    const shouldWaitForSecondReply =
+      session?.qs[session.index]?.id === "line-scam-9" &&
+      isJobReplyDeliveryStage() &&
+      session.jobReplyMessageCount < 2 &&
+      !session.answered &&
+      !session.complete;
+    if (!shouldWaitForSecondReply) {
+      clearJobReplyFollowupTimer();
+      return;
+    }
+    if (jobReplyFollowupTimer !== null) return;
+    const pendingSession = session;
+    jobReplyFollowupTimer = window.setTimeout(() => {
+      jobReplyFollowupTimer = null;
+      if (
+        session !== pendingSession ||
+        session?.qs[session.index]?.id !== "line-scam-9" ||
+        !isJobReplyDeliveryStage() ||
+        session.jobReplyMessageCount >= 2 ||
+        session.answered ||
+        session.complete
+      ) return;
+      session.jobReplyMessageCount = 2;
+      saveSession(session);
+      playJobIncomingSound();
+      renderQuestion({ suppressSpeech: true });
+    }, 1000);
+  }
+  function syncJobReminderFollowupTimer() {
+    const shouldWaitForSecondMessage =
+      session?.qs[session.index]?.id === "line-scam-9" &&
+      session?.jobNotificationsMuted === true &&
+      session.jobReminderMessageCount === 1 &&
+      !session.answered &&
+      !session.complete;
+    if (!shouldWaitForSecondMessage) {
+      clearJobReminderFollowupTimer();
+      return;
+    }
+    if (jobReminderFollowupTimer !== null) return;
+    const pendingSession = session;
+    jobReminderFollowupTimer = window.setTimeout(() => {
+      jobReminderFollowupTimer = null;
+      if (
+        session !== pendingSession ||
+        session?.qs[session.index]?.id !== "line-scam-9" ||
+        session.jobNotificationsMuted !== true ||
+        session.jobReminderMessageCount !== 1 ||
+        session.answered ||
+        session.complete
+      ) return;
+      session.jobReminderMessageCount = 2;
+      saveSession(session);
+      renderQuestion({ suppressSpeech: true });
+    }, 1000);
   }
   function isJobBlockAnswer() {
     const question = session?.qs[session.index];
@@ -124,7 +220,7 @@ export function createExerciseController({ refresh }) {
   }
   // The phone-call practice uses its own bankruptcy picture; everything else keeps the shared one.
   function bankruptModal() {
-    return session?.branchFlow ? renderBankruptcyModal(PHONE_CALL_BANKRUPT_IMAGE) : renderBankruptcyModal();
+    return isCallQuestion() ? renderBankruptcyModal(PHONE_CALL_BANKRUPT_IMAGE) : renderBankruptcyModal();
   }
   function renderMoneyModal() {
     if (!session) return "";
@@ -143,7 +239,7 @@ export function createExerciseController({ refresh }) {
         if (session.lastMoneyLoss > 0) return "";
       }
       return !session.wrongAnswerAcknowledged
-        ? renderWrongAnswerModal(session.lastMoneyLoss, session.branchFlow ? { title: "答錯了！你的錢被騙走了", ...PHONE_CALL_WRONG_IMAGE } : undefined)
+        ? renderWrongAnswerModal(session.lastMoneyLoss, isCallQuestion() ? { title: "答錯了！你的錢被騙走了", ...PHONE_CALL_WRONG_IMAGE } : undefined)
         : "";
     }
     return session.money === 0 && !session.bankruptAcknowledged
@@ -162,11 +258,14 @@ export function createExerciseController({ refresh }) {
       callResultTimer = null;
     }
   }
+  function isCallQuestion() {
+    return Boolean(session?.branchFlow || (session?.randomPractice && session.qs[session.index]?.branchScenario));
+  }
   function isBranchRinging() {
-    return Boolean(session?.branchFlow && !session.answered && session.interactionStage === "branch-ringing");
+    return Boolean(isCallQuestion() && !session.answered && session.interactionStage === "branch-ringing");
   }
   function isBranchInCall() {
-    return Boolean(session?.branchFlow && !session.answered && session.interactionStage === "chat");
+    return Boolean(isCallQuestion() && !session.answered && session.interactionStage === "chat");
   }
   function clearBranchRedialTimer() {
     if (branchRedialTimer !== null) {
@@ -388,7 +487,7 @@ export function createExerciseController({ refresh }) {
     if (session.interactionStage === "job-block-ready")
       return "你已拒付並退出模擬付款頁。不要交錢，也不要交出存摺或提款卡。請按聊天室右上角的選單，再從四個操作按鈕中選擇封鎖，完成練習。這是本機模擬，不會操作真實 LINE。";
     if (session.interactionStage === "job-menu")
-      return `${session.jobMenuNotice || "聊天室選單已開啟。"}選單有關閉提醒、推薦、邀請、封鎖四個模擬按鈕。請按封鎖完成安全做法。其他按鈕會顯示錯誤結果；所有操作都不會影響真實 LINE。`;
+      return `${session.jobMenuNotice || "聊天室選單已開啟。"}「關閉通知」只會靜音提醒，不會封鎖；推薦或邀請也不會停止聯絡。若要停止對方傳訊和來電，請按「封鎖」。所有操作都不會影響真實 LINE。`;
     return "";
   }
   // Play one level of a theme: a single question with the theme's carried-over wallet.
@@ -458,13 +557,17 @@ export function createExerciseController({ refresh }) {
   }
   function start(mode, id, options = {}) {
     clearJobBlockExplanationTimer();
+    clearJobReminderFollowupTimer();
+    clearJobReplyFollowupTimer();
     clearCallIncomingTimer();
     clearCallResultTimer();
     callRingtone.stop();
     callRingtone.stopDecline();
     resetChatComposer();
-    const qs = options.questions || selectQuestions(bank, getState().attempts, mode, id);
+    const previousRandomIds = mode === "random" ? readLastRandomPracticeQuestionIds() : [];
+    const qs = options.questions || selectQuestions(bank, getState().attempts, mode, id, previousRandomIds);
     if (!qs.length) return;
+    if (mode === "random") rememberRandomPracticeQuestionIds(qs.map((question) => question.id));
     clearBranchRedialTimer();
     phoneRingtone.stop();
     lastBranchCallSpeech = "";
@@ -479,6 +582,7 @@ export function createExerciseController({ refresh }) {
       answered: false,
       complete: false,
       branchFlow: mode === "borrow-branch",
+      randomPractice: mode === "random",
       branchScenario: mode === "borrow-branch" ? qs[0].branchScenario : null,
       nextId: null,
       selectedAnswer: null,
@@ -498,16 +602,23 @@ export function createExerciseController({ refresh }) {
       wrongActionPending: false,
       wrongActionReason: "",
       bankruptAcknowledged: false,
+      jobNotificationsMuted: false,
+      jobReminderMessageCount: 0,
+      jobReplyMessageCount: 0,
     };
     saveSession(session);
     if (location.hash === "#exercise") refresh();
     else location.hash = "exercise";
   }
+  function exerciseTopicName(question) {
+    if (session?.randomPractice && question.branchScenario) return "熟人來電借錢";
+    return types[question.type].name;
+  }
   function feedback(q, correct, { includeBlockResult = true } = {}) {
     if (!correct) {
       const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
       const explanation = session.wrongActionReason || q.explain;
-      return `<div class="quiz-top"><span>${types[q.type].name}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div><section class="quiz-content answer-page wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title"><h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p><div class="answer-actions"><button class="primary" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>`;
+      return `<div class="quiz-top"><span>${exerciseTopicName(q)}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div><section class="quiz-content answer-page wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title"><h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p><div class="answer-actions"><button class="primary" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>`;
     }
     const outcomeText = q.interaction === "vote-link"
       ? ""
@@ -526,7 +637,7 @@ export function createExerciseController({ refresh }) {
       clickedVoteLink || (q.interaction === "support-call" && session.interactionStage === "screen-share")
         ? `<p class="line-scene-result" role="alert">${clickedVoteLink ? "點擊的投票頁是仿冒網站，會藉由索取手機號碼和簡訊驗證碼盜取帳號。" : "你被騙了！！這是防詐情境演練，沒有分享手機畫面。"}</p>`
         : "";
-    return `<div class="quiz-top"><span>${types[q.type].name}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div><div class="quiz-content answer-page"><span class="answer-label">${clickedVoteLink ? "情境結果" : correct ? "✓ 答對了" : "我們一起再看一次"}</span><h1>${clickedVoteLink ? "你被騙了" : correct ? "做得好，記住這個方法。" : "下次可以這樣做。"}</h1>${blockResult}${fakeSiteWarning}${sentMessage}${sceneResult}<section class="safe-action"><h2>安全的做法</h2><p>${q.options[q.answer]}</p></section><p class="answer-explanation">${q.explain}</p><details class="trap-details"><summary>為什麼要小心？</summary><p>${q.trap}</p></details><div class="answer-actions"><button class="primary" data-next>${session.index + 1 === session.qs.length ? "看練習結果" : "下一題"} <span aria-hidden="true">→</span></button><button class="secondary" data-read data-idle-label="唸解說給我聽">唸解說給我聽</button></div></div>`;
+    return `<div class="quiz-top"><span>${exerciseTopicName(q)}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div><div class="quiz-content answer-page"><span class="answer-label">${clickedVoteLink ? "情境結果" : correct ? "✓ 答對了" : "我們一起再看一次"}</span><h1>${clickedVoteLink ? "你被騙了" : correct ? "做得好，記住這個方法。" : "下次可以這樣做。"}</h1>${blockResult}${fakeSiteWarning}${sentMessage}${sceneResult}<section class="safe-action"><h2>安全的做法</h2><p>${q.options[q.answer]}</p></section><p class="answer-explanation">${q.explain}</p><details class="trap-details"><summary>為什麼要小心？</summary><p>${q.trap}</p></details><div class="answer-actions"><button class="primary" data-next>${session.index + 1 === session.qs.length ? "看練習結果" : "下一題"} <span aria-hidden="true">→</span></button><button class="secondary" data-read data-idle-label="唸解說給我聽">唸解說給我聽</button></div></div>`;
   }
   function renderJobBlockPendingPage() {
     return `<section class="line-job-explanation-pending" role="status" aria-live="polite"><span class="line-job-explanation-pending-check" aria-hidden="true">✓</span>${renderJobBlockResult()}<p>答對了，安全解析即將開啟。</p></section>`;
@@ -540,7 +651,7 @@ export function createExerciseController({ refresh }) {
     const simulationNote = session.interactionStage === "fake-site"
       ? "你點開的是仿冒投票頁；這只是本機模擬，沒有連到外網，也沒有輸入資料。"
       : "你在模擬聊天室接受了陌生人的投票請託；這是本機練習，沒有傳送真實訊息。";
-    return `<div class="quiz-top"><span>${types[q.type].name}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div><article class="quiz-content answer-page wrong-answer-explanation line-chat-q1-wrong-explanation" aria-labelledby="line-chat-q1-wrong-title"><span class="answer-label">答錯解析</span><h1 id="line-chat-q1-wrong-title">不要點陌生人傳來的投票連結</h1><p class="line-scene-result" role="status">${escapeHtml(simulationNote)}</p><section class="safe-action"><h2>安全的做法</h2><p>${escapeHtml(q.options[q.answer])}</p></section><p class="answer-explanation">${escapeHtml(q.explain)}</p><details class="trap-details"><summary>為什麼要小心？</summary><p>${escapeHtml(q.trap)}</p></details><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></article>`;
+    return `<div class="quiz-top"><span>${exerciseTopicName(q)}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div><article class="quiz-content answer-page wrong-answer-explanation line-chat-q1-wrong-explanation" aria-labelledby="line-chat-q1-wrong-title"><span class="answer-label">答錯解析</span><h1 id="line-chat-q1-wrong-title">不要點陌生人傳來的投票連結</h1><p class="line-scene-result" role="status">${escapeHtml(simulationNote)}</p><section class="safe-action"><h2>安全的做法</h2><p>${escapeHtml(q.options[q.answer])}</p></section><p class="answer-explanation">${escapeHtml(q.explain)}</p><details class="trap-details"><summary>為什麼要小心？</summary><p>${escapeHtml(q.trap)}</p></details><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></article>`;
   }
   // In a level, the screens say "第 N 關" instead of "第 1 / 1 題", and the next button ends the level.
   function labelLevelScreen() {
@@ -580,6 +691,35 @@ export function createExerciseController({ refresh }) {
   }
   function renderQuestionInner({ suppressSpeech = false } = {}) {
     const q = session.qs[session.index];
+    const isRandomShop = session.randomPractice && q.type === "shop";
+    $("#quizBody")?.closest?.(".exercise-page")?.classList?.toggle("shop-page", isRandomShop);
+    if (embeddedShop) { embeddedShop.destroy(); embeddedShop = null; }
+    if (isRandomShop) {
+      embeddedShop = createEmbeddedShopController({
+        questionId: q.id, session: session.shopState, money: session.money,
+        index: session.index, total: session.qs.length,
+        onUpdate({ type, result, session: shopState }) {
+          session.shopState = shopState;
+          session.money = shopState.money;
+          if (type === "answer" && result && !session.answered) {
+            session.answered = true;
+            session.correct = result.correct;
+            session.selectedAnswer = result.optionIndex;
+            if (result.correct) session.score++;
+            recordShopResult(result);
+            recordResult({ questionId: result.questionId, correct: result.correct });
+          }
+          saveSession(session);
+        },
+        onComplete() {
+          session.wrongAnswerAcknowledged = true;
+          next();
+        },
+      });
+      session.shopState = embeddedShop.getSession();
+      saveSession(session);
+      return;
+    }
     // Migrate a previously open, embedded payment warning to the new result flow.
     if (q.id === "line-scam-9" && !session.answered && session.interactionStage === "job-payment-warning") {
       answer(0);
@@ -613,12 +753,14 @@ export function createExerciseController({ refresh }) {
       if (["call-active", "call-followup"].includes(session.interactionStage))
         session.callStartedAt ||= Date.now();
       else session.callStartedAt = null;
-    } else if (session.branchFlow) {
+    } else if (isCallQuestion()) {
       if (isBranchRinging()) session.callStartedAt = null;
       else session.callStartedAt ||= Date.now();
     } else session.callStartedAt = null;
     syncCallIncomingTimer(q);
     syncCallResultTimer(q);
+    syncJobReplyFollowupTimer();
+    syncJobReminderFollowupTimer();
     document.body.classList.toggle(
       "line-job-menu-open",
       q.interaction === "job-offer" && !session.answered && session.interactionStage === "job-menu",
@@ -645,7 +787,7 @@ export function createExerciseController({ refresh }) {
     if (isJobPaymentWrongAnswer() && !session.wrongAnswerAcknowledged) {
       const chatSession = { ...session, answered: false, interactionStage: "job-payment" };
       const backdrop = renderLineChatQuestion(q, chatSession);
-      $("#quizBody").innerHTML = `${renderMoneyBar(session, "quiz-money")}<div class="quiz-top"><span>${types[q.type].name}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div>${backdrop}${renderMoneyModal()}`;
+      $("#quizBody").innerHTML = `${renderMoneyBar(session, "quiz-money")}<div class="quiz-top"><span>${exerciseTopicName(q)}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div>${backdrop}${renderMoneyModal()}`;
       return;
     }
     if (q.id === "line-scam-1" && session.answered && q1ResultModalVisible) {
@@ -654,10 +796,10 @@ export function createExerciseController({ refresh }) {
         ? bankruptModal()
         : renderWrongAnswerModal(session.lastMoneyLoss);
       const chat = renderLineChatQuestion(q, chatSession, { ...chatViewState(q), pending: true });
-      $("#quizBody").innerHTML = `${renderMoneyBar(session, "quiz-money")}<div class="quiz-top"><span>${types[q.type].name}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div>${chat}${dialog}`;
+      $("#quizBody").innerHTML = `${renderMoneyBar(session, "quiz-money")}<div class="quiz-top"><span>${exerciseTopicName(q)}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div>${chat}${dialog}`;
       return;
     }
-    if (session.branchFlow) {
+    if (isCallQuestion()) {
       const declined = isBranchRinging() && branchRedialTimer !== null;
       const settings = getState().settings;
       const previousPhone = $(".call-sim-phone")?.getBoundingClientRect();
@@ -738,7 +880,7 @@ export function createExerciseController({ refresh }) {
       return;
     }
     $("#quizBody").innerHTML =
-      `${renderMoneyBar(session, "quiz-money")}<div class="quiz-top"><span>${types[q.type].name}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div><div class="exercise-progress" aria-label="目前第 ${session.index + 1} 題，共 ${session.qs.length} 題"><i style="width:${((session.index + 1) / session.qs.length) * 100}%"></i></div>${renderLineChatQuestion(q, session, chatViewState(q))}${bankrupt}`;
+      `${renderMoneyBar(session, "quiz-money")}<div class="quiz-top"><span>${exerciseTopicName(q)}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div><div class="exercise-progress" aria-label="目前第 ${session.index + 1} 題，共 ${session.qs.length} 題"><i style="width:${((session.index + 1) / session.qs.length) * 100}%"></i></div>${renderLineChatQuestion(q, session, chatViewState(q))}${bankrupt}`;
     syncCallClock();
     if (callOverlayOpen)
       $(session.interactionStage === "call-incoming" ? ".support-call-screen.is-incoming" : '[data-scene-action="hangup-call"]')?.focus({ preventScroll: true });
@@ -753,6 +895,8 @@ export function createExerciseController({ refresh }) {
     const q = session.qs[session.index];
     if (!Number.isInteger(i) || i < 0 || i >= q.options.length) return;
     if (q.interaction === "job-offer" && i === q.answer && session.interactionStage !== "job-blocked") return;
+    clearJobReminderFollowupTimer();
+    clearJobReplyFollowupTimer();
     clearChatReplyTimer();
     chatPendingAnswerIndex = null;
     q1ResultModalVisible =
@@ -766,7 +910,7 @@ export function createExerciseController({ refresh }) {
     }
     clearCallIncomingTimer();
     clearCallResultTimer();
-    if (session.branchFlow) {
+    if (isCallQuestion()) {
       stopSpeech();
       resetCallUi();
       branchCorrectModal = i === q.answer;
@@ -810,7 +954,7 @@ export function createExerciseController({ refresh }) {
     else $("#main").focus({ preventScroll: true });
     if (getState().settings.fontLevel < 2 && isJobPaymentWrongAnswer())
       say(`錢包提醒，你的錢被騙走了。答錯扣了新台幣${moneyLoss}元。按知道了，查看解析。`);
-    else if (session.branchFlow)
+    else if (isCallQuestion())
       say(branchStageSpeech(session));
     else if (getState().settings.fontLevel < 2)
       say(
@@ -937,6 +1081,7 @@ export function createExerciseController({ refresh }) {
     }
     if (session.index + 1 < session.qs.length) {
       session.index++;
+      session.shopState = null;
       session.answered = false;
       session.correct = undefined;
       session.lastMoneyLoss = 0;
@@ -944,7 +1089,12 @@ export function createExerciseController({ refresh }) {
       session.wrongActionPending = false;
       session.wrongActionReason = "";
       session.bankruptAcknowledged = session.money === 0;
-      session.interactionStage = "chat";
+      session.interactionStage = session.randomPractice && session.qs[session.index]?.branchScenario ? "branch-ringing" : "chat";
+      session.declineCount = 0;
+      session.declinedCall = false;
+      branchCorrectModal = false;
+      resetCallUi();
+      if (session.interactionStage === "branch-ringing") phoneRingtone.prepare();
       clearCallIncomingTimer();
       session.callStartedAt = null;
       session.sentMessage = "";
@@ -1040,7 +1190,7 @@ export function createExerciseController({ refresh }) {
       $("[data-job-block-explanation]")?.focus({ preventScroll: true });
       return;
     }
-    if (action === "dismiss-correct-modal" && session.branchFlow && session.answered && branchCorrectModal) {
+    if (action === "dismiss-correct-modal" && isCallQuestion() && session.answered && branchCorrectModal) {
       branchCorrectModal = false;
       renderQuestion({ suppressSpeech: true });
       const panel = $(".call-sim-panel");
@@ -1166,11 +1316,13 @@ export function createExerciseController({ refresh }) {
       answer(0);
     } else if (action === "join-job-chat" && question.interaction === "job-offer" && session.interactionStage === "chat") {
       session.interactionStage = "job-contact";
+      session.jobReplyMessageCount = 1;
       saveSession(session);
       renderQuestion();
       window.scrollTo(0, 0);
       $(`[data-scene-action="open-job-payment"]`)?.focus({ preventScroll: true });
-    } else if (action === "open-job-payment" && question.interaction === "job-offer" && session.interactionStage === "job-contact") {
+      playJobIncomingSound();
+    } else if (action === "open-job-payment" && question.interaction === "job-offer" && session.interactionStage === "job-contact" && session.jobReplyMessageCount === 2) {
       session.interactionStage = "job-payment";
       saveSession(session);
       renderQuestion();
@@ -1206,8 +1358,20 @@ export function createExerciseController({ refresh }) {
       renderQuestion();
       $(`[data-scene-action="open-job-menu"]`)?.focus({ preventScroll: true });
     } else if (["job-menu-mute", "job-menu-recommend", "job-menu-invite"].includes(action) && question.interaction === "job-offer" && session.interactionStage === "job-menu") {
+      if (action === "job-menu-mute") {
+        session.interactionStage = session.jobMenuReturnStage === "job-contact" ? "job-contact" : "job-block-ready";
+        session.jobMenuReturnStage = null;
+        session.jobNotificationsMuted = true;
+        session.jobReminderMessageCount = 1;
+        session.jobMenuNotice = "已模擬關閉通知；沒有扣錢，也不代表已受騙。對方仍可能傳訊或來電；如要停止聯絡，請再從選單選「封鎖」。";
+        saveSession(session);
+        renderQuestion({ suppressSpeech: true });
+        window.scrollTo(0, 0);
+        $(`[data-scene-action="open-job-menu"]`)?.focus({ preventScroll: true });
+        return;
+      }
       const actionName = {
-        "job-menu-mute": "關閉提醒",
+        "job-menu-mute": "關閉通知",
         "job-menu-recommend": "推薦",
         "job-menu-invite": "邀請",
       }[action];
@@ -1225,7 +1389,10 @@ export function createExerciseController({ refresh }) {
   }
   // Stop sounds and timers when another page is shown; the session stays so the user can come back.
   function pause() {
+    if (embeddedShop) { embeddedShop.destroy(); embeddedShop = null; }
     stopSpeech();
+    clearJobReminderFollowupTimer();
+    clearJobReplyFollowupTimer();
     clearBranchRedialTimer();
     phoneRingtone.stop();
     callRingtone.stop();
@@ -1241,7 +1408,10 @@ export function createExerciseController({ refresh }) {
     document.body.classList.remove("line-job-menu-open");
   }
   function closeQuiz(destination = "practice") {
+    if (embeddedShop) { embeddedShop.destroy(); embeddedShop = null; }
     stopSpeech();
+    clearJobReminderFollowupTimer();
+    clearJobReplyFollowupTimer();
     clearBranchRedialTimer();
     resetCallUi();
     branchCorrectModal = false;
@@ -1290,7 +1460,7 @@ export function createExerciseController({ refresh }) {
     }
     const question = session?.qs[session.index];
     if (!question) return;
-    if (session.branchFlow) {
+    if (isCallQuestion()) {
       say(branchStageSpeech(session, { declined: isBranchRinging() && branchRedialTimer !== null }), true);
       return;
     }

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  activeRandomQuestionIds,
   activeLineQuestionIds,
   bank,
   branchScenarios,
@@ -95,7 +96,7 @@ test("the phone-call practice is three questions in a fixed order, one number ea
   assert.equal(byId.get("l5").callerLocation, "臺北（留意偽冒風險）");
 });
 
-test("branch mode starts at the root while LINE and random practice use only questions 1, 5, and 9", () => {
+test("branch mode starts at the root while random practice samples the three selected topics", () => {
   const scenario = branchScenarios[0];
   const branchStart = selectQuestions(bank, [], scenario.mode);
   assert.deepEqual(branchStart.map((question) => question.id), [scenario.startId]);
@@ -105,7 +106,12 @@ test("branch mode starts at the root while LINE and random practice use only que
   assert.ok(lineQuestions.every((question) => question.type === "line" && !question.branchScenario));
   const randomQuestions = selectQuestions(bank, [], "random");
   assert.equal(randomQuestions.length, 3);
-  assert.ok(randomQuestions.every((question) => !question.branchScenario));
+  assert.equal(new Set(randomQuestions.map((question) => question.id)).size, 3);
+  assert.ok(randomQuestions.every((question) => activeRandomQuestionIds.includes(question.id)));
+  assert.equal(activeRandomQuestionIds.length, 9);
+  assert.equal(activeRandomQuestionIds.filter((id) => id.startsWith("line-scam-")).length, 3);
+  assert.equal(activeRandomQuestionIds.filter((id) => /^l[456]$/.test(id)).length, 3);
+  assert.equal(activeRandomQuestionIds.filter((id) => id.startsWith("shop-scam-")).length, 3);
 });
 
 test("the replacement quiz contains the nine supplied LINE scam scenarios", () => {

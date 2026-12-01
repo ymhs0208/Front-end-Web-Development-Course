@@ -113,11 +113,14 @@ test("shop scenes use only invented brands and unreachable practice domains", ()
   for (const domain of domains) assert.match(domain, /^[a-z0-9-]+\.example$/i, domain);
 });
 
-test("shop questions stay out of LINE, random and review practice", () => {
-  for (const mode of ["line", "random", "all", "review"]) {
+test("shop questions stay out of LINE, all and review practice but are eligible for random", () => {
+  for (const mode of ["line", "all", "review"]) {
     const ids = selectQuestions(bank, [], mode).map((question) => question.id);
     assert.ok(ids.every((id) => !id.startsWith("shop-")), mode);
   }
+  const randomIds = selectQuestions(bank, [], "random").map((question) => question.id);
+  assert.equal(randomIds.length, 3);
+  assert.ok(randomIds.every((id) => ["line-scam-1", "line-scam-5", "line-scam-9", "l4", "l5", "l6", ...activeShopQuestionIds].includes(id)));
 });
 
 test("tapping, hints, decisions and the wallet follow the find → decide → result flow", () => {
@@ -187,7 +190,7 @@ test("shop results are validated, saved locally, announced and earn stars", asyn
     const payload = {
       questionId: "shop-scam-2",
       correct: false,
-      optionIndex: 0,
+      optionIndex: 1,
       foundFlags: ["offplatform", "seller"],
       safeTaps: ["notice"],
       hintsUsed: 2,

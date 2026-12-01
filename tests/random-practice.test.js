@@ -1,0 +1,162 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  activeRandomQuestionIds,
+  bank,
+} from "../dist/js/data/questions.js";
+import { selectQuestions } from "../dist/js/core/engine.js";
+import { validateDraft } from "../dist/js/core/session.js";
+import {
+  RANDOM_PRACTICE_THEME_IDS,
+  readLastRandomPracticeQuestionIds,
+  rememberRandomPracticeQuestionIds,
+} from "../dist/js/core/random-practice.js";
+import { practice } from "../dist/js/pages/practice.js";
+import { levelThemes } from "../dist/js/core/levels.js";
+import { levelsPage } from "../dist/js/pages/levels.js";
+
+function assertOneQuestionPerTheme(ids) {
+  assert.equal(ids.length, 3);
+  assert.equal(new Set(ids).size, 3);
+  for (const themeIds of RANDOM_PRACTICE_THEME_IDS)
+    assert.equal(ids.filter((id) => themeIds.includes(id)).length, 1);
+}
+
+test("random practice draws one original question from each of the three existing topics", () => {
+  const topicIds = ["line", "call", "shop"].flatMap((theme) => levelThemes[theme].ids);
+  assert.equal(activeRandomQuestionIds.length, 9);
+  assert.equal(new Set(activeRandomQuestionIds).size, 9);
+  assert.deepEqual(activeRandomQuestionIds, topicIds);
+  const allowed = new Set(topicIds);
+  assert.ok(topicIds.every((id) => bank.some((question) => question.id === id)));
+
+  const originalRandom = Math.random;
+  let seed = 0x9e3779b9;
+  const seen = new Set();
+  const samples = new Set();
+  try {
+    Math.random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    for (let run = 0; run < 500; run++) {
+      const selected = selectQuestions(bank, [], "random");
+      assertOneQuestionPerTheme(selected.map((question) => question.id));
+      assert.ok(selected.every((question) => allowed.has(question.id)));
+      for (const question of selected) {
+        assert.equal(question, bank.find((original) => original.id === question.id), "selected data is the original question record");
+        seen.add(question.id);
+      }
+      samples.add(selected.map((question) => question.id).sort().join(","));
+    }
+  } finally {
+    Math.random = originalRandom;
+  }
+  assert.deepEqual([...seen].sort(), [...allowed].sort(), "all nine existing questions can appear in random draws");
+  assert.ok(samples.size > 1, "different random draws can produce different sets");
+});
+
+test("the immediately previous draw is retained and excluded topic by topic", () => {
+  const storage = {
+    value: null,
+    getItem(key) {
+      assert.equal(key, "vault-random-practice-last-v1");
+      return this.value;
+    },
+    setItem(key, value) {
+      assert.equal(key, "vault-random-practice-last-v1");
+      this.value = value;
+    },
+  };
+  const originalRandom = Math.random;
+  try {
+    Math.random = () => 0;
+    const first = selectQuestions(bank, [], "random").map((question) => question.id);
+    assertOneQuestionPerTheme(first);
+    assert.equal(rememberRandomPracticeQuestionIds(first, storage), true);
+    assert.deepEqual(readLastRandomPracticeQuestionIds(storage), first);
+
+    const previous = readLastRandomPracticeQuestionIds(storage);
+    const second = selectQuestions(bank, [], "random", null, previous).map((question) => question.id);
+    assertOneQuestionPerTheme(second);
+    for (const themeIds of RANDOM_PRACTICE_THEME_IDS) {
+      const prior = first.find((id) => themeIds.includes(id));
+      const current = second.find((id) => themeIds.includes(id));
+      assert.notEqual(current, prior, "the same topic's question must differ from the previous draw");
+    }
+    assert.equal(rememberRandomPracticeQuestionIds(second, storage), true);
+    assert.deepEqual(readLastRandomPracticeQuestionIds(storage), second, "the newest draw remains available for the next round");
+  } finally {
+    Math.random = originalRandom;
+  }
+});
+
+test("mixed-topic random session survives refresh validation, while non-random sessions stay restricted", () => {
+  const draft = {
+    ids: ["line-scam-1", "l4", "shop-scam-1"],
+    index: 0,
+    score: 0,
+    answered: false,
+    complete: false,
+    branchFlow: false,
+    randomPractice: true,
+    money: 300,
+    branchPath: [],
+    nextId: null,
+  };
+  const restored = validateDraft(draft, bank);
+  assert.deepEqual(restored.qs.map((question) => question.id), draft.ids);
+  assert.equal(restored.qs[0], bank.find((question) => question.id === "line-scam-1"));
+  assert.equal(restored.qs[1].branchScenario, "familiar-new-account");
+  assert.equal(restored.qs[2].type, "shop");
+  assert.equal(restored.randomPractice, true);
+  assert.equal(validateDraft({ ...draft, ids: ["line-scam-1", "line-scam-5", "line-scam-9"] }, bank), null);
+  assert.equal(validateDraft({ ...draft, randomPractice: false }, bank), null);
+});
+
+test("practice picker keeps original icons, states the draw rule, and leaves each topic illustration in place", () => {
+  const markup = practice();
+  assert.doesNotMatch(markup, /card-(?:line-scam|familiar-call|fake-shop)-pixel\.png|ios-tile-illustration/);
+  assert.match(markup, /class="ios-tile-icon pixel-tile-icon"/);
+  assert.match(markup, /三個主題各抽 1 題；下一輪避開本輪題目/);
+  const topicImages = {
+    line: "assets/card-line-scam-pixel.png",
+    call: "assets/card-familiar-call-pixel.png",
+    shop: "assets/card-fake-shop-pixel.png",
+  };
+  for (const [theme, image] of Object.entries(topicImages)) {
+    const page = levelsPage(theme);
+    assert.match(page, new RegExp(`class="levels-theme-illustration" src="${image}"`));
+  }
+});
+
+test("random shop restores the original find/decide/result state and rejects a different scene", async () => {
+  const { createShopSession, tapSpot, goDecide, decide } = await import("../dist/js/core/shop-engine.js");
+  const { flagIds, shopScenes } = await import("../dist/js/data/shop-scenarios.js");
+  const ids = ["line-scam-1", "l4", "shop-scam-1"];
+  const base = { ids, index: 2, score: 2, answered: false, complete: false, branchFlow: false, randomPractice: true, money: 400, branchPath: [] };
+  let shop = createShopSession([ids[2]]);
+  const flag = flagIds(shopScenes[ids[2]])[0];
+  shop = tapSpot(shop, flag);
+  let restored = validateDraft({ ...base, shopState: shop }, bank);
+  assert.deepEqual(restored.shopState.found, [flag]);
+  shop = goDecide(shop);
+  shop = decide(shop, bank.find(q => q.id === ids[2]), 2).session;
+  restored = validateDraft({ ...base, score: 3, answered: true, correct: true, selectedAnswer: 2, shopState: shop }, bank);
+  assert.equal(restored.shopState.stage, "result");
+  assert.equal(restored.shopState.correct, true);
+  assert.equal(validateDraft({ ...base, shopState: createShopSession(["shop-scam-2"]) }, bank).shopState, null);
+});
+
+test("random call uses the original full call display and continues to the next mixed question", async () => {
+  const { renderBranchStage } = await import("../dist/js/features/branch-chat.js");
+  const qs = ["line-scam-1", "l4", "shop-scam-1"].map(id => bank.find(q => q.id === id));
+  const session = { qs, index: 1, randomPractice: true, branchFlow: false, answered: false, interactionStage: "chat", money: 400 };
+  const markup = renderBranchStage(session);
+  assert.ok(markup.includes(qs[1].text));
+  for (const option of qs[1].options) assert.ok(markup.includes(option));
+  assert.match(markup, /call-voice-replay/);
+  const result = renderBranchStage({ ...session, answered: true, correct: true, selectedAnswer: qs[1].answer });
+  assert.ok(result.includes(qs[1].explain));
+  assert.match(result, /data-next>下一題/);
+});

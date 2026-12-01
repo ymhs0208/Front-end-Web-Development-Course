@@ -12,8 +12,7 @@ export const types = {
     label: "購物情境 · 安全模擬",
   },
 };
-// Shopping scenes live in shop-scenarios.js; they run in their own #shop flow,
-// not in LINE or random practice.
+// Shopping scenes also have a dedicated #shop flow; random practice can use their question prompts.
 export const activeShopQuestionIds = ["shop-scam-1", "shop-scam-2", "shop-scam-3"];
 export const branchScenarios = [
   {
@@ -24,6 +23,12 @@ export const branchScenarios = [
   },
 ];
 export const activeLineQuestionIds = ["line-scam-1", "line-scam-5", "line-scam-9"];
+export const activeCallQuestionIds = ["l4", "l5", "l6"];
+export const activeRandomQuestionIds = [
+  ...activeLineQuestionIds,
+  ...activeCallQuestionIds,
+  ...activeShopQuestionIds,
+];
 export const bank = [
   {
     id: "line-scam-1",
@@ -201,10 +206,10 @@ export const bank = [
     type: "line",
     title: "陌生人傳來高薪居家工作邀約",
     sender: "陌生人 · LINE 聯絡人",
-    text: "您好，我是居家兼職招募人員，徵求居家打字／商品點讚員，時薪 NT$500，現領現金。想了解的話請回覆我。太好了，錄取你了！正式上工前請先繳 NT$1,000 保證金，或提供存摺與提款卡辦理薪資入帳。請點下面連結完成報到。",
+    text: "您好，我是居家兼職招募人員，徵求居家打字／商品點讚員，時薪 NT$500，現領現金。想了解的話請回覆我。太好了，錄取你了！正式上工前請先繳 NT$1,000 保證金，或提供存摺與提款卡辦理薪資入帳。請點下面連結完成報到。如果你的朋友有也對這份打工有興趣，也歡迎按推薦給他們知道喔！",
     segments: [
       { label: "陌生人傳來工作邀約", text: "您好，我是居家兼職招募人員，徵求居家打字／商品點讚員，時薪 NT$500，現領現金。想了解的話請回覆我。" },
-      { label: "錄取後要求保證金或存摺提款卡", text: "太好了，錄取你了！正式上工前請先繳 NT$1,000 保證金，或提供存摺與提款卡辦理薪資入帳。請點下面連結完成報到。" },
+      { label: "錄取後要求保證金或存摺提款卡", text: "太好了，錄取你了！正式上工前請先繳 NT$1,000 保證金，或提供存摺與提款卡辦理薪資入帳。請點下面連結完成報到。如果你的朋友有也對這份打工有興趣，也歡迎按推薦給他們知道喔！" },
     ],
     options: [
       "點開對方傳來的報到付款連結，查看 NT$1,000 保證金付款頁。",

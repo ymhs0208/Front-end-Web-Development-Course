@@ -1,6 +1,6 @@
 import { $ } from "./dom.js?v=nav-3";
 import { home } from "../pages/home.js?v=nav-3";
-import { practice } from "../pages/practice.js?v=nav-3";
+import { practice } from "../pages/practice.js?v=rp-20261201";
 import { mistakePage } from "../pages/mistakes.js?v=nav-3";
 import { rewardsPage } from "../pages/rewards.js?v=nav-3";
 import { levelsPage } from "../pages/levels.js?v=nav-3";

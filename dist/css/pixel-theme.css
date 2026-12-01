@@ -1670,3 +1670,54 @@ body.pixel-theme[data-text-size] .header-brand:active {
   transform: translate(4px, 4px) !important;
   box-shadow: 0 0 0 var(--px-ink) !important;
 }
+
+
+/* Topic-specific pixel illustrations live on their own level pages, not on the picker cards. */
+body.pixel-theme .levels-head {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) minmax(112px, 144px);
+  align-items: center;
+}
+body.pixel-theme .levels-copy {
+  min-width: 0;
+}
+body.pixel-theme .levels-theme-illustration {
+  display: block;
+  width: min(100%, 144px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  justify-self: end;
+}
+@media (max-width: 760px) {
+  body.pixel-theme .levels-head {
+    grid-template-columns: 64px minmax(0, 1fr) 64px;
+    align-items: start;
+    gap: 10px;
+  }
+  body.pixel-theme .levels-icon {
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
+  }
+  body.pixel-theme .levels-head h1 {
+    font-size: calc(clamp(24px, 7.2vw, 30px) * var(--fs)) !important;
+    line-height: 1.18;
+  }
+  body.pixel-theme .levels-theme-illustration {
+    width: 64px;
+  }
+}
+@media (max-width: 360px) {
+  body.pixel-theme .levels-head {
+    grid-template-columns: 56px minmax(0, 1fr) 56px;
+    gap: 8px;
+  }
+  body.pixel-theme .levels-icon {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+  }
+  body.pixel-theme .levels-theme-illustration {
+    width: 56px;
+  }
+}
