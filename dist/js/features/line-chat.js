@@ -67,9 +67,9 @@ function renderFakeSite() {
   return `<section class="line-chat-fake-site" aria-labelledby="fake-site-title"><div class="line-chat-fake-address"><span aria-hidden="true">🔒</span><span>pet-vote-gift.example</span><small>模擬網站</small></div><div class="line-chat-fake-content"><span class="line-chat-fake-label">本機模擬，不會連到網路</span><h2 id="fake-site-title">你被騙了！！</h2><p>這個仿冒投票網站會以「幫好友投票」為由，要求你輸入手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要在這裡填任何資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>`;
 }
 
-function renderJobMenuToggle(stage) {
+function renderJobMenuToggle(stage, compact = false) {
   const isOpen = stage === "job-menu";
-  return `<button class="line-chat-menu-toggle" type="button" data-scene-action="${isOpen ? "close-job-menu" : "open-job-menu"}" aria-label="${isOpen ? "關閉" : "開啟"}聊天室選單" aria-expanded="${isOpen}"${isOpen ? ' aria-controls="job-chat-menu"' : ""}><span aria-hidden="true">${isOpen ? "×" : "☰"}</span><small>選單</small></button>`;
+  return `<button class="line-chat-menu-toggle${compact ? " line-chat-header-menu-toggle" : ""}" type="button" data-scene-action="${isOpen ? "close-job-menu" : "open-job-menu"}" aria-label="${isOpen ? "關閉" : "開啟"}聊天室選單" aria-expanded="${isOpen}"${isOpen ? ' aria-controls="job-chat-menu"' : ""}><span aria-hidden="true">${isOpen ? "×" : "☰"}</span>${!isOpen ? '<span class="line-chat-menu-indicator" aria-hidden="true">!</span>' : ""}${compact ? "" : "<small>選單</small>"}</button>`;
 }
 
 export function renderJobBlockResult() {
@@ -77,27 +77,33 @@ export function renderJobBlockResult() {
 }
 
 function renderJobPaymentCheckout() {
-  return `<section class="line-chat-job-stage line-job-checkout" aria-label="仿冒電子支付付款頁，本機安全模擬"><div class="line-job-pay-header"><span aria-hidden="true">‹</span><strong>報到付款</strong><small>安全模擬</small></div><div class="line-job-pay-content"><span class="line-chat-fake-label">仿電子支付介面</span><h2>居家工作報到</h2><p>對方要求正式上工前先繳保證金。這個畫面只供辨識詐騙，不會發起交易。</p><div class="line-job-merchant"><span class="line-job-pay-icon" aria-hidden="true">付</span><span><strong>居家工作報到中心</strong><small>新進人員保證金</small></span></div><div class="line-job-total"><span>本次付款金額</span><strong>NT$1,000</strong></div><div class="line-job-pay-safety">不需要輸入帳號、卡號、密碼或驗證碼</div><button class="line-chat-payment-button" type="button" data-scene-action="simulate-job-payment">模擬付款 NT$1,000</button><button class="secondary line-chat-job-back" type="button" data-scene-action="refuse-job-payment">拒付並退出，回聊天室</button><small class="line-job-local-note">本機教學模擬 · 不連外、不收款、不收集資料</small></div></section>`;
+  return `<section class="line-chat-job-stage line-job-checkout" aria-label="仿冒電子支付付款頁，本機安全模擬"><div class="line-job-pay-header"><button class="line-job-pay-back" type="button" data-scene-action="return-to-job-chat" aria-label="返回聊天室"><span aria-hidden="true">‹</span></button><strong>報到付款</strong><small>安全模擬</small></div><div class="line-job-pay-content"><span class="line-chat-fake-label">仿電子支付介面</span><h2>居家工作報到</h2><p>對方要求正式上工前先繳保證金。這個畫面只供辨識詐騙，不會發起交易。</p><div class="line-job-merchant"><span class="line-job-pay-icon" aria-hidden="true">付</span><span><strong>居家工作報到中心</strong><small>新進人員保證金</small></span></div><div class="line-job-total"><span>本次付款金額</span><strong>NT$1,000</strong></div><div class="line-job-pay-safety">不需要輸入帳號、卡號、密碼或驗證碼</div><button class="line-chat-payment-button" type="button" data-scene-action="simulate-job-payment">模擬付款 NT$1,000</button><button class="secondary line-chat-job-back" type="button" data-scene-action="return-to-job-chat">返回聊天室</button><small class="line-job-local-note">本機教學模擬 · 不連外、不收款、不收集資料</small></div></section>`;
 }
 
 function renderJobPaymentWarning() {
   return `<section class="line-chat-job-stage line-job-payment-warning" aria-label="模擬付款安全提醒"><div class="line-job-pay-header"><span aria-hidden="true">‹</span><strong>付款確認</strong><small>安全模擬</small></div><div class="line-chat-fake-content"><span class="line-chat-fake-label">剛才按下的是模擬付款</span><h2>你被騙了！！</h2><p>要求求職者先付保證金，或交出存摺、提款卡，都是重大警訊。交出帳戶工具可能被利用收受詐騙款項。</p><strong>這只是本機教學警示：沒有連到任何支付服務或銀行，也沒有真的扣款。</strong><div class="line-job-warning-tip"><b>安全做法</b><span>拒絕付款，不提供金融資料；退出頁面，再回聊天室選單按「封鎖」。</span></div><button class="primary" type="button" data-scene-action="refuse-job-payment">我知道了，拒付並回聊天室封鎖</button></div></section>`;
 }
 
-export function renderJobOfferStage(stage, { showMenuButton = false, notice = "", contact = null } = {}) {
+export function renderJobOfferStage(stage, { showMenuButton = false, notice = "", contact = null, reminderClosed = false } = {}) {
   if (stage === "job-payment") return renderJobPaymentCheckout();
   if (stage === "job-payment-warning") return renderJobPaymentWarning();
   if (!["job-block-ready", "job-menu"].includes(stage)) return "";
   if (stage === "job-block-ready")
-    return `<section class="line-job-safe-stage" aria-label="模擬封鎖操作練習">${showMenuButton ? `<header class="line-job-mini-header"><span>網路兼職廣告<small>模擬聊天室</small></span>${renderJobMenuToggle(stage)}</header>` : ""}<div class="line-job-safe-instructions"><span class="line-job-safe-step">第 1 步 · 找到聊天室選單</span><h2>不交錢、不交帳戶</h2><p>接下來，按聊天室右上角的<strong>「☰ 選單」</strong>。</p><div class="line-job-step-path"><strong>1 開啟選單</strong><span aria-hidden="true">→</span><span>2 按封鎖</span></div><small>這是本機教學模擬，不會傳送訊息或封鎖真實帳號。</small></div></section>`;
+    return `<section class="line-job-safe-stage" aria-label="模擬封鎖操作練習">${showMenuButton ? `<header class="line-job-mini-header"><span>陌生人<small>模擬聊天室</small></span>${renderJobMenuToggle(stage)}</header>` : ""}<div class="line-job-safe-instructions"><span class="line-job-safe-step">第 1 步 · 找到聊天室選單</span><h2>不交錢、不交帳戶</h2><p>接下來，按聊天室右上角的<strong>「☰ 選單」</strong>。</p><div class="line-job-step-path"><strong>1 開啟選單</strong><span aria-hidden="true">→</span><span>2 按封鎖</span></div><small>這是本機教學模擬，不會傳送訊息或封鎖真實帳號。</small></div></section>`;
   const buttons = [
     ["關閉提醒", "job-menu-mute", '<path d="M11 4 6 8H2v8h4l5 4V4Zm5 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>'],
     ["推薦", "job-menu-recommend", '<path d="M7 10v11H3V10h4Zm0 10h11a2 2 0 0 0 2-2l2-7a2 2 0 0 0-2-2h-6l1-5c0-2-3-3-3-1l-5 7"/>'],
     ["邀請", "job-menu-invite", '<path d="M10 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM2 22v-3a8 8 0 0 1 13-6m4-2v10m-5-5h10"/>'],
     ["封鎖", "confirm-job-block", '<circle cx="12" cy="12" r="10"/><path d="m5 19 14-14"/>'],
   ];
-  const identity = contact || getLineContact("網路兼職廣告 · 模擬聊天室");
-  return `<section class="line-job-menu-overlay" role="dialog" aria-modal="true" aria-label="聊天室選單"><div class="line-job-overlay-status" aria-hidden="true"><span>10:26</span><span>◖　▰　●</span></div><header class="line-job-overlay-header"><span class="line-job-overlay-back" aria-hidden="true">‹</span><span class="line-job-overlay-identity"><strong>${escapeHtml(identity.name)}</strong><small>${escapeHtml(identity.detail)}</small></span></header><div id="job-chat-menu" class="line-job-menu-overlay-actions" role="group" aria-label="聊天室四個操作按鈕">${buttons.map(([label, action, icon]) => `<button class="line-job-menu-action" type="button" data-scene-action="${action}" aria-label="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span>${label}</span></button>`).join("")}</div></section>`;
+  const identity = contact || getLineContact("陌生人 · LINE 聯絡人");
+  const menuButtons = buttons.map(([label, action, icon]) => {
+    const buttonClass = action === "confirm-job-block"
+      ? `line-job-menu-action line-job-menu-block${reminderClosed ? " is-reminder-closed" : ""}`
+      : "line-job-menu-action";
+    return `<button class="${buttonClass}" type="button" data-scene-action="${action}" aria-label="${label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span>${label}</span></button>`;
+  }).join("");
+  return `<section class="line-job-menu-overlay" role="dialog" aria-modal="true" aria-label="聊天室選單"><div class="line-job-overlay-status" aria-hidden="true"><span>10:26</span><span>◖　▰　●</span></div><header class="line-job-overlay-header"><button class="line-job-overlay-back" type="button" data-scene-action="close-job-menu" aria-label="返回聊天室"><span aria-hidden="true">‹</span><span>返回聊天室</span></button><span class="line-job-overlay-identity"><strong>${escapeHtml(identity.name)}</strong><small>${escapeHtml(identity.detail)}</small></span></header><div id="job-chat-menu" class="line-job-menu-overlay-actions" role="group" aria-label="聊天室四個操作按鈕">${menuButtons}</div></section>`;
 }
 
 function renderJobConversation(question, session, stage) {
@@ -106,17 +112,36 @@ function renderJobConversation(question, session, stage) {
   const requestText = segments[1]?.text || "正式上工前需要先繳納保證金，或提供銀行存摺與提款卡以發放薪資。";
   const hasJoined = stage !== "chat";
   const hasReturned = ["job-block-ready", "job-menu", "job-blocked"].includes(stage);
+  const reminderClosed = session.jobNotificationsMuted === true;
+  const replySplitMarker = "請點下面連結完成報到。";
+  const replySplitIndex = requestText.indexOf(replySplitMarker);
+  const firstReply = replySplitIndex >= 0 ? requestText.slice(0, replySplitIndex) : requestText;
+  const secondReply = replySplitIndex >= 0 ? requestText.slice(replySplitIndex) : "";
+  const replyComplete = session.jobReplyMessageCount === 2;
+  const showPaymentLink = replyComplete || ["job-payment", "job-payment-warning", "job-block-ready", "job-blocked"].includes(stage);
   const linkAction = hasReturned
     ? '<button type="button" disabled>已退出</button>'
     : '<button type="button" data-scene-action="open-job-payment" aria-label="開啟本機模擬報到付款連結">開啟連結</button>';
   const incomingMessage = hasJoined
-    ? renderIncomingMessage(question, requestText, "26", { label: "加入 LINE 後，對方提出要求", showLabel: false })
-    : renderIncomingMessage(question, adText, "24", { label: "收到高薪徵才廣告", showLabel: false });
+    ? `${renderIncomingMessage(question, firstReply, "26", { label: "你回覆後，對方提出要求", showLabel: false })}${replyComplete && secondReply ? renderIncomingMessage(question, secondReply, "27", { showLabel: false }) : ""}`
+    : renderIncomingMessage(question, adText, "24", { label: "陌生人傳來工作邀約", showLabel: false });
+  const reminderMessageCount = reminderClosed
+    ? (session.jobReminderMessageCount === 2 ? 2 : 1)
+    : 0;
+  const reminderFollowup = reminderClosed
+    ? [
+      renderIncomingMessage(question, "名額只幫你保留到今天，請現在先匯 NT$1,000 保證金，才能完成報到！", "28", { showLabel: false }),
+      ...(reminderMessageCount === 2
+        ? [renderIncomingMessage(question, "我還在等你的轉帳，今天沒繳就取消錄取、把名額讓給下一位，快點處理！", "29", { showLabel: false })]
+        : []),
+    ].join("")
+    : "";
   return `<div class="line-chat-conversation line-job-conversation" role="log" aria-label="高薪求職情境模擬聊天流程">
     <div class="line-chat-date">今天　10:24</div>
-    <div class="line-chat-scene-card line-chat-job-scene" aria-label="模擬高薪居家工作廣告"><span class="line-chat-job-icon" aria-hidden="true">職</span><div><strong>居家打字／點讚員</strong><p>${escapeHtml(adText)}</p></div></div>
-    ${hasJoined ? `<div class="line-chat-outgoing"><div class="line-chat-outgoing-bubble">你好，我想了解居家打字／點讚員工作。</div><time>10:25</time></div>${incomingMessage}<div class="line-chat-link-preview line-job-link-preview"><span aria-hidden="true">↗</span><div><strong>居家工作報到付款</strong><small>job-onboard-pay.example · 本機模擬連結</small></div>${linkAction}</div><p class="line-chat-sim-note">連結只會開啟本機仿電子支付頁，不連到外部網站。</p>` : `${incomingMessage}<div class="line-chat-job-action"><p>按下方按鈕，模擬加入 LINE 聯絡。</p><button class="primary" type="button" data-scene-action="join-job-chat">加入 LINE 聯絡</button><small>本機情境互動，不會開啟或加入真實帳號</small></div>`}
-    ${hasReturned ? `<div class="line-chat-outgoing"><div class="line-chat-outgoing-bubble">我拒絕付款，並退出連結。</div><time>10:27</time></div><div class="line-chat-system-note" role="status">${escapeHtml(stage === "job-blocked" ? "已在本機模擬封鎖，沒有操作真實 LINE。" : session.jobMenuNotice || "已拒付並返回聊天室。請開啟右上角「選單」，再按「封鎖」完成練習。")}</div>` : ""}
+    ${hasJoined ? `<div class="line-chat-outgoing"><div class="line-chat-outgoing-bubble">你好，我想了解居家打字／點讚員工作。</div><time>10:25</time></div>${incomingMessage}${showPaymentLink ? `<div class="line-chat-link-preview line-job-link-preview"><span aria-hidden="true">↗</span><div><strong>居家工作報到付款</strong><small>job-onboard-pay.example · 本機模擬連結</small></div>${linkAction}</div><p class="line-chat-sim-note">連結只會開啟本機仿電子支付頁，不連到外部網站。</p>` : ""}` : `${incomingMessage}<div class="line-chat-job-action"><p>按下方按鈕，模擬回覆陌生人。</p><button class="primary" type="button" data-scene-action="join-job-chat">聊天</button><small>本機情境互動，不會傳送真實訊息</small></div>`}
+    ${hasReturned ? `<div class="line-chat-outgoing"><div class="line-chat-outgoing-bubble">我拒絕付款，並退出連結。</div><time>10:27</time></div>${reminderClosed ? "" : `<div class="line-chat-system-note" role="status">${escapeHtml(stage === "job-blocked" ? "已在本機模擬封鎖，沒有操作真實 LINE。" : session.jobMenuNotice || "已拒付並返回聊天室。請開啟右上角「選單」，再按「封鎖」完成練習。")}</div>`}` : ""}
+    ${reminderClosed ? `<div class="line-job-muted-note" role="status">已關閉訊息通知，對方仍可傳送訊息給你</div>` : ""}
+    ${reminderFollowup}
   </div>`;
 }
 
@@ -263,10 +288,13 @@ export function renderLineChatQuestion(question, session, chatState = {}) {
   const contact = getLineContact(question.sender);
   const step = session.index + 1;
   const total = session.qs.length;
+  const scenarioHeading = question.id === "line-scam-9"
+    ? { ariaLabel: "模擬對話", titleMarkup: "" }
+    : { ariaLabel: `模擬情境：${escapeHtml(question.title)}`, titleMarkup: `<h1>${escapeHtml(question.title)}</h1>` };
   const segments = getScenarioSegments(question);
   const interactionStage = session.interactionStage || "chat";
   if (question.interaction === "job-offer" && interactionStage === "job-menu")
-    return renderJobOfferStage("job-menu", { contact });
+    return renderJobOfferStage("job-menu", { contact, reminderClosed: session.jobNotificationsMuted === true });
   const blockSuccess = question.interaction === "job-offer" && session.answered && session.correct && interactionStage === "job-blocked"
     ? `<div class="line-job-inline-success" role="status"><strong>✓ 答對了</strong><span>已在模擬選單按下「封鎖」</span></div>`
     : "";
@@ -306,8 +334,14 @@ export function renderLineChatQuestion(question, session, chatState = {}) {
     stageView || jobConversation ||
     `<div class="line-chat-conversation" role="log" aria-live="polite" aria-label="${escapeHtml(contact.name)} 傳來的模擬訊息，共 ${segments.length} 段"><div class="line-chat-date">今天　10:24</div>${renderSceneCard(question)}${messages}${voteLink}${transcript}${choices}</div>`;
 
-  const headerActions = question.interaction === "job-offer" && ["job-block-ready", "job-menu"].includes(interactionStage)
-    ? renderJobMenuToggle(interactionStage)
+  const reminderClosed = question.interaction === "job-offer" && session.jobNotificationsMuted === true;
+  const mutedSpeakerIcon = reminderClosed
+    ? `<svg class="line-job-muted-speaker" viewBox="0 0 24 24" role="img" aria-label="已關閉提醒" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m3 3 18 18"/></svg>`
+    : "";
+  const headerActions = question.interaction === "job-offer" && interactionStage === "job-contact"
+    ? `<span class="line-chat-header-actions"><span aria-hidden="true">⌕</span>${mutedSpeakerIcon}${renderJobMenuToggle(interactionStage, true)}</span>`
+    : question.interaction === "job-offer" && ["job-block-ready", "job-menu"].includes(interactionStage)
+    ? `<span class="line-chat-header-actions">${mutedSpeakerIcon}${renderJobMenuToggle(interactionStage, true)}</span>`
     : '<span class="line-chat-header-actions" aria-hidden="true"><span>⌕</span><span>☰</span></span>';
   const composer = !stageView && !session.answered
     ? renderComposer(interactionStage, {
@@ -321,5 +355,5 @@ export function renderLineChatQuestion(question, session, chatState = {}) {
     : question.interaction === "job-offer"
     ? "唸出聊天情境和操作提示"
     : "唸出訊息和回覆選項給我聽";
-  return `<div class="quiz-content line-question-layout line-chat-question"><section class="line-scenario-card" aria-label="模擬情境：${escapeHtml(question.title)}"><div class="line-scenario-topline"><span class="line-scenario-kicker">模擬情境</span><span class="line-scenario-count">${step} / ${total}</span></div><h1>${escapeHtml(question.title)}</h1>${blockSuccess}<div class="line-chat-device"><div class="line-chat-statusbar" aria-hidden="true"><time>10:24</time><span class="line-chat-status-icons"><span>●●●</span><span>◖</span><span class="line-chat-battery"><i></i></span></span></div><header class="line-chat-app-header"><span class="line-chat-back" aria-hidden="true">‹</span><span class="line-sim-avatar" aria-hidden="true">${escapeHtml(contact.avatar)}</span><span class="line-sim-contact"><strong>${escapeHtml(contact.name)}</strong><small>${escapeHtml(contact.detail)} · 模擬情境</small></span>${headerActions}</header>${conversation}${composer}</div>${session.answered ? "" : `<button class="secondary line-chat-read" type="button" data-read data-idle-label="${readLabel}">${readLabel}</button>`}</section></div>`;
+  return `<div class="quiz-content line-question-layout line-chat-question"><section class="line-scenario-card" aria-label="${scenarioHeading.ariaLabel}"><div class="line-scenario-topline"><span class="line-scenario-kicker">模擬情境</span><span class="line-scenario-count">${step} / ${total}</span></div>${scenarioHeading.titleMarkup}${blockSuccess}<div class="line-chat-device"><div class="line-chat-statusbar" aria-hidden="true"><time>10:24</time><span class="line-chat-status-icons"><span>●●●</span><span>◖</span><span class="line-chat-battery"><i></i></span></span></div><header class="line-chat-app-header"><span class="line-chat-back" aria-hidden="true">‹</span><span class="line-sim-avatar" aria-hidden="true">${escapeHtml(contact.avatar)}</span><span class="line-sim-contact"><strong>${escapeHtml(contact.name)}</strong><small>${escapeHtml(contact.detail)} · 模擬情境</small></span>${headerActions}</header>${conversation}${composer}</div>${session.answered ? "" : `<button class="secondary line-chat-read" type="button" data-read data-idle-label="${readLabel}">${readLabel}</button>`}</section></div>`;
 }

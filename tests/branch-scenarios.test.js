@@ -105,7 +105,7 @@ test("the replacement quiz contains the nine supplied LINE scam scenarios", () =
   assert.ok(regular.every((question) => question.type === "line" && question.options.length === 3));
   assert.deepEqual(new Set(regular.map((question) => question.answer)), new Set([1]));
   assert.match(regular[0].text, /寵物攝影比賽/);
-  assert.match(regular[8].text, /1,000 元保證金/);
+  assert.match(regular[8].text, /NT\$1,000 保證金/);
 });
 
 test("question 5 retains the safe hang-up answer and explicit scam warning", () => {

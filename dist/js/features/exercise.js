@@ -7,18 +7,18 @@ import {
   renderMoneyBar,
   renderWrongAnswerModal,
 } from "./branch-chat.js?v=job-9-4";
-import { escapeHtml, isSafeRefusalMessage, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q5-chat-first-2";
+import { escapeHtml, isSafeRefusalMessage, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=q9-lucaslin-1";
 import { STARTING_MONEY, applyWrongAnswerPenalty } from "../core/money.js?v=job-9-4";
 import { compactOptions } from "../data/compact-options.js?v=job-9-4";
 import { $ } from "../core/dom.js?v=job-9-4";
-import { bank, types } from "../data/questions.js?v=job-9-4";
+import { bank, types } from "../data/questions.js?v=q9-lucaslin-1";
 import {
   getState,
   recordResult,
   recordScenarioResult,
 } from "../core/store.js?v=job-9-4";
 import { selectQuestions } from "../core/engine.js?v=job-9-4";
-import { restoreSession, saveSession } from "../core/session.js?v=q5-chat-first-2";
+import { restoreSession, saveSession } from "../core/session.js?v=q9-lucaslin-1";
 import { say, stopSpeech, isSpeaking } from "./accessibility.js?v=job-9-4";
 export function createExerciseController({ refresh }) {
   let session = restoreSession(bank);
@@ -29,6 +29,9 @@ export function createExerciseController({ refresh }) {
   let chatDraft = "";
   let chatMessages = [];
   let chatReplyPending = false;
+  let jobReminderFollowupTimer = null;
+  let jobReplyFollowupTimer = null;
+  let jobArrivalAudio = null;
   function clearChatReplyTimer() {
     if (chatReplyTimer !== null) {
       window.clearTimeout?.(chatReplyTimer);
@@ -40,6 +43,95 @@ export function createExerciseController({ refresh }) {
     chatDraft = "";
     chatMessages = [];
     chatReplyPending = false;
+  }
+  function clearJobReminderFollowupTimer() {
+    if (jobReminderFollowupTimer !== null) {
+      window.clearTimeout?.(jobReminderFollowupTimer);
+      jobReminderFollowupTimer = null;
+    }
+  }
+  function clearJobReplyFollowupTimer() {
+    if (jobReplyFollowupTimer !== null) {
+      window.clearTimeout?.(jobReplyFollowupTimer);
+      jobReplyFollowupTimer = null;
+    }
+  }
+  function isJobMessageDeliveryStage() {
+    return ["job-contact", "job-block-ready"].includes(session?.interactionStage) ||
+      (session?.interactionStage === "job-menu" && ["job-contact", "job-block-ready"].includes(session.jobMenuReturnStage));
+  }
+  function playJobIncomingSound() {
+    if (session?.qs[session.index]?.id !== "line-scam-9" || session.jobNotificationsMuted === true) return;
+    const AudioConstructor = globalThis.window?.Audio || globalThis.Audio;
+    if (typeof AudioConstructor !== "function") return;
+    try {
+      if (!jobArrivalAudio) {
+        jobArrivalAudio = new AudioConstructor(new URL("../../assets/line_a_7.mp3", import.meta.url).href);
+        jobArrivalAudio.preload = "auto";
+      }
+      try { jobArrivalAudio.currentTime = 0; } catch {}
+      const result = jobArrivalAudio.play();
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    } catch {}
+  }
+  function syncJobReplyFollowupTimer() {
+    const shouldWaitForSecondReply =
+      session?.qs[session.index]?.id === "line-scam-9" &&
+      isJobMessageDeliveryStage() &&
+      session.jobReplyMessageCount < 2 &&
+      !session.answered &&
+      !session.complete;
+    if (!shouldWaitForSecondReply) {
+      clearJobReplyFollowupTimer();
+      return;
+    }
+    if (jobReplyFollowupTimer !== null) return;
+    const pendingSession = session;
+    jobReplyFollowupTimer = window.setTimeout(() => {
+      jobReplyFollowupTimer = null;
+      if (
+        session !== pendingSession ||
+        session?.qs[session.index]?.id !== "line-scam-9" ||
+        !isJobMessageDeliveryStage() ||
+        session.jobReplyMessageCount >= 2 ||
+        session.answered ||
+        session.complete
+      ) return;
+      session.jobReplyMessageCount = 2;
+      saveSession(session);
+      playJobIncomingSound();
+      renderQuestion({ suppressSpeech: true });
+    }, 1000);
+  }
+  function syncJobReminderFollowupTimer() {
+    const shouldWaitForSecondMessage =
+      session?.qs[session.index]?.id === "line-scam-9" &&
+      session.jobNotificationsMuted === true &&
+      session.jobReminderMessageCount === 1 &&
+      isJobMessageDeliveryStage() &&
+      !session.answered &&
+      !session.complete;
+    if (!shouldWaitForSecondMessage) {
+      clearJobReminderFollowupTimer();
+      return;
+    }
+    if (jobReminderFollowupTimer !== null) return;
+    const pendingSession = session;
+    jobReminderFollowupTimer = window.setTimeout(() => {
+      jobReminderFollowupTimer = null;
+      if (
+        session !== pendingSession ||
+        session?.qs[session.index]?.id !== "line-scam-9" ||
+        session.jobNotificationsMuted !== true ||
+        session.jobReminderMessageCount !== 1 ||
+        !isJobMessageDeliveryStage() ||
+        session.answered ||
+        session.complete
+      ) return;
+      session.jobReminderMessageCount = 2;
+      saveSession(session);
+      renderQuestion({ suppressSpeech: true });
+    }, 1000);
   }
   function chatViewState(question = session?.qs[session.index]) {
     return question?.interaction === "vote-link" && question.id === "line-scam-1"
@@ -144,6 +236,8 @@ export function createExerciseController({ refresh }) {
     return "";
   }
   function start(mode, id) {
+    clearJobReminderFollowupTimer();
+    clearJobReplyFollowupTimer();
     clearCallIncomingTimer();
     resetChatComposer();
     const qs = selectQuestions(bank, getState().attempts, mode, id);
@@ -168,6 +262,11 @@ export function createExerciseController({ refresh }) {
       wrongActionPending: false,
       wrongActionReason: "",
       bankruptAcknowledged: false,
+      jobMenuReturnStage: null,
+      jobMenuNotice: "",
+      jobNotificationsMuted: false,
+      jobReminderMessageCount: 0,
+      jobReplyMessageCount: 0,
     };
     saveSession(session);
     if (location.hash === "#exercise") refresh();
@@ -221,6 +320,8 @@ export function createExerciseController({ refresh }) {
       "line-job-menu-open",
       q.interaction === "job-offer" && !session.answered && session.interactionStage === "job-menu",
     );
+    syncJobReplyFollowupTimer();
+    syncJobReminderFollowupTimer();
     document.title =
       (session.answered ? "作答解說" : "正在練習") + "｜金庫防爆特攻隊";
     if (session.wrongActionPending) {
@@ -599,16 +700,25 @@ export function createExerciseController({ refresh }) {
       answer(0);
     } else if (action === "join-job-chat" && question.interaction === "job-offer" && session.interactionStage === "chat") {
       session.interactionStage = "job-contact";
+      session.jobReplyMessageCount = 1;
       saveSession(session);
       renderQuestion();
       window.scrollTo(0, 0);
       $(`[data-scene-action="open-job-payment"]`)?.focus({ preventScroll: true });
+      playJobIncomingSound();
     } else if (action === "open-job-payment" && question.interaction === "job-offer" && session.interactionStage === "job-contact") {
       session.interactionStage = "job-payment";
       saveSession(session);
       renderQuestion();
       window.scrollTo(0, 0);
       $(`[data-scene-action="simulate-job-payment"]`)?.focus({ preventScroll: true });
+    } else if (action === "return-to-job-chat" && question.interaction === "job-offer" && session.interactionStage === "job-payment") {
+      session.interactionStage = "job-contact";
+      delete session.jobMenuNotice;
+      saveSession(session);
+      renderQuestion();
+      window.scrollTo(0, 0);
+      $(`[data-scene-action="open-job-payment"]`)?.focus({ preventScroll: true });
     } else if (action === "simulate-job-payment" && question.interaction === "job-offer" && session.interactionStage === "job-payment") {
       session.interactionStage = "job-payment-warning";
       saveSession(session);
@@ -622,7 +732,8 @@ export function createExerciseController({ refresh }) {
       renderQuestion();
       window.scrollTo(0, 0);
       $(`[data-scene-action="open-job-menu"]`)?.focus({ preventScroll: true });
-    } else if (action === "open-job-menu" && question.interaction === "job-offer" && ["job-block-ready", "job-menu"].includes(session.interactionStage)) {
+    } else if (action === "open-job-menu" && question.interaction === "job-offer" && ["job-contact", "job-block-ready"].includes(session.interactionStage)) {
+      session.jobMenuReturnStage = session.interactionStage;
       session.interactionStage = "job-menu";
       session.jobMenuNotice = "";
       saveSession(session);
@@ -630,11 +741,24 @@ export function createExerciseController({ refresh }) {
       $(".line-chat-device, .line-job-menu-stage")?.scrollIntoView({ block: "start" });
       $(`[data-scene-action="job-menu-mute"]`)?.focus({ preventScroll: true });
     } else if (action === "close-job-menu" && question.interaction === "job-offer" && session.interactionStage === "job-menu") {
-      session.interactionStage = "job-block-ready";
+      session.interactionStage = session.jobMenuReturnStage === "job-contact" ? "job-contact" : "job-block-ready";
+      session.jobMenuReturnStage = null;
       saveSession(session);
       renderQuestion();
       $(`[data-scene-action="open-job-menu"]`)?.focus({ preventScroll: true });
     } else if (["job-menu-mute", "job-menu-recommend", "job-menu-invite"].includes(action) && question.interaction === "job-offer" && session.interactionStage === "job-menu") {
+      if (action === "job-menu-mute") {
+        session.interactionStage = session.jobMenuReturnStage === "job-contact" ? "job-contact" : "job-block-ready";
+        session.jobMenuReturnStage = null;
+        session.jobNotificationsMuted = true;
+        session.jobReminderMessageCount = 1;
+        session.jobMenuNotice = "已模擬關閉提醒；沒有扣錢，也不代表已受騙。下一步：開啟選單選「封鎖」停止後續聯絡。";
+        saveSession(session);
+        renderQuestion();
+        window.scrollTo(0, 0);
+        $(`[data-scene-action="open-job-menu"]`)?.focus({ preventScroll: true });
+        return;
+      }
       const actionName = {
         "job-menu-mute": "關閉提醒",
         "job-menu-recommend": "推薦",
@@ -648,6 +772,7 @@ export function createExerciseController({ refresh }) {
       session.wrongActionReason = `「${actionName}」不會封鎖對方，詐騙帳號仍可繼續聯絡你；應選「封鎖」完成處理。`;
       if (debit.reachedZero) session.bankruptAcknowledged = false;
       session.interactionStage = "job-block-ready";
+      session.jobMenuReturnStage = null;
       session.jobMenuNotice = `已模擬${actionName}；尚未封鎖，請再次選擇「封鎖」。`;
       saveSession(session);
       renderQuestion();
@@ -656,12 +781,15 @@ export function createExerciseController({ refresh }) {
       $(`[data-scene-action="open-job-menu"]`)?.focus({ preventScroll: true });
     } else if (action === "confirm-job-block" && question.interaction === "job-offer" && session.interactionStage === "job-menu") {
       session.interactionStage = "job-blocked";
+      session.jobMenuReturnStage = null;
       session.sentMessage = "";
       answer(1);
     }
   }
   function closeQuiz() {
     stopSpeech();
+    clearJobReminderFollowupTimer();
+    clearJobReplyFollowupTimer();
     clearCallIncomingTimer();
     resetChatComposer();
     document.body.classList.remove("support-call-screen-open");

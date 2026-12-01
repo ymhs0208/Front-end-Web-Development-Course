@@ -1,6 +1,6 @@
 // Keep an in-progress exercise through refreshes without recording answers twice.
 import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=job-9-4";
-import { activeLineQuestionIds } from "../data/questions.js?v=job-9-4";
+import { activeLineQuestionIds } from "../data/questions.js?v=q9-lucaslin-1";
 const KEY = "vault-exercise-v1";
 export function validateDraft(draft, questions) {
   const maxQuestions = draft?.branchFlow === true ? 8 : 3;
@@ -143,6 +143,19 @@ export function validateDraft(draft, questions) {
       : ["compose", "fake-site", "screen-share", "hangup", "call-incoming", "call-active", "call-followup", "call-ended", "call-declined", "call-followup-declined", "call-followup-missed", "call-result-risk", "call-result-safe", "job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked"].includes(draft.interactionStage)
       ? draft.interactionStage
       : "chat",
+    jobMenuReturnStage: ["job-contact", "job-block-ready"].includes(draft.jobMenuReturnStage)
+      ? draft.jobMenuReturnStage
+      : null,
+    jobMenuNotice: typeof draft.jobMenuNotice === "string" ? draft.jobMenuNotice.slice(0, 320) : "",
+    jobNotificationsMuted: draft.jobNotificationsMuted === true,
+    jobReminderMessageCount:
+      selected[draft.index]?.id === "line-scam-9" && draft.jobNotificationsMuted === true
+        ? draft.jobReminderMessageCount === 2 ? 2 : 1
+        : 0,
+    jobReplyMessageCount:
+      selected[draft.index]?.id === "line-scam-9" && ["job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked"].includes(draft.interactionStage)
+        ? draft.jobReplyMessageCount === 2 ? 2 : 1
+        : 0,
     callStartedAt: Number.isFinite(draft.callStartedAt) ? draft.callStartedAt : null,
     sentMessage: typeof draft.sentMessage === "string" ? draft.sentMessage : "",
   };
@@ -181,6 +194,11 @@ export function saveSession(session) {
           readerOffset: session.readerOffset,
           readerHistory: session.readerHistory,
           interactionStage: session.interactionStage,
+          jobMenuReturnStage: session.jobMenuReturnStage ?? null,
+          jobMenuNotice: session.jobMenuNotice ?? "",
+          jobNotificationsMuted: session.jobNotificationsMuted === true,
+          jobReminderMessageCount: session.jobReminderMessageCount ?? 0,
+          jobReplyMessageCount: session.jobReplyMessageCount ?? 0,
           callStartedAt: session.callStartedAt ?? null,
           sentMessage: session.sentMessage,
         }),
