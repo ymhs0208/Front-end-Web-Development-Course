@@ -106,13 +106,13 @@ export function levelsPage(themeId) {
         <div class="level-wallet-balance">${pixelIcon("coin", { size: 3 })}<span>練習金</span><strong data-shared-wallet>${formatMoney(progress.money)}</strong></div>
         <small>答錯扣 ${formatMoney(WRONG_ANSWER_PENALTY)}</small>
       </div>
-      <a class="levels-other-topics" href="#practice">選其他主題 <span aria-hidden="true">→</span></a>
     </div>
     ${banner(theme, progress)}
     ${resultCard(theme, progress)}
     <section class="level-board" aria-labelledby="level-board-title">
       <div class="level-board-head">
         <h2 id="level-board-title">闖關路線</h2>
+        <a class="levels-other-topics" href="#practice"><span aria-hidden="true">‹</span> 選其他主題</a>
         <div class="level-board-progress">
           <span class="level-board-progress-label">已通過 ${progress.cleared} / ${LEVEL_COUNT} 關</span>
           <span class="level-board-meter" aria-hidden="true">${progressSteps}</span>

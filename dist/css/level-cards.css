@@ -97,15 +97,16 @@ body.pixel-theme .level-result .primary {
 }
 
 .level-board-head {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "title progress topics";
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
+  gap: 6px 16px;
   margin-bottom: 14px;
 }
 
 .level-board-head h2 {
+  grid-area: title;
   margin: 0;
   color: #fff;
   font-size: calc(25px * var(--fs, 1));
@@ -114,6 +115,7 @@ body.pixel-theme .level-result .primary {
 }
 
 .level-board-progress {
+  grid-area: progress;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -463,20 +465,28 @@ body.pixel-theme .levels-head .level-start-next {
 .level-start-next span { margin-inline-start: 8px; }
 .levels-other-topics {
   display: inline-flex;
-  grid-column: 1 / -1;
-  justify-self: start;
+  grid-area: topics;
+  justify-self: end;
   min-height: 48px;
   align-items: center;
-  gap: 12px;
-  padding: 8px 14px;
+  gap: 6px;
+  padding: 6px 9px;
   border: 2px solid var(--px-ink);
   border-radius: 7px;
   background: var(--px-paper);
   color: var(--px-ink);
-  font-size: var(--ui-copy-size);
+  font-size: var(--ui-label-size);
   font-weight: 900;
+  line-height: 1.2;
+  text-decoration: none;
 }
+.levels-other-topics span { font-size: 1.35em; line-height: .8; }
 @media (max-width: 600px) {
+  .level-board-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title topics" "progress progress";
+    column-gap: 8px;
+  }
   .levels-head {
     margin-bottom: 14px;
     padding: 10px;
