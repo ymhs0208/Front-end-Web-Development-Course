@@ -53,7 +53,7 @@ window.addEventListener("vault:scenario-result-saved", (event) => {
 | `dist/js/features/fake-shop.js` | 畫面、點擊、朗讀、`sessionStorage`（`vault-shop-session-v1`）接續 |
 | `dist/css/fake-shop.css` | 樣式，使用 `--read-font`／`--choice-font`／`--title-font` 隨字級放大 |
 
-每題流程：點畫面找可疑處（點錯不扣錢，只說明「不是破綻」；可按「給我提示」）→ 選擇做法 → 答錯扣 NT$100 並顯示錢包提醒 → 解析列出找到與漏掉的可疑處。三題一場，從 NT$400 開始。
+每題流程：點畫面找可疑處（點錯不扣錢，只說明「不是破綻」；可按「給我提示」）→ 選擇做法 → 答錯扣 NT$100 並顯示錢包提醒 → 解析列出找到與漏掉的可疑處。三題一場，從 NT$1,000 開始。
 
 做出選擇時會同時：
 

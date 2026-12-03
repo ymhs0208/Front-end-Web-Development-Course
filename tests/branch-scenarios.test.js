@@ -175,7 +175,7 @@ test("the practice page opens a level map for each theme", () => {
   assert.match(markup, /熟人來電借錢/);
   assert.match(markup, /一關一題/);
   assert.match(markup, /data-start="random"/);
-  assert.match(markup, /答錯扣 NT\$100/);
+  assert.doesNotMatch(markup, /答錯扣/);
   assert.doesNotMatch(markup, /星/);
 });
 
@@ -206,6 +206,17 @@ test("branch attempts earn stars without changing the three-question completion 
   assert.equal(rewards.stars, 1);
   assert.equal(rewards.completed, 0);
   assert.equal(rewards.total, 3);
+});
+
+test("participation medals recognize attempts while the guardian medal requires correct answers", () => {
+  const ids = ["line-scam-1", "line-scam-5", "line-scam-9"];
+  const attempts = ids.map((id) => ({ id, correct: false }));
+  const earned = (history) => getRewards(history, bank).badges.filter((badge) => badge.earned).map((badge) => badge.id);
+
+  assert.deepEqual(earned(attempts.slice(0, 1)), ["first"]);
+  assert.deepEqual(earned(attempts.slice(0, 2)), ["first", "three"]);
+  assert.deepEqual(earned(attempts), ["first", "three", "all"]);
+  assert.deepEqual(earned([...attempts, ...ids.map((id) => ({ id, correct: true }))]), ["first", "three", "types", "all"]);
 });
 
 test("the companion still earns the crown at nine stars after the active quiz is shortened", () => {

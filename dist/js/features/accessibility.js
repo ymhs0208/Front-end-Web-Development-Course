@@ -1,4 +1,4 @@
-import { pageNarration } from "./page-narration.js?v=nav-3";
+import { pageNarration } from "./page-narration.js?v=clear-verdict";
 import { $ } from "../core/dom.js?v=nav-3";
 import { getState, updateSettings } from "../core/store.js?v=nav-3";
 import { toast } from "../components/notifications.js?v=nav-3";

@@ -41,6 +41,20 @@ export function sprite(rows, { size = 4, title = "", className = "pixel-sprite",
 }
 
 export const ICONS = {
+  flag: [
+    ".kk.........",
+    ".kwkkkkkkkk.",
+    ".kwkyyyyykk.",
+    ".kwkywwyk...",
+    ".kwkywkyyk..",
+    ".kwkyyyyykk.",
+    ".kwkkkkkkkk.",
+    ".kwk........",
+    ".kwk........",
+    ".kwk........",
+    "kkkkk.......",
+    "kkkkk.......",
+  ],
   coin: [
     "...kkkkkk...",
     "..kyyyyyyk..",
@@ -167,6 +181,20 @@ export const ICONS = {
     "kbbbbbbbbbbk",
     ".kkkkkkkkkk.",
   ],
+  magnifier: [
+    "..kkkk......",
+    ".kllllk.....",
+    "klwwlllk....",
+    "klwllllk....",
+    "kllllllk....",
+    "kllllllk....",
+    ".kllllkyk...",
+    "..kkkkkyyk..",
+    "......kyyyk.",
+    ".......kyyok",
+    "........kok.",
+    ".........k..",
+  ],
   grid: [
     "kkkkk..kkkkk",
     "kyyyk..koook",
@@ -184,64 +212,6 @@ export const ICONS = {
 };
 ICONS.review = ICONS.play;
 
-// Three original elders waiting in line: grandma cat, grandpa shiba, bear police officer.
-export const CHARACTERS = {
-  cat: [
-    "..k........k..",
-    ".kok......kok.",
-    ".koookkkkoook.",
-    "kooooooooooook",
-    "kowwwoooowwwok",
-    "kowkwoooowkwok",
-    "kowwwoppowwwok",
-    "koooookkoooook",
-    ".kooooooooook.",
-    "..kkkkkkkkkk..",
-    ".kmmmmwwmmmmk.",
-    "kmmmmmwwmmmmmk",
-    "kmmkmmwwmmkmmk",
-    "kmmkmmwwmmkmmk",
-    ".kkkmmmmmmkkk.",
-    "..kddk..kddk..",
-  ],
-  shiba: [
-    ".k..........k.",
-    ".kak......kak.",
-    ".kaak....kaak.",
-    ".kaaakkkkaaak.",
-    "kaaaaaaaaaaaak",
-    "kaakaaaaaakaak",
-    "kawwwwkkwwwwak",
-    "kawwwwwwwwwwak",
-    ".kawwwkkwwwak.",
-    "..kkkkkkkkkk..",
-    ".kcccccccccck.",
-    "kcccccyyccccck",
-    "kcckcccccckcck",
-    "kcckcccccckcck",
-    ".kkkddddddkkk.",
-    "..kddk..kddk..",
-  ],
-  bear: [
-    "...kkkkkkkk...",
-    "..kbbbbbbbbk..",
-    ".kbbbbyybbbbk.",
-    "kkkkkkkkkkkkkk",
-    "knnnnnnnnnnnnk",
-    "knnknnnnnnknnk",
-    "knnnnssssnnnnk",
-    "knnnnskksnnnnk",
-    ".knnnssssnnnk.",
-    "..kkkkkkkkkk..",
-    ".kbbbbbbbbbbk.",
-    "kbbbbyybbbbbbk",
-    "kbbkbbbbbbkbbk",
-    "kbbkbbbbbbkbbk",
-    ".kkkbbbbbbkkk.",
-    "..kddk..kddk..",
-  ],
-};
-
 const CLOUD = [
   "....wwww........",
   "..wwwwwwww..ww..",
@@ -253,35 +223,28 @@ export function pixelIcon(name, { size = 4, title = "" } = {}) {
   return sprite(ICONS[name] || ICONS.grid, { size, title, className: `pixel-sprite pixel-icon pixel-icon-${name}` });
 }
 
-export function pixelCharacter(name, { size = 6 } = {}) {
-  return sprite(CHARACTERS[name], { size, className: `pixel-sprite pixel-character pixel-character-${name}` });
-}
-
 export function pixelCloud(size = 6) {
   return sprite(CLOUD, { size, className: "pixel-sprite pixel-cloud" });
 }
 
-// A pixel Taipei street: skyline with Taipei 101, a road, and three elders queueing with phones.
+// Layer the pixel mascots over the Taichung street illustration.
 export function pixelStreet() {
-  const buildings = [
-    [0, 14, 10, "#2f9e57"], [10, 20, 8, "#3bb56a"], [18, 10, 9, "#2f9e57"], [27, 16, 7, "#45c276"],
-    [52, 13, 10, "#3bb56a"], [62, 19, 8, "#2f9e57"], [70, 12, 9, "#45c276"], [79, 17, 9, "#3bb56a"],
-    [88, 11, 8, "#2f9e57"], [96, 15, 10, "#45c276"], [106, 21, 8, "#3bb56a"], [114, 13, 14, "#2f9e57"],
-  ];
-  const ground = 30;
-  const rects = buildings.map(([x, h, w, fill]) => {
-    const windows = [];
-    for (let wy = ground - h + 2; wy < ground - 2; wy += 3)
-      for (let wx = x + 1; wx < x + w - 1; wx += 3) windows.push(`<rect x="${wx}" y="${wy}" width="1" height="1" fill="#d8ffd9"/>`);
-    return `<rect x="${x}" y="${ground - h}" width="${w}" height="${h}" fill="${fill}"/><rect x="${x}" y="${ground - h}" width="${w}" height="1" fill="#1b1d3a" opacity=".35"/>${windows.join("")}`;
-  });
-  // Taipei 101: stacked segments.
-  const tower = [];
-  tower.push(`<rect x="41" y="1" width="1" height="4" fill="#1b1d3a"/>`);
-  for (let i = 0; i < 7; i += 1) tower.push(`<rect x="${38 - (i % 2)}" y="${4 + i * 3}" width="${7 + (i % 2) * 2}" height="3" fill="${i % 2 ? "#2fa866" : "#36c079"}"/><rect x="${38 - (i % 2)}" y="${4 + i * 3}" width="${7 + (i % 2) * 2}" height="1" fill="#1b1d3a" opacity=".35"/>`);
-  tower.push(`<rect x="36" y="25" width="11" height="5" fill="#2fa866"/>`);
-  const road = `<rect x="0" y="${ground}" width="128" height="10" fill="#59607d"/><rect x="0" y="${ground}" width="128" height="1" fill="#ffd23f"/>${Array.from({ length: 16 }, (_, i) => `<rect x="${i * 8 + 2}" y="${ground + 6}" width="4" height="1" fill="#e9ecf5"/>`).join("")}`;
-  const sky = `<svg class="pixel-street-bg" viewBox="0 0 128 40" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">${rects.join("")}${tower.join("")}${road}</svg>`;
-  const queue = `<div class="pixel-street-queue" aria-hidden="true">${pixelCharacter("cat")}${pixelCharacter("shiba")}${pixelCharacter("bear")}</div>`;
-  return `<div class="pixel-street">${sky}${queue}</div>`;
+  const backdrop = `<img class="pixel-street-bg" src="assets/taichung-street-clear-sky.webp"
+    width="2020" height="778"
+    alt="" loading="lazy" decoding="async">`;
+  const mascots = [
+    { id: "cat", name: "橘貓", prop: "line", line: "先別急著點，跟我一起看清楚。" },
+    { id: "shiba", name: "柴犬", prop: "phone", line: "先掛斷，再打給你認識的人。" },
+    { id: "bear", name: "熊警官", prop: "magnifier", line: "太便宜？我陪你多看一眼。" },
+  ].map(({ id, name, prop, line }) => `<button type="button" class="pixel-character" data-mascot="${id}"
+    data-mascot-name="${name}" data-mascot-line="${line}" aria-label="和${name}打招呼" aria-pressed="false">
+    <img src="assets/home-mascot-${id}.webp" width="384" height="384" alt="" loading="lazy" decoding="async" />
+    <span class="pixel-character-prop" aria-hidden="true">${pixelIcon(prop)}</span>
+  </button>`).join("");
+  return `<div class="pixel-street">
+    ${backdrop}
+    <p class="pixel-street-dialogue" hidden><strong></strong><span></span></p>
+    <div class="pixel-street-queue" role="group" aria-label="街景角色">${mascots}</div>
+    <span class="visually-hidden pixel-street-announcement" role="status" aria-atomic="true"></span>
+  </div>`;
 }

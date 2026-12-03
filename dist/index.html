@@ -13,73 +13,63 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" />
-    <link rel="stylesheet" href="style.css?v=nav-3" />
-    <link rel="stylesheet" href="css/mobile-refresh.css?v=20261201" />
+    <link rel="stylesheet" href="style.css?v=clear-rewards" />
+    <link rel="stylesheet" href="css/mobile-refresh.css?v=simple-navigation" />
+    <link rel="stylesheet" href="css/header.css?v=simple-navigation" />
   </head>
   <body class="pixel-theme">
     <a class="skip" href="#main">跳到主要內容</a>
     <header class="site-header">
-      <a class="header-brand" href="#home" aria-label="金庫防爆特攻隊，返回首頁"
-        ><svg
-          class="header-home-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          /></svg
-        ><strong>金庫防爆特攻隊</strong><small class="header-brand-home">回首頁</small></a
-      >
-      <button
-        id="pageReadBtn"
-        class="page-listen"
-        type="button"
-        aria-label="朗讀目前頁面"
-        aria-pressed="false"
-      >
-        朗讀
-      </button>
-      <div class="header-settings" role="group" aria-label="閱讀與語音設定">
-        <label class="header-control"
-          ><span>字體</span
-          ><select id="fontSizeSelect" aria-label="字體大小">
-            <option value="0">大字</option>
-            <option value="1">更大</option>
-            <option value="2">特大</option>
-            <option value="3">最大</option>
-          </select></label
-        >
-        <label class="header-control"
-          ><span>自動朗讀</span
-          ><select id="voiceSelect" aria-label="自動朗讀">
-            <option value="off">不自動</option>
-            <option value="mandarin">國語</option>
-            <option value="taigi">台語</option>
-            <option value="hakka">客語</option>
-          </select></label
-        >
+      <div class="site-header-inner">
+        <a class="site-brand" href="#home" data-header-home>
+          <img src="favicon.svg" alt="" width="42" height="42" />
+          <span class="site-brand-copy"><strong>金庫防爆特攻隊</strong><small>回首頁</small></span>
+        </a>
+        <button id="pageReadBtn" class="site-read-button" type="button" aria-label="朗讀目前頁面" aria-pressed="false">朗讀</button>
+        <div class="site-reading-settings" role="group" aria-label="閱讀與語音設定">
+          <label class="site-reading-control"><span>字體大小</span>
+            <select id="fontSizeSelect" aria-label="字體大小">
+              <option value="0">大字</option>
+              <option value="1">更大</option>
+              <option value="2">特大</option>
+              <option value="3">最大</option>
+            </select>
+          </label>
+          <label class="site-reading-control"><span>自動朗讀</span>
+            <select id="voiceSelect" aria-label="自動朗讀">
+              <option value="off">不自動</option>
+              <option value="mandarin">國語</option>
+              <option value="taigi">台語</option>
+              <option value="hakka">客語</option>
+            </select>
+          </label>
+        </div>
+        <details class="site-reading-options" hidden>
+          <summary>字體與朗讀</summary>
+          <div class="site-reading-panel"></div>
+        </details>
       </div>
     </header>
     <main id="main" tabindex="-1"></main>
-    <footer>
-      <a class="brand footer-brand" href="#home"
-        ><span class="brand-icon">▥</span><span>金庫防爆特攻隊</span></a
-      >
-      <a class="footer-link" href="#guide">使用說明 ↗</a>
-    </footer>
     <div class="float-nav">
-    <button class="to-top" id="toTop" type="button" aria-label="回到最上面" hidden>
+      <button class="to-top" id="toTop" type="button" hidden>
         <svg viewBox="0 0 10 10" width="30" height="30" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="4" height="1" fill="currentColor"/><rect x="2" y="3" width="6" height="1" fill="currentColor"/><rect x="1" y="4" width="8" height="1" fill="currentColor"/><rect x="4" y="5" width="2" height="4" fill="currentColor"/></svg>
-        <span>最上面</span>
+        <span>回到頁首</span>
       </button>
       <button class="nav-back" id="navBack" type="button" hidden><span aria-hidden="true">‹</span> 返回</button>
     </div>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <a class="footer-brand" href="#home" aria-label="金庫防爆特攻隊，返回首頁">
+          <img src="favicon.svg" alt="" width="40" height="40" />
+          <span>金庫防爆特攻隊</span>
+        </a>
+        <a class="footer-link" href="#guide">使用說明</a>
+      </div>
+    </footer>
     <div id="toast" role="status"></div>
-    <script type="module" src="js/main.js?v=rp-full-20261201"></script>
+    <aside id="badgeUnlockNotice" class="badge-unlock-notice" aria-label="新勳章提示" hidden></aside>
+    <div id="badgeUnlockAnnouncement" class="visually-hidden" role="status" aria-atomic="true"></div>
+    <script type="module" src="js/main.js?v=default-random"></script>
   </body>
 </html>

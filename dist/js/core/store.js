@@ -1,5 +1,6 @@
-import { bank, branchScenarios } from "../data/questions.js?v=nav-3";
+import { activeLineQuestionIds, bank, branchScenarios } from "../data/questions.js?v=nav-3";
 import { findMistakes } from "./engine.js?v=nav-3";
+import { getRewards } from "./rewards.js?v=clear-rewards";
 import { flagIds, shopScenes } from "../data/shop-scenarios.js?v=nav-3";
 const STORAGE_KEY = "vault-training-v1";
 const SCENARIO_RESULTS_KEY = "vault-scenario-results-v1";
@@ -11,14 +12,14 @@ const DEFAULT_SETTINGS = {
   fontLevel: 2,
   speechLanguage: "mandarin",
 };
-let state = { attempts: [], settings: { ...DEFAULT_SETTINGS } };
+let state = { attempts: [], pendingBadgeIds: [], settings: { ...DEFAULT_SETTINGS } };
 let scenarioResults = [];
 let shopResults = [];
 let storageOK = true;
 let notifyWarning = () => {};
 export function loadState(onWarning = () => {}) {
   notifyWarning = onWarning;
-  state = { attempts: [], settings: { ...DEFAULT_SETTINGS } };
+  state = { attempts: [], pendingBadgeIds: [], settings: { ...DEFAULT_SETTINGS } };
   scenarioResults = [];
   shopResults = [];
   storageOK = true;
@@ -31,6 +32,9 @@ export function loadState(onWarning = () => {}) {
           bank.some((q) => q.id === a.id) &&
           typeof a.correct === "boolean",
       );
+      if (Array.isArray(saved.pendingBadgeIds)) {
+        state.pendingBadgeIds = earnedBadgeIds().filter((id) => saved.pendingBadgeIds.includes(id));
+      }
       for (const key of ["large", "voice"]) {
         if (typeof saved.settings?.[key] === "boolean")
           state.settings[key] = saved.settings[key];
@@ -82,7 +86,7 @@ function persist() {
 }
 // "重置進度": forget answers, badges and saved results; keep font and voice settings.
 export function resetProgress() {
-  state = { ...state, attempts: [] };
+  state = { ...state, attempts: [], pendingBadgeIds: [] };
   scenarioResults = [];
   shopResults = [];
   persist();
@@ -122,20 +126,46 @@ export function updateSettings(patch) {
 export function getMistakes() {
   return findMistakes(bank, state.attempts);
 }
+function earnedBadgeIds() {
+  return getRewards(state.attempts, bank).badges.filter((badge) => badge.earned).map((badge) => badge.id);
+}
+export function getPendingBadgeUnlocks() {
+  if (!state.pendingBadgeIds.length) return [];
+  return getRewards(state.attempts, bank).badges.filter((badge) =>
+    badge.earned && state.pendingBadgeIds.includes(badge.id));
+}
+export function markBadgesSeen(ids) {
+  if (!state.pendingBadgeIds.some((pending) => ids.includes(pending))) return;
+  state.pendingBadgeIds = state.pendingBadgeIds.filter((pending) => !ids.includes(pending));
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!Array.isArray(saved?.pendingBadgeIds)) return;
+    saved.pendingBadgeIds = saved.pendingBadgeIds.filter((pending) => !ids.includes(pending));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch {
+    // The in-memory acknowledgement still applies when storage is unavailable.
+  }
+}
 export function recordResult(payload) {
   const question = bank.find((q) => q.id === payload?.questionId);
   if (!question || typeof payload.correct !== "boolean")
     throw new Error("請提供題庫內的 questionId 與布林值 correct");
+  const canUnlockBadge = activeLineQuestionIds.includes(question.id);
+  const previouslyEarned = canUnlockBadge ? earnedBadgeIds() : [];
   state.attempts.push({
     id: question.id,
     type: question.type,
     correct: payload.correct,
     time: Date.now(),
   });
+  const unlockedBadgeIds = canUnlockBadge
+    ? earnedBadgeIds().filter((id) => !previouslyEarned.includes(id))
+    : [];
+  state.pendingBadgeIds.push(...unlockedBadgeIds);
   persist();
   window.dispatchEvent(
     new CustomEvent("vault:result-saved", {
-      detail: { questionId: question.id, correct: payload.correct },
+      detail: { questionId: question.id, correct: payload.correct, unlockedBadgeIds },
     }),
   );
 }

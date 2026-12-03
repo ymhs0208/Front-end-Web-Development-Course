@@ -9,44 +9,39 @@ export function getRewards(attempts, questions) {
   const validAttempts = attempts.filter(
     (a) => a && validIds.has(a.id) && typeof a.correct === "boolean",
   );
-  const completed = new Set(
-    validAttempts
-      .filter((a) => regularQuestions.some((q) => q.id === a.id))
-      .map((a) => a.id),
-  );
-  const categories = new Set(
-    regularQuestions.filter((q) => completed.has(q.id)).map((q) => q.type),
-  );
-  const categoryTotal = new Set(regularQuestions.map((q) => q.type)).size;
+  const regularIds = new Set(regularQuestions.map((question) => question.id));
+  const lineAttempts = validAttempts.filter(({ id }) => regularIds.has(id));
+  const completed = new Set(lineAttempts.map(({ id }) => id));
+  const answeredCorrectly = new Set(lineAttempts.filter(({ correct }) => correct).map(({ id }) => id));
   const total = regularQuestions.length;
   const completedCount = completed.size;
   const stars = validAttempts.length;
   const badges = [
     {
       id: "first",
-      title: "踏出第一步",
-      description: "完成第一個情境",
+      title: "完成第一次練習",
+      description: "完成任一題 LINE 詐騙情境",
       earned: completedCount >= 1,
       icon: "step",
     },
     {
       id: "three",
       title: "認真練習",
-      description: "完成 3 個不同情境",
-      earned: completedCount >= 3,
+      description: "完成 2 個不同的 LINE 詐騙情境",
+      earned: completedCount >= 2,
       icon: "star",
     },
     {
       id: "types",
       title: "生活守護者",
-      description: "三種情境都練過",
-      earned: categoryTotal > 0 && categories.size === categoryTotal,
+      description: "每個 LINE 詐騙情境都至少答對一次",
+      earned: total > 0 && answeredCorrectly.size === total,
       icon: "shield",
     },
     {
       id: "all",
-      title: "安心小達人",
-      description: "完成全部情境",
+      title: "完成 LINE 練習",
+      description: "完成全部 LINE 詐騙情境",
       earned: total > 0 && completedCount === total,
       icon: "medal",
     },

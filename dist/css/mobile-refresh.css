@@ -1,123 +1,5 @@
-/* Mobile layout refresh: keep the home brand and page reader together, then
-   place the two reading preferences in compact, full-width tap targets. */
+/* Mobile cover and practice layout. */
 @media (max-width: 760px) {
-  body.pixel-theme[data-text-size] header.site-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "brand listen"
-      "settings settings";
-    align-items: center;
-    justify-content: stretch;
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto 4px;
-    padding: 10px clamp(12px, 4vw, 18px) 8px;
-    gap: 8px;
-  }
-
-  body.pixel-theme .header-brand,
-  body.pixel-theme[data-text-size] .header-brand {
-    grid-area: brand;
-    display: inline-flex;
-    justify-self: stretch;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 52px;
-    gap: 6px;
-    padding: 6px 8px;
-    border-width: 3px;
-    border-radius: 8px;
-    box-shadow: 3px 3px 0 var(--px-ink) !important;
-  }
-
-  body.pixel-theme .header-brand .header-home-icon {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 26px;
-    padding: 3px;
-    border-width: 2px;
-  }
-
-  body.pixel-theme .header-brand strong,
-  body.pixel-theme[data-text-size] .header-brand strong {
-    min-width: 0;
-    font-size: calc(clamp(16px, 5vw, 22px) * var(--fs, 1)) !important;
-    line-height: 1.15;
-    letter-spacing: 0;
-    white-space: nowrap;
-  }
-
-  body.pixel-theme .header-brand-home {
-    flex: 0 0 auto;
-    padding: 2px 6px;
-    font-size: calc(clamp(11px, 3.6vw, 14px) * var(--fs, 1)) !important;
-  }
-
-  body.pixel-theme .page-listen,
-  body.pixel-theme[data-text-size] .page-listen {
-    grid-area: listen;
-    justify-self: end;
-    min-width: 66px;
-    min-height: 52px;
-    padding: 8px 9px;
-    border-width: 3px;
-    border-radius: 8px;
-    font-size: calc(clamp(16px, 4.6vw, 20px) * var(--fs, 1)) !important;
-  }
-
-  body.pixel-theme .header-settings,
-  body.pixel-theme[data-text-size] .header-settings {
-    grid-area: settings;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    width: 100%;
-    min-width: 0;
-    gap: 8px;
-    margin: 0;
-  }
-
-  body.pixel-theme .header-control,
-  body.pixel-theme[data-text-size] .header-control {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: stretch;
-    justify-items: stretch;
-    min-width: 0;
-    min-height: 78px;
-    gap: 3px;
-    padding: 7px 8px 8px;
-    border-width: 3px;
-    border-radius: 8px;
-  }
-
-  body.pixel-theme .header-control > span,
-  body.pixel-theme[data-text-size] .header-control > span {
-    min-width: 0;
-    font-size: calc(clamp(14px, 3.8vw, 17px) * var(--fs, 1)) !important;
-    line-height: 1.2;
-  }
-
-  body.pixel-theme .header-control select,
-  body.pixel-theme[data-text-size] .header-control select {
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 3px 22px 3px 7px;
-    font-size: calc(clamp(16px, 4.4vw, 20px) * var(--fs, 1)) !important;
-    line-height: 1.2;
-  }
-
-  body.is-exercising[data-text-size] header.site-header {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "settings";
-    grid-template-rows: auto;
-    padding-block: 6px;
-    margin-bottom: 0;
-  }
-
   body.pixel-theme main {
     padding-top: 8px !important;
     padding-left: clamp(14px, 4vw, 20px) !important;
@@ -141,27 +23,6 @@
     margin-top: 12px;
   }
 
-  body.pixel-theme .pixel-home .home-start-button {
-    min-height: 108px;
-    gap: 12px;
-    padding: 14px 14px;
-    box-shadow: 5px 5px 0 var(--px-ink);
-  }
-
-  body.pixel-theme .pixel-home .home-start-button .start-copy {
-    gap: 2px;
-  }
-
-  body.pixel-theme .pixel-home .home-start-button strong {
-    font-size: calc(clamp(22px, 6vw, 30px) * var(--fs, 1)) !important;
-    line-height: 1.25;
-  }
-
-  body.pixel-theme .pixel-home .home-start-button .start-copy > span {
-    font-size: calc(clamp(16px, 4.5vw, 20px) * var(--fs, 1)) !important;
-    line-height: 1.35;
-  }
-
   body.pixel-theme .pixel-home .home-shortcuts {
     gap: 10px;
     margin-top: 16px;
@@ -174,59 +35,11 @@
   }
 }
 
-@media (max-width: 360px) {
-  body.pixel-theme[data-text-size] header.site-header {
-    padding-right: 10px;
-    padding-left: 10px;
-    column-gap: 6px;
-  }
-
-  body.pixel-theme .header-brand,
-  body.pixel-theme[data-text-size] .header-brand {
-    gap: 4px;
-    padding-right: 6px;
-    padding-left: 6px;
-  }
-
-  body.pixel-theme .header-brand .header-home-icon {
-    width: 22px;
-    height: 22px;
-    flex-basis: 22px;
-  }
-
-  body.pixel-theme .header-brand strong,
-  body.pixel-theme[data-text-size] .header-brand strong {
-    font-size: calc(clamp(15px, 4.8vw, 19px) * var(--fs, 1)) !important;
-  }
-
-  body.pixel-theme .header-brand-home {
-    padding-right: 5px;
-    padding-left: 5px;
-    font-size: calc(clamp(10px, 3.7vw, 12.5px) * var(--fs, 1)) !important;
-  }
-
-  body.pixel-theme .page-listen,
-  body.pixel-theme[data-text-size] .page-listen {
-    min-width: 58px;
-    padding-inline: 6px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.pixel-theme .header-brand,
-  body.pixel-theme[data-text-size] .header-brand {
-    transition: none;
-  }
-}
-
-/* On mobile home shortcuts, keep the pixel artwork but remove its separate tile frame. */
-@media (max-width: 760px) {
-  body.pixel-theme .pixel-home .home-shortcuts .ios-tile-icon {
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
+/* Show the home shortcut artwork without a separate icon frame. */
+body.pixel-theme .pixel-home .home-shortcuts .ios-tile-icon {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 /* Distinct, compact pixel-art accents for the three practice topics. */
@@ -284,4 +97,20 @@ body.pixel-theme .practice-screen .ios-tile-illustration img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  body.pixel-theme .pixel-home .home-main { gap: 12px; }
+  body.pixel-theme .pixel-home .home-intro .pixel-headline {
+    font-size: min(calc(clamp(32px, 10vw, 58px) * var(--fs, 1)), 18cqi);
+  }
+  body.pixel-theme .pixel-home .home-direction {
+    margin-top: 8px;
+    font-size: var(--ui-copy-size);
+  }
+  body.pixel-theme .pixel-home .home-start-button.primary { min-height: 84px; }
+  body.pixel-theme .pixel-home .home-shortcuts a {
+    min-height: 60px;
+    padding: 6px 12px;
+  }
 }

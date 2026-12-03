@@ -18,8 +18,8 @@ export function tileIcon(name) {
     return `<span class="ios-tile-icon pixel-tile-icon" aria-hidden="true">${pixelIcon(name, { size: 4 })}</span>`;
   return `<span class="ios-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.grid}</svg></span>`;
 }
-export function tile({ title, description, icon, color, href, start }) {
-  const content = `${tileIcon(icon)}<strong>${title}</strong><span class="ios-tile-description">${description}</span>`;
+export function tile({ title, icon, color, href, start }) {
+  const content = `${tileIcon(icon)}<strong>${title}</strong>`;
   const classes = `ios-tile tile-${color}`;
   return href
     ? `<a class="${classes}" href="${href}">${content}</a>`

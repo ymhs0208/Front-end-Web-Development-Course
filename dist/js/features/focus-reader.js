@@ -1,7 +1,8 @@
 import { $ } from "../core/dom.js?v=nav-3";
+import { renderWrongVerdict } from "../components/answer-summary.js?v=clear-verdict";
 import { compactOptions } from "../data/compact-options.js?v=nav-3";
-import { branchCallerAvatar } from "./branch-chat.js?v=nav-3";
-import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=nav-3";
+import { branchCallerAvatar } from "./branch-chat.js?v=clear-verdict";
+import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=clear-verdict";
 
 export function focusText(session) {
   const q = session.qs[session.index];
@@ -12,7 +13,7 @@ export function focusText(session) {
       ? `你已送出訊息：${session.sentMessage}。\n`
       : "";
     const blocked = q.interaction === "job-offer" && session.correct && session.interactionStage === "job-blocked"
-      ? "已模擬封鎖。你已從聊天室選單按下封鎖。這只是本機教學，沒有操作真實 LINE，也沒有傳送訊息。\n"
+      ? "已封鎖這個帳號。\n"
       : "";
     return `${blocked}${sentMessage}${sceneOutcome ? `你選的做法會怎樣：${sceneOutcome}\n` : outcome ? `你選的做法會怎樣：${outcome}\n` : ""}安全做法：${compactOptions[q.id][q.answer]}。\n${q.explain}\n話術陷阱：${q.trap}`;
   }
@@ -96,17 +97,7 @@ export function renderFocusExercise(
   if (lineChat && session.answered && !session.correct && q.interaction !== "support-call") {
     const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
     const explanation = session.wrongActionReason || q.explain;
-    $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title"><h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>${bankruptcyMarkup}`;
-    return;
-  }
-  if (lineChat && q.interaction === "vote-link" && session.answered) {
-    const clickedLink = session.interactionStage === "fake-site";
-    const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
-    const safeOption = "拒絕提供手機號碼和簡訊驗證碼，並封鎖可疑帳號、向 LINE 官方查證。";
-    const result = clickedLink
-      ? `<span class="line-chat-q1-result-label is-risk">情境結果</span><h2>你被騙了</h2><p>仿冒投票網站會藉由索取手機號碼和簡訊驗證碼盜取 LINE 帳號。</p>`
-      : `<span class="line-chat-q1-result-label">✓ 答對了</span><h2>做得好，記住這個方法。</h2><p>你拒絕提供手機號碼和簡訊驗證碼；接著可封鎖這個陌生帳號。</p>`;
-    $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result" role="status" aria-live="polite">${result}<section class="safe-action"><h3>安全的做法</h3><p>${escapeHtml(safeOption)}</p></section><p class="answer-explanation">${escapeHtml(q.explain)}</p><details class="trap-details"><summary>為什麼要小心？</summary><p>${escapeHtml(q.trap)}</p></details><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-read data-idle-label="唸解說給我聽">唸解說給我聽</button></div></section>${bankruptcyMarkup}`;
+    $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title">${renderWrongVerdict()}<h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>${bankruptcyMarkup}`;
     return;
   }
   if (lineChat && q.interaction === "support-call" && session.answered) {
@@ -136,7 +127,7 @@ export function renderFocusExercise(
     !session.answered &&
     session.interactionStage === "fake-site"
   ) {
-    $("#quizBody").innerHTML = `${top}<section class="focus-choices line-focus-regular-choices"><div class="line-focus-chat-note">模擬投票網站 · 不會連到外部網路</div><div class="line-chat-fake-content"><span class="line-chat-fake-label">你打開了可疑網址</span><h2 id="fake-site-title">你被騙了！！</h2><p>仿冒網站會要求手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要提供個人資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>${bankruptcyMarkup}`;
+    $("#quizBody").innerHTML = `${top}<section class="focus-choices line-focus-regular-choices"><div class="line-chat-fake-content"><span class="line-chat-fake-label">你打開了可疑網址</span><h2 id="fake-site-title">你被騙了！！</h2><p>仿冒網站會要求手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要提供個人資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>${bankruptcyMarkup}`;
     return;
   }
   if (

@@ -1,7 +1,7 @@
 // Keep an in-progress exercise through refreshes without recording answers twice.
-import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=nav-3";
+import { STARTING_MONEY, WALLET_VERSION, WRONG_ANSWER_PENALTY, restoreWalletBalance } from "./money.js?v=welcome-wallet";
 import { activeLineQuestionIds, activeRandomQuestionIds } from "../data/questions.js?v=nav-3";
-import { validateShopSession } from "./shop-engine.js?v=nav-3";
+import { validateShopSession } from "./shop-engine.js?v=welcome-wallet";
 import { isRandomPracticeQuestionSet } from "./random-practice.js?v=rp-20261201";
 const KEY = "vault-exercise-v1";
 export function validateDraft(draft, questions) {
@@ -28,11 +28,8 @@ export function validateDraft(draft, questions) {
     )
   )
     return null;
-  if (
-    draft.money !== undefined &&
-    (!Number.isInteger(draft.money) || draft.money < 0 || draft.money > STARTING_MONEY)
-  )
-    return null;
+  const money = draft.money === undefined ? STARTING_MONEY : restoreWalletBalance(draft.money, draft.walletVersion, branchFlow);
+  if (money === null) return null;
   if (
     branchFlow &&
     (!branchScenario || selected.some((q) => q.branchScenario !== branchScenario))
@@ -131,7 +128,7 @@ export function validateDraft(draft, questions) {
     shopState: randomPractice && selected[draft.index]?.type === "shop" && draft.shopState?.ids?.length === 1 && draft.shopState.ids[0] === selected[draft.index].id
       ? validateShopSession(draft.shopState, questions) : null,
     branchScenario,
-    money: draft.money ?? STARTING_MONEY,
+    money,
     lastMoneyLoss: Number.isInteger(draft.lastMoneyLoss) && draft.lastMoneyLoss >= 0 && draft.lastMoneyLoss <= WRONG_ANSWER_PENALTY
       ? draft.lastMoneyLoss
       : 0,
@@ -209,6 +206,7 @@ export function saveSession(session) {
           randomPractice: session.randomPractice === true,
           shopState: session.shopState ?? null,
           money: session.money,
+          walletVersion: WALLET_VERSION,
           lastMoneyLoss: session.lastMoneyLoss ?? 0,
           wrongAnswerAcknowledged: session.wrongAnswerAcknowledged === true,
           wrongActionPending: session.wrongActionPending === true,

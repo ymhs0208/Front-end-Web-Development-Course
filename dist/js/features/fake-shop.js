@@ -1,5 +1,9 @@
-import { $ } from "../core/dom.js?v=nav-3";
-import { WRONG_ANSWER_PENALTY } from "../core/money.js?v=nav-3";
+import { renderWalletReminder } from "../components/wallet-reminder.js?v=clear-verdict";
+import { levelRetryLabel } from "../components/level-retry.js";
+import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=clear-verdict";
+import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
+import { $ } from "../core/dom.js?v=keyboard-access";
+import { formatMoney } from "../core/money.js?v=welcome-wallet";
 import {
   allFlagsFound,
   createShopSession,
@@ -11,17 +15,18 @@ import {
   tapSpot,
   useHint,
   validateShopSession,
-} from "../core/shop-engine.js?v=nav-3";
+} from "../core/shop-engine.js?v=shared-wallet";
 import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=nav-3";
 import { flagIds, shopPlatforms } from "../data/shop-scenarios.js?v=nav-3";
 import { getState, recordResult, recordShopResult } from "../core/store.js?v=nav-3";
-import { LEVEL_COUNT, canPlayLevel, canReplayLevel, getLevelProgress, levelThemes, moneyBeforeLevel, noteLevelReplay, recordLevelMiss, recordLevelResult } from "../core/levels.js?v=nav-3";
-import { renderMoneyBar } from "./branch-chat.js?v=nav-3";
-import { escapeHtml } from "./line-chat.js?v=nav-3";
-import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=nav-3";
+import { LEVEL_COUNT, canPlayLevel, canReplayLevel, debitWallet, getWalletBalance, levelThemes, noteLevelReplay, recordLevelMiss, recordLevelResult, refillWalletIfEmpty, resetLevels } from "../core/levels.js?v=shared-wallet";
+import { renderMoneyBar } from "./branch-chat.js?v=clear-verdict";
+import { escapeHtml } from "./line-chat.js?v=clear-verdict";
+import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=clear-verdict";
 import { toast } from "../components/notifications.js?v=nav-3";
 
 const SESSION_KEY = "vault-shop-session-v1";
+const closeTipSelector = '[data-shop-action="close-tip"]';
 
 function loadSession() {
   try {
@@ -39,6 +44,7 @@ function storeSession(session) {
   }
 }
 const questionFor = (session) => bank.find((q) => q.id === session.ids[session.index]);
+const findInstruction = "點一下你覺得可疑的地方。";
 
 function spotState(session, id, spot) {
   if (session.found.includes(id)) return { cls: "is-flag", badge: "⚠ 可疑" };
@@ -62,7 +68,7 @@ function partBody(part) {
   if (part.kind === "url")
     return `<span class="shop-url-lock" aria-hidden="true">🔒</span><span class="shop-url-text">${text}</span>`;
   if (part.kind === "image")
-    return `<span class="shop-media-main" role="img" aria-label="${text}">${art}</span><span class="shop-thumbs" aria-hidden="true"><span class="is-active">${art}</span><span>${art}</span><span>${art}</span></span>`;
+    return `<span class="shop-media-main" role="img" aria-label="${text}">${art}</span>`;
   if (part.kind === "buttons")
     return `<span class="shop-buy-buttons"><span class="shop-buy-cart">🛒 加入購物車</span><span class="shop-buy-now">直接購買</span></span>`;
   if (part.kind === "seller")
@@ -83,7 +89,7 @@ function renderPart(part, scene, session, interactive) {
     return `<div class="shop-spot shop-part-${part.kind}">${partBody(part)}</div>`;
   const state = spotState(session, part.spot, spot);
   const pressed = state.cls === "is-flag" || state.cls === "is-ok";
-  return `<button type="button" class="shop-spot shop-part-${part.kind} ${state.cls}" data-shop-action="tap" data-spot="${part.spot}" aria-pressed="${pressed}">${partBody(part)}${state.badge ? `<span class="shop-spot-badge">${state.badge}</span>` : ""}</button>`;
+  return `<button type="button" class="shop-spot shop-part-${part.kind} ${state.cls}" data-shop-action="tap" data-spot="${part.spot}" aria-pressed="${pressed}"${session.lastSpot === part.spot ? " data-just-inspected" : ""}>${partBody(part)}${state.badge ? `<span class="shop-spot-badge">${state.badge}</span>` : ""}</button>`;
 }
 
 function renderScene(scene, session, interactive = true) {
@@ -94,7 +100,7 @@ function renderScene(scene, session, interactive = true) {
       .map((part) => renderPart(part, scene, session, interactive))
       .join("");
   const below = zone("below");
-  return `<section class="shop-device shop-site shop-site-${scene.platform}" aria-label="虛構購物網站「${escapeHtml(platform.name)}」（練習畫面）"><p class="shop-sim-label">練習用・假網站</p><div class="shop-brandbar" aria-hidden="true"><span class="shop-logo">${escapeHtml(platform.name)}<small>${escapeHtml(platform.tagline)}</small></span><span class="shop-search">🔍 ${escapeHtml(platform.search)}</span></div>${zone("top")}<div class="shop-product"><div class="shop-media">${zone("media")}</div><div class="shop-info">${zone("info")}</div></div>${below ? `<div class="shop-below">${below}</div>` : ""}</section>`;
+  return `<section class="shop-device shop-site shop-site-${scene.platform}" aria-label="虛構購物網站「${escapeHtml(platform.name)}」（練習畫面）"><div class="shop-brandbar" aria-hidden="true"><span class="shop-logo">${escapeHtml(platform.name)}<small>${escapeHtml(platform.tagline)}</small></span><span class="shop-search">🔍 ${escapeHtml(platform.search)}</span></div>${zone("top")}<div class="shop-product"><div class="shop-media">${zone("media")}</div><div class="shop-info">${zone("info")}</div></div>${below ? `<div class="shop-below">${below}</div>` : ""}</section>`;
 }
 
 // After a tap, the explanation floats at the bottom of the screen, so it is
@@ -103,23 +109,85 @@ function renderFeedback(session, scene) {
   if (session.lastSpot) {
     const spot = scene.spots[session.lastSpot];
     const left = flagIds(scene).length - session.found.length;
-    const status = left > 0 ? `還有 ${left} 個可疑處` : "全部找到了！按「下一步」";
-    const head = spot.flag ? `⚠ 可疑：${escapeHtml(spot.label)}` : `✓ 沒問題：${escapeHtml(spot.label)}`;
-    return `<div class="shop-feedback shop-tip-pop ${spot.flag ? "is-flag" : "is-ok"}" role="status"><div class="shop-tip-text"><strong>${head}</strong><p>${escapeHtml(spot.tip)}</p><small>${status}</small></div><button type="button" class="shop-tip-close" data-shop-action="close-tip" aria-label="關閉說明">知道了</button></div>`;
+    const status = left > 0 ? `還有 ${left} 個可疑處` : "全部找到了！可以按「去答題」。";
+    return `<div class="shop-tip-pop ${spot.flag ? "is-flag" : "is-ok"}">
+      <div class="shop-tip-text" role="status" aria-atomic="true">
+        <div class="shop-tip-heading">
+          <span class="shop-tip-mark" aria-hidden="true">${spot.flag ? "!" : "✓"}</span>
+          <div><span class="shop-tip-label">${spot.flag ? "可疑線索" : "這裡沒問題"}</span><strong>${escapeHtml(spot.label)}</strong></div>
+        </div>
+        <p>${escapeHtml(spot.tip)}</p>
+        <span class="shop-tip-progress">${status}</span>
+      </div>
+      <button type="button" class="shop-tip-close" data-shop-action="close-tip" aria-label="知道了，關閉線索說明">知道了</button>
+    </div>`;
   }
   if (session.hintSpot)
-    return `<div class="shop-feedback is-hint" role="status"><strong>👀 點閃爍的地方</strong></div>`;
+    return `<div class="shop-feedback is-hint" role="status"><strong>👀 請選擇標示提示的位置</strong></div>`;
   return `<div class="shop-feedback" role="status"></div>`;
+}
+
+function renderShopSteps(stage) {
+  return `<ol class="shop-steps" aria-label="練習步驟" role="list">
+    <li${stage === "find" ? ' aria-current="step"' : ""}><span aria-hidden="true">1</span> 找線索</li>
+    <li${stage === "decide" ? ' aria-current="step"' : ""}><span aria-hidden="true">2</span> 選做法</li>
+  </ol>`;
+}
+
+function shopReadButton() {
+  return '<button type="button" class="shop-read" data-shop-action="read" data-read data-idle-label="唸給我聽">唸給我聽</button>';
+}
+
+function renderFindActions(done) {
+  return `${done ? "" : '<button type="button" class="shop-utility" data-shop-action="hint">給我提示</button>'}
+    <button type="button" class="primary shop-decide" data-shop-action="decide">去答題 <span aria-hidden="true">→</span></button>`;
 }
 
 function renderFind(session, question, scene) {
   const total = flagIds(scene).length;
+  const found = session.found.length;
   const done = allFlagsFound(session);
-  return `<section class="shop-task" data-shop-speech><h1 tabindex="-1">${escapeHtml(question.title)}</h1><p>每個地方都能點，找出怪怪的地方</p><p class="shop-counter"><strong>找到 ${session.found.length} / ${total}</strong></p></section>${renderFeedback(session, scene)}${renderScene(scene, session)}<div class="shop-actions">${done ? `<p class="shop-all-found" role="status">全部找到了！</p>` : ""}<button type="button" class="${done ? "primary" : "secondary"}" data-shop-action="decide">下一步 <span aria-hidden="true">→</span></button>${done ? "" : `<button type="button" class="secondary" data-shop-action="hint">提示</button>`}<button type="button" class="secondary" data-shop-action="read">唸給我聽</button></div>`;
+  const units = Array.from({ length: total }, (_, index) =>
+    `<i${index < found ? ' class="is-found"' : ""}></i>`).join("");
+  return `<section class="shop-task" aria-labelledby="shop-find-title">
+    ${renderShopSteps("find")}
+    <div data-shop-speech>
+      <h1 id="shop-find-title" tabindex="-1">${escapeHtml(question.title)}</h1>
+      <p>${findInstruction}</p>
+    </div>
+    <div class="shop-task-progress">
+      <div class="shop-counter">
+        <span>${done ? "線索全找到了" : `線索 <strong>${found} / ${total}</strong>`}</span>
+        <span class="shop-counter-meter" aria-hidden="true">${units}</span>
+      </div>
+      ${shopReadButton()}
+    </div>
+    <div class="shop-task-actions">${renderFindActions(done)}</div>
+  </section>
+  ${renderFeedback(session, scene)}
+  ${renderScene(scene, session)}
+  <div class="shop-actions shop-actions-bottom" role="group" aria-label="找線索操作">${renderFindActions(done)}</div>`;
 }
 
 function renderDecide(session, question) {
-  return `<section class="shop-task" data-shop-speech><h1 id="shop-decide-title" tabindex="-1">你會怎麼做？</h1></section><div class="shop-choices" role="group" aria-labelledby="shop-decide-title">${question.options.map((option, index) => `<button type="button" class="line-choice shop-choice" data-shop-action="choose" data-option="${index}"><span class="line-choice-number" aria-hidden="true">${index + 1}</span><span>${escapeHtml(option)}</span><span class="line-choice-arrow" aria-hidden="true">›</span></button>`).join("")}</div><div class="shop-actions"><button type="button" class="secondary" data-shop-action="back-to-find">再看一次畫面</button><button type="button" class="secondary" data-shop-action="read">唸給我聽</button></div>`;
+  const choices = question.options.map((option, index) =>
+    `<button type="button" class="shop-choice" data-shop-action="choose" data-option="${index}">
+      <span class="shop-choice-number" aria-hidden="true">${index + 1}</span>
+      <span>${escapeHtml(option)}</span>
+      <span class="shop-choice-arrow" aria-hidden="true">›</span>
+    </button>`).join("");
+  return `<section class="shop-task shop-task-decide" aria-labelledby="shop-decide-title">
+    ${renderShopSteps("decide")}
+    <div data-shop-speech>
+      <h1 id="shop-decide-title" tabindex="-1">你會怎麼做？</h1>
+      <p class="shop-situation">${escapeHtml(question.text)}</p>
+    </div>
+  </section>
+  <div class="shop-choices" role="group" aria-labelledby="shop-decide-title">${choices}</div>
+  <div class="shop-actions">
+    <button type="button" class="shop-utility" data-shop-action="back-to-find">再看一次購物畫面</button>
+    ${shopReadButton()}
+  </div>`;
 }
 
 function renderFlagList(session, scene) {
@@ -135,11 +203,19 @@ function wrongReason(session, question) {
 }
 
 function renderModal(session, question) {
-  const loss = session.lastMoneyLoss || WRONG_ANSWER_PENALTY;
-  const broke = session.money === 0;
-  // Same layout as the LINE wallet reminder: kicker, title, meme with the money pill,
-  // then the reasons beside the picture (stacked below it on narrow screens).
-  return `<div class="bankrupt-overlay wrong-answer-overlay shop-modal" data-wrong-answer-modal role="dialog" aria-modal="true" aria-labelledby="shop-modal-title" aria-describedby="shop-modal-why"><section class="bankrupt-dialog wrong-answer-dialog"><p class="bankrupt-kicker">錢包提醒</p><h2 id="shop-modal-title">${broke ? "你的錢被騙光了" : "你的錢被騙走了"}</h2><div class="shop-modal-layout"><div class="wrong-answer-image-row"><img src="assets/free-money-meme.jpg?v=2" alt="派大星在寫著「免費錢錢」的攤位，把一箱鈔票送給路人" /><span class="money-flight" aria-hidden="true">💸 −NT$${loss}</span></div><div class="shop-modal-reasons"><div class="shop-modal-box is-wrong"><span class="shop-modal-tag">你選了</span><p>${escapeHtml(question.options[session.choice])}</p></div><div class="shop-modal-box is-why" id="shop-modal-why"><span class="shop-modal-tag">✗ 為什麼不行</span><p>${escapeHtml(wrongReason(session, question))}</p></div><div class="shop-modal-box is-safe"><span class="shop-modal-tag">✓ 這樣做才安全</span><p>${escapeHtml(question.options[question.answer])}</p></div></div></div><p class="shop-modal-note">只是練習，沒有真的付錢。</p><button class="primary" type="button" data-shop-action="dismiss" data-wrong-answer-dismiss>知道了，查看解析</button></section></div>`;
+  const empty = session.money === 0 && !session.replay;
+  return renderWalletReminder({
+    type: "shop",
+    title: empty ? "練習金用完了" : "這次答錯了",
+    returnLabel: empty ? session.level ? "返回關卡地圖" : "結束本次練習" : undefined,
+    loss: session.lastMoneyLoss,
+    balance: session.money,
+    reason: wrongReason(session, question),
+    illustration: {
+      src: "assets/free-money-meme.jpg?v=2",
+      alt: "派大星在寫著「免費錢錢」的攤位，把一箱鈔票送給路人",
+    },
+  });
 }
 
 // Every option with its verdict and reason, so learners see why each wrong one fails,
@@ -151,48 +227,75 @@ function renderOptionReview(session, question) {
     const reason = right ? "這樣最安全。" : question.reasons?.[index] || question.trap;
     return `<li class="shop-option-review ${right ? "is-right" : "is-wrong"}${picked ? " is-picked" : ""}"><div class="shop-option-head"><span class="shop-option-mark" aria-hidden="true">${right ? "✓" : "✗"}</span><strong>${index + 1}. ${escapeHtml(option)}</strong>${picked ? `<span class="shop-option-picked">你選的</span>` : ""}</div><p><span class="visually-hidden">${right ? "正確：" : "錯誤："}</span>${escapeHtml(reason)}</p></li>`;
   });
-  return `<section class="shop-option-reviews"><h2>每個選項解析</h2><ol>${items.join("")}</ol></section>`;
+  return `<ol class="shop-option-reviews">${items.join("")}</ol>`;
 }
 
-function renderResult(session, question, scene) {
-  const last = session.index + 1 === session.ids.length;
+function renderResult(session, question, scene, position = {}) {
+  const last = position.number !== undefined
+    ? position.number === position.total
+    : session.index + 1 === session.ids.length;
+  const retry = session.level && session.correct === false;
   const nextLabel = session.level
-    ? session.correct === false
-      ? "再試一次這一關"
-      : session.replay ? "重玩完成，回關卡地圖" : session.level < LEVEL_COUNT ? "過關！回關卡地圖" : "看這個主題的成績"
-    : last ? "看結果" : "下一題";
-  const verdict = session.correct
-    ? `<span class="answer-label">✓ 答對了</span><h1 tabindex="-1">做得好！</h1>`
-    : `<span class="answer-label">答錯了</span><h1 tabindex="-1">這樣會被騙</h1>`;
-  return `<article class="quiz-content answer-page shop-result" data-shop-speech>${verdict}<section class="safe-action"><h2>這樣做才安全</h2><p>${escapeHtml(question.options[question.answer])}</p></section><p class="answer-explanation">${escapeHtml(question.explain)}</p>${renderOptionReview(session, question)}<section class="shop-flag-summary"><h2>可疑的地方</h2>${renderFlagList(session, scene)}</section><div class="answer-actions"><button class="primary" type="button" data-shop-action="next">${nextLabel} <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-shop-action="read">唸給我聽</button></div></article>${session.modalOpen ? renderModal(session, question) : ""}`;
+    ? !session.replay && session.level === LEVEL_COUNT ? "看本主題成績" : "回關卡地圖"
+    : last ? "看練習結果" : "下一題";
+  const next = retry
+    ? `<button class="level-retry" type="button" data-shop-action="next">${levelRetryLabel()}</button>`
+    : `<button class="primary" type="button" data-shop-action="next">${nextLabel} <span aria-hidden="true">→</span></button>`;
+  const content = {
+    correct: session.correct,
+    safety: question.options[question.answer],
+    next,
+    session,
+    readButton: '<button class="secondary answer-summary-read" type="button" data-shop-action="read">唸解說給我聽</button>',
+  };
+  const details = `${renderAnswerDetails(`<p>${escapeHtml(question.explain)}</p>`)}
+    ${renderAnswerDetails(renderOptionReview(session, question), "每個選項解析")}
+    ${renderAnswerDetails(renderFlagList(session, scene), "可疑的地方")}`;
+  if (session.correct) return renderSuccessResult({
+    ...content, ...position, topic: types.shop.name, pageClass: "shop-result", details,
+  });
+  return `<article class="quiz-content answer-page shop-result" data-shop-speech>
+    ${renderAnswerSummary(content)}${details}
+  </article>${session.modalOpen ? renderModal(session, question) : ""}`;
 }
 
 function renderComplete(session) {
   const rows = session.results.map((result, index) =>
     `<li><span>第 ${index + 1} 題</span><strong>${result.correct ? "✓ 答對" : "再練練"}</strong></li>`,
   ).join("");
-  return `<div class="quiz-content center result-page completion-card shop-complete" data-shop-speech><h1 tabindex="-1">完成了，真棒！</h1><p>錢包還有 <strong>NT$${session.money}</strong></p><ul class="shop-summary">${rows}</ul><div class="answer-actions"><button class="primary" type="button" data-shop-action="finish">看獎勵 <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-shop-action="restart">再玩一次</button></div></div>`;
+  return `<div class="quiz-content center result-page completion-card shop-complete" data-shop-speech><h1 tabindex="-1">完成了，真棒！</h1><p>錢包還有 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></p><ul class="shop-summary">${rows}</ul><div class="answer-actions"><button class="primary" type="button" data-shop-action="finish">看獎勵 <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-shop-action="restart">再玩一次</button></div></div>`;
 }
 
 function speechFor(session) {
   if (!session) return "";
-  if (session.complete) return `完成了，真棒！錢包還有新台幣${session.money}元。`;
+  if (session.complete) return `完成了，真棒！錢包還有新台幣${getWalletBalance()}元。`;
   const question = questionFor(session);
   const scene = currentScene(session);
   if (session.stage === "find") {
     const latest = session.lastSpot ? scene.spots[session.lastSpot] : null;
     const head = latest
       ? `${latest.flag ? latest.label : "沒問題"}。${latest.tip}`
-      : `${question.title}。點出怪怪的地方。`;
+      : `${question.title}。${findInstruction}`;
     return `${head}找到 ${session.found.length} 個，共 ${flagIds(scene).length} 個。`;
   }
   if (session.stage === "decide")
-    return `你會怎麼做？${question.options.map((o, i) => `${i + 1}，${o}`).join("。")}`;
-  return `${session.correct ? "答對了！" : `答錯了，錢被騙走了。為什麼不行：${wrongReason(session, question)}`}這樣做才安全：${question.options[question.answer]}。${question.explain}其他選項：${question.options.map((o, i) => (i === question.answer ? "" : `${o}，${question.reasons?.[i] || question.trap}`)).filter(Boolean).join("")}`;
+    return `${question.text}你會怎麼做？${question.options.map((o, i) => `${i + 1}，${o}`).join("。")}`;
+  return session.modalOpen
+    ? `答錯了。為什麼不行：${wrongReason(session, question)}`
+    : `${session.correct ? "答對了" : "答錯了"}。安全的做法。${question.options[question.answer]}。`;
+}
+
+function animateShopScene(body, session) {
+  if (session.modalOpen) return;
+  const profile = session.complete || (session.stage === "result" && session.correct)
+    ? "cleared"
+    : session.stage === "result" ? "result" : "challenge";
+  playSceneMotion(body, profile, `${session.ids[session.index]}|${session.stage}|${session.complete}`);
 }
 
 export function createShopController() {
   let session = loadSession();
+  if (session && session.stage !== "result") session.money = getWalletBalance();
 
   function save() {
     storeSession(session);
@@ -209,23 +312,26 @@ export function createShopController() {
     }
     if (!session) {
       session = createShopSession(activeShopQuestionIds);
+      session.money = refillWalletIfEmpty();
       save();
     }
     document.title = "假購物網站找碴｜金庫防爆特攻隊";
-    const header = `${renderMoneyBar(session, "quiz-money")}<div class="quiz-top"><span>${types.shop.name}</span><span>${session.complete ? "練習結果" : session.level ? `第 ${session.level} 關` : `第 ${session.index + 1} / ${session.ids.length} 題`}</span></div>`;
+    const wallet = renderMoneyBar(session, "quiz-money");
+    const header = `${wallet}<div class="quiz-top"><span>${types.shop.name}</span><span>${session.complete ? "練習結果" : session.level ? `第 ${session.level} 關` : `第 ${session.index + 1} / ${session.ids.length} 題`}</span></div>`;
     if (session.complete) body.innerHTML = `${header}${renderComplete(session)}`;
     else {
       const question = questionFor(session);
       const scene = currentScene(session);
-      const progress = session.level ? "" : `<div class="exercise-progress" aria-label="目前第 ${session.index + 1} 題，共 ${session.ids.length} 題"><i style="width:${((session.index + 1) / session.ids.length) * 100}%"></i></div>`;
+      const progress = session.level ? "" : `<div class="exercise-progress" aria-hidden="true"><i style="width:${((session.index + 1) / session.ids.length) * 100}%"></i></div>`;
       const stage =
         session.stage === "find"
           ? renderFind(session, question, scene)
           : session.stage === "decide"
             ? renderDecide(session, question)
             : renderResult(session, question, scene);
-      body.innerHTML = `${header}${progress}${stage}`;
+      body.innerHTML = session.stage === "result" && session.correct ? `${wallet}${stage}` : `${header}${progress}${stage}`;
     }
+    animateShopScene(body, session);
     const target = focus ? $(focus) : null;
     if (target) target.focus({ preventScroll: true });
     if (speak && getState().settings.voice) say(speechFor(session));
@@ -233,6 +339,7 @@ export function createShopController() {
   function start() {
     stopSpeech();
     session = createShopSession(activeShopQuestionIds);
+    session.money = refillWalletIfEmpty();
     save();
     if (location.hash === "#shop") {
       render();
@@ -244,10 +351,10 @@ export function createShopController() {
     stopSpeech();
     const next = createShopSession([levelThemes.shop.ids[level - 1]]);
     if (!next) return;
-    session = { ...next, money: replay ? moneyBeforeLevel("shop", level) : getLevelProgress("shop").money, level, replay };
+    session = { ...next, money: refillWalletIfEmpty(), level, replay };
     save();
     if (location.hash === "#shop") {
-      render();
+      render({ focus: ".shop-task h1" });
       window.scrollTo(0, 0);
     } else location.hash = "shop";
   }
@@ -263,7 +370,7 @@ export function createShopController() {
     if (!session) return;
     if (name === "read") {
       if (isSpeaking()) stopSpeech();
-      else say(speechFor(session), true);
+      else say(answerSummarySpeech($("#shopBody")) || speechFor(session), true);
       return;
     }
     if (name === "restart") return start();
@@ -275,9 +382,11 @@ export function createShopController() {
       return;
     }
     if (name === "tap") {
+      const found = session.found.length;
       session = tapSpot(session, data.spot);
       save();
-      render({ focus: `[data-spot="${data.spot}"]` });
+      render({ focus: closeTipSelector });
+      if (session.found.length > found) playSceneMotion($("#shopBody"), "discovery");
     } else if (name === "close-tip") {
       const spotId = session.lastSpot;
       session = { ...session, lastSpot: null };
@@ -287,8 +396,8 @@ export function createShopController() {
       session = useHint(session);
       save();
       render({ speak: false, focus: session.hintSpot ? `[data-spot="${session.hintSpot}"]` : null });
-      $(".shop-spot.is-hint")?.scrollIntoView({ block: "center", behavior: "smooth" });
-      if (getState().settings.voice) say("點閃爍的地方。");
+      $(".shop-spot.is-hint")?.scrollIntoView({ block: "center", behavior: "instant" });
+      if (getState().settings.voice) say("請選擇標示提示的位置。");
     } else if (name === "decide") {
       session = goDecide(session);
       save();
@@ -300,15 +409,22 @@ export function createShopController() {
       render({ speak: false, focus: ".shop-task h1" });
       window.scrollTo(0, 0);
     } else if (name === "choose") {
-      const outcome = decide(session, questionFor(session), Number(data.option));
+      const current = { ...session, money: getWalletBalance() };
+      const charge = session.level ? () => recordLevelMiss("shop", session.level) : debitWallet;
+      const outcome = decide(current, questionFor(current), Number(data.option), charge);
       if (!outcome.result) return;
       session = outcome.session;
-      if (session.level && !session.replay && session.correct === false) recordLevelMiss("shop", session.level, session.money);
       save();
       saveResult(outcome.result);
       render({ focus: session.modalOpen ? "[data-shop-action='dismiss']" : ".shop-result h1" });
       window.scrollTo(0, 0);
     } else if (name === "dismiss") {
+      if (session.money === 0 && !session.replay && session.modalOpen) {
+        if (session.level) resetLevels("shop", "bankrupt");
+        else refillWalletIfEmpty();
+        leaveLevel();
+        return;
+      }
       session = dismissModal(session);
       save();
       render({ speak: false, focus: ".shop-result h1" });
@@ -355,6 +471,9 @@ export function createEmbeddedShopController({
   getBody = () => document.querySelector("#quizBody"),
   onComplete = () => {},
   onUpdate = () => {},
+  onExhausted,
+  charge,
+  getBalance,
   session: initialSession = null,
   questionId = null,
   money = undefined,
@@ -384,15 +503,19 @@ export function createEmbeddedShopController({
     const count = displayTotal ?? session.ids.length;
     const number = displayIndex + session.index + 1;
     const top = `<div class="quiz-top"><span>${escapeHtml(types.shop.name)}</span><span>第 ${number} / ${count} 題</span></div>`;
-    const progress = `<div class="exercise-progress" aria-label="目前第 ${number} 題，共 ${count} 題"><i style="width:${Math.min(100, (number / Math.max(1, count)) * 100)}%"></i></div>`;
-    const stage = session.stage === "find" ? renderFind(session, q, scene) : session.stage === "decide" ? renderDecide(session, q) : renderResult(session, q, scene);
-    target.innerHTML = `${renderMoneyBar(session, "quiz-money")}${top}${progress}${stage}`;
+    const progress = `<div class="exercise-progress" aria-hidden="true"><i style="width:${Math.min(100, (number / Math.max(1, count)) * 100)}%"></i></div>`;
+    const stage = session.stage === "find" ? renderFind(session, q, scene) : session.stage === "decide" ? renderDecide(session, q) : renderResult(session, q, scene, { number, total: count });
+    const prefix = session.stage === "result" && session.correct ? "" : top + progress;
+    target.innerHTML = `${renderMoneyBar(session, "quiz-money")}${prefix}${stage}`;
+    animateShopScene(target, session);
     if (speak && getState().settings.voice) say(speechFor(session));
   };
   const act = (name, data = {}) => {
     if (disposed || !session) return;
+    const lastSpot = session.lastSpot;
+    const found = session.found.length;
     if (name === "read") {
-      if (isSpeaking()) stopSpeech(); else say(speechFor(session), true);
+      if (isSpeaking()) stopSpeech(); else say(answerSummarySpeech(body()) || speechFor(session), true);
       return;
     }
     if (name === "tap") session = tapSpot(session, data.spot);
@@ -401,7 +524,8 @@ export function createEmbeddedShopController({
     else if (name === "decide") session = goDecide(session);
     else if (name === "back-to-find" && session.stage === "decide") session = { ...session, stage: "find" };
     else if (name === "choose") {
-      const outcome = decide(session, questionFor(session), Number(data.option));
+      const current = getBalance ? { ...session, money: getBalance() } : session;
+      const outcome = decide(current, questionFor(current), Number(data.option), charge);
       if (!outcome.result) return;
       session = outcome.session;
       render();
@@ -409,7 +533,13 @@ export function createEmbeddedShopController({
       window.scrollTo(0, 0);
       body()?.querySelector(session.modalOpen ? "[data-shop-action='dismiss']" : ".shop-result h1")?.focus({ preventScroll: true });
       return;
-    } else if (name === "dismiss") session = dismissModal(session);
+    } else if (name === "dismiss") {
+      if (session.money === 0 && session.modalOpen && onExhausted) {
+        onExhausted();
+        return;
+      }
+      session = dismissModal(session);
+    }
     else if (name === "next" && session.stage === "result" && !session.modalOpen) {
       const completed = { questionId: session.ids[session.index], correct: session.correct, choice: session.choice, money: session.money, index: displayIndex + session.index, total: displayTotal ?? session.ids.length, result: session.results.at(-1), session: snapshot() };
       onComplete(completed);
@@ -419,10 +549,16 @@ export function createEmbeddedShopController({
     notify({ type: name });
     const target = body();
     if (name === "hint") {
-      target?.querySelector(".shop-spot.is-hint")?.scrollIntoView({ block: "center", behavior: "smooth" });
-      if (getState().settings.voice) say("點閃爍的地方。");
+      const hint = target?.querySelector(".shop-spot.is-hint");
+      const control = hint || target?.querySelector('[data-shop-action="hint"]');
+      control?.focus({ preventScroll: true });
+      hint?.scrollIntoView({ block: "center", behavior: "instant" });
+      if (getState().settings.voice) say("請選擇標示提示的位置。");
     } else if (name === "tap") {
-      target?.querySelector(`[data-spot="${data.spot}"]`)?.focus({ preventScroll: true });
+      if (session.found.length > found) playSceneMotion(target, "discovery");
+      target?.querySelector(closeTipSelector)?.focus({ preventScroll: true });
+    } else if (name === "close-tip" && lastSpot) {
+      target?.querySelector(`[data-spot="${lastSpot}"]`)?.focus({ preventScroll: true });
     } else if (name === "decide" || name === "back-to-find") {
       window.scrollTo(0, 0);
       target?.querySelector(name === "decide" ? "#shop-decide-title" : ".shop-task h1")?.focus({ preventScroll: true });

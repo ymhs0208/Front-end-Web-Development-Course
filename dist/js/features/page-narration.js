@@ -1,20 +1,34 @@
+import { answerSummarySpeech } from "../components/answer-summary.js?v=clear-verdict";
+
 // Short spoken directions avoid reading decorative icons or closed details.
 export function pageNarration(hash, main) {
+  const answer = answerSummarySpeech(main);
+  if (answer) return answer;
   switch (hash.replace(/^#/, "")) {
     case "practice":
-      return "請選一個主題闖關。每個主題有三關，一關一題，要先過第一關，才能玩下一關。答錯會扣一百元，三關共用一個錢包。主題有：LINE 詐騙情境、熟人來電借錢、假購物網站找碴，也可以按隨機練習。";
+      return `請選一個練習主題。主題有 LINE 詐騙情境、熟人來電借錢、假購物網站找碴，也可以按隨機練習。${spokenText(main.querySelector(".practice-wallet"))}。`;
     case "shop":
       return main.querySelector("[data-shop-speech]")?.innerText || "假購物網站找碴練習。";
     case "rewards":
     case "review":
-      return `我的成績。${[...main.querySelectorAll(".score-card h2, .score-card .score-grade, .score-card .score-progress, .score-card .score-money")].map((node) => node.innerText).join("。")}。`;
+      return `我的成績。${[...main.querySelectorAll(".results-summary p, .score-card h3, .score-card .score-progress, .score-card .score-grade, .results-badges-heading p")].map(spokenText).join("。")}。每個主題都有按鈕，可以開始或繼續闖關。也可以複習 LINE 錯題。`;
     case "guide":
-      return "先按開始闖關，選一個主題，從第一關開始。慢慢看，選一個答案。看完解說就過關了，答錯只會扣錢。";
+      return [
+        ...[...main.querySelectorAll(".guide-intro h1, .guide-intro p, .guide-step h3, .guide-step p, .guide-speech[open] summary, .guide-speech[open] p")]
+          .map(spokenText),
+        "想自己挑題，請按選練習主題",
+      ].join("。") + "。";
     case "mistakes":
-      return main.innerText;
+      return [...main.querySelectorAll(".mistakes-page h1, .mistake-count, .mistake-card h2, .mistake-card p, .mistakes-page .score-go")]
+        .filter((node) => !node.closest("details:not([open])"))
+        .map(spokenText).join("。") + "。";
     default:
       if (hash.startsWith("#levels-"))
-        return [...main.querySelectorAll(".levels-head h1, .level-banner, .level-wallet, .level-node .level-number, .level-node .level-status, .level-result h2, .level-result-money")].map((node) => node.innerText.replace(/\s+/g, "")).join("。");
-      return "這裡可以練習辨認詐騙，保護自己的錢。請按開始闖關，選一個主題，一關一關守住錢包。也可以看我的成績或操作說明。";
+        return [...main.querySelectorAll(".levels-head h1, .level-start-next, .level-banner, .level-wallet, .level-result-badge, .level-result h2, .level-result-copy p, .level-board-progress-label, .level-number, .level-status, .level-title, .level-card-note, .level-card-prerequisite")].map((node) => node.innerText.replace(/[→]/g, "").replace(/\s+/g, "")).join("。");
+      return "這裡可以練習辨認詐騙，保護自己的錢。按開始闖關會隨機出題。想自己挑，就按選練習主題。也可以看我的成績或使用說明。";
   }
+}
+
+function spokenText(node) {
+  return (node?.innerText || "").trim().replace(/\s*\n\s*/g, "。").replace(/\s*[。›]$/, "");
 }

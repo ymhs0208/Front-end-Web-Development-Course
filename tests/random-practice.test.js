@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import {
   activeRandomQuestionIds,
   bank,
@@ -114,19 +115,17 @@ test("mixed-topic random session survives refresh validation, while non-random s
   assert.equal(validateDraft({ ...draft, randomPractice: false }, bank), null);
 });
 
-test("practice picker keeps original icons, states the draw rule, and leaves each topic illustration in place", () => {
+test("practice picker keeps original icons and reserves theme illustrations for level selection", () => {
   const markup = practice();
-  assert.doesNotMatch(markup, /card-(?:line-scam|familiar-call|fake-shop)-pixel\.png|ios-tile-illustration/);
+  assert.doesNotMatch(markup, /level-(?:line|call|shop)-illustration\.webp|ios-tile-illustration/);
   assert.match(markup, /class="ios-tile-icon pixel-tile-icon"/);
-  assert.match(markup, /三個主題各抽 1 題；下一輪避開本輪題目/);
-  const topicImages = {
-    line: "assets/card-line-scam-pixel.png",
-    call: "assets/card-familiar-call-pixel.png",
-    shop: "assets/card-fake-shop-pixel.png",
-  };
-  for (const [theme, image] of Object.entries(topicImages)) {
+  assert.doesNotMatch(markup, /ios-tile-description|辨認假訊息|聽電話，辨認真假|找出網站的可疑處|每個主題各練一題，下次換題目/);
+  assert.match(markup, /data-start="random">.*?<strong>隨機練習<\/strong>/);
+  for (const theme of ["line", "call", "shop"]) {
+    const image = `assets/level-${theme}-illustration.webp`;
     const page = levelsPage(theme);
-    assert.match(page, new RegExp(`class="levels-theme-illustration" src="${image}"`));
+    assert.ok(page.includes(`class="levels-theme-illustration" src="${image}?v=comic-mascots"`));
+    assert.ok(existsSync(new URL(`../dist/${image}`, import.meta.url)));
   }
 });
 

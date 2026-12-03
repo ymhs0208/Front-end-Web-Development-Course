@@ -121,9 +121,9 @@
     max-width: 180px;
     margin: 0 auto 12px;
   }
-  body[data-text-size] .exercise-shell {
+  body[data-text-size] :is(.exercise-shell, .exercise-hud) {
     max-width: 1000px;
-    margin: auto;
+    margin-inline: auto;
   }
   body[data-text-size] .exercise-shell .focus-reader,
   body[data-text-size] .exercise-shell .focus-choices {

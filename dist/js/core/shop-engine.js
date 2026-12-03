@@ -1,4 +1,4 @@
-import { STARTING_MONEY, applyWrongAnswerPenalty } from "./money.js?v=nav-3";
+import { STARTING_MONEY, WALLET_VERSION, applyWrongAnswerPenalty, restoreWalletBalance } from "./money.js?v=welcome-wallet";
 import { flagIds, shopScenes } from "../data/shop-scenarios.js?v=nav-3";
 
 // Pure state transitions for the fake-shop module: no DOM or storage access.
@@ -19,6 +19,7 @@ export function createShopSession(ids) {
     choice: null,
     correct: null,
     money: STARTING_MONEY,
+    walletVersion: WALLET_VERSION,
     lastMoneyLoss: 0,
     modalOpen: false,
     complete: false,
@@ -68,7 +69,7 @@ export function goDecide(session) {
   return { ...session, stage: "decide", lastSpot: null, hintSpot: null };
 }
 
-export function decide(session, question, optionIndex) {
+export function decide(session, question, optionIndex, charge = applyWrongAnswerPenalty) {
   if (
     session.stage !== "decide" ||
     !question ||
@@ -79,7 +80,7 @@ export function decide(session, question, optionIndex) {
   )
     return { session, result: null };
   const correct = optionIndex === question.answer;
-  const debit = correct ? null : applyWrongAnswerPenalty(session.money);
+  const debit = correct || session.replay ? null : charge(session.money);
   const flags = flagIds(currentScene(session));
   const result = {
     questionId: question.id,
@@ -136,8 +137,8 @@ export function validateShopSession(raw, questions) {
   if (!Number.isInteger(raw.index) || raw.index < 0 || raw.index >= raw.ids.length)
     return null;
   if (!["find", "decide", "result"].includes(raw.stage)) return null;
-  if (!Number.isInteger(raw.money) || raw.money < 0 || raw.money > STARTING_MONEY)
-    return null;
+  const money = restoreWalletBalance(raw.money, raw.walletVersion);
+  if (money === null) return null;
   const scene = shopScenes[raw.ids[raw.index]];
   const list = (value, allowed) =>
     Array.isArray(value) && value.every((id) => allowed(id)) ? [...new Set(value)] : null;
@@ -159,7 +160,8 @@ export function validateShopSession(raw, questions) {
     hintsUsed: Number.isInteger(raw.hintsUsed) && raw.hintsUsed >= 0 ? raw.hintsUsed : 0,
     choice: raw.stage === "result" ? raw.choice : null,
     correct: raw.stage === "result" ? raw.choice === question.answer : null,
-    money: raw.money,
+    money,
+    walletVersion: WALLET_VERSION,
     lastMoneyLoss:
       raw.stage === "result" && Number.isInteger(raw.lastMoneyLoss) ? raw.lastMoneyLoss : 0,
     modalOpen: raw.stage === "result" && raw.modalOpen === true,

@@ -2,33 +2,39 @@
 @import url("./css/base.css");
 @import url("./css/responsive.css");
 @import url("./css/exercise.css");
-@import url("./css/accessibility.css");
+@import url("./css/accessibility.css?v=keyboard-access");
 @import url("./css/simple-flow.css");
 
 @import url("./css/ios.css");
-@import url("./css/guide.css");
 
 @import url("./css/desktop.css");
 
-@import url("./css/focus-reader.css");
+@import url("./css/focus-reader.css?v=wallet-position");
 
 @import url("./css/rewards.css");
-@import url("./css/header.css?v=job-9-4");
 @import url("./css/completion.css?v=job-9-4");
-@import url("./css/home.css?v=job-9-4");
-@import url("./css/theme.css?v=job-9-4");
+@import url("./css/home.css?v=home-cta");
+@import url("./css/theme.css?v=home-cta");
 @import url("./css/low-vision.css?v=job-9-4");
 
 @import url("./css/simple-rewards.css?v=job-9-4");
-@import url("./css/desktop-refinement.css?v=job-9-4");
+@import url("./css/desktop-refinement.css?v=wallet-position");
 
 @import url("./css/senior-design.css?v=job-9-4");
 
 @import url("./css/device-layouts.css?v=job-9-4");
 
 @import url("./css/visual-polish.css?v=job-9-4");
-@import url("./css/branch-chat.css?v=nav-3");
-@import url("./css/fake-shop.css?v=shop-7");
+@import url("./css/branch-chat.css?v=immersive-copy");
+@import url("./css/fake-shop.css?v=clue-card");
 
-/* Cute pixel skin, loaded last. */
-@import url("./css/pixel-theme.css?v=nav-3");
+/* Cute pixel skin and first-visit wallet. */
+@import url("./css/pixel-theme.css?v=mascot-greetings");
+@import url("./css/wallet-welcome.css?v=clear-rewards");
+@import url("./css/results-dashboard.css?v=clear-rewards");
+@import url("./css/wallet-reminder.css?v=clear-verdict");
+@import url("./css/guide.css?v=simple-navigation");
+@import url("./css/level-retry.css?v=wallet-hud");
+@import url("./css/level-cards.css?v=locked-level");
+@import url("./css/answer-summary.css?v=clear-verdict");
+@import url("./css/reward-claim.css?v=clear-rewards");
