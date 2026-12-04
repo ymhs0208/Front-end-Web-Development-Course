@@ -1,0 +1,154 @@
+.wallet-welcome {
+  position: fixed;
+  z-index: 100001;
+  inset: 0;
+  display: grid;
+  place-items: safe center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  background: rgba(20, 22, 48, 0.8);
+}
+
+.wallet-welcome-card {
+  width: min(100%, 520px);
+  padding: clamp(18px, 5vw, 34px);
+  border: var(--px-border);
+  border-radius: 16px;
+  background: var(--px-paper);
+  color: var(--px-ink);
+  box-shadow: 7px 7px 0 #11132c;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.wallet-welcome-card > * { margin-block: 0; }
+.wallet-welcome-kicker {
+  color: #2f45bd;
+  font-size: calc(17px * var(--fs, 1));
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+.wallet-welcome-card h2 {
+  margin-top: 5px;
+  font-size: calc(clamp(27px, 6vw, 38px) * var(--fs, 1));
+  font-weight: 900;
+  line-height: 1.25;
+}
+.wallet-welcome-card h2:focus { outline: none; }
+.wallet-welcome-amount {
+  color: #243990;
+  font-size: calc(clamp(34px, 9vw, 54px) * var(--fs, 1));
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+#wallet-welcome-description {
+  margin: 6px auto 5px;
+  color: #24513d;
+  font-size: var(--ui-copy-size);
+  font-weight: 800;
+}
+.wallet-welcome-rule {
+  margin-top: 10px;
+  font-size: calc(17px * var(--fs, 1));
+}
+body.pixel-theme .wallet-welcome-action.primary {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px;
+  font-size: calc(23px * var(--fs, 1));
+}
+.wallet-welcome-skip {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #35436f;
+  font-size: calc(16px * var(--fs, 1));
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.wallet-welcome-scene {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 17em);
+  height: 9em;
+  margin: 4px auto 12px;
+  background: radial-gradient(ellipse at 50% 58%, #e1e8ff 0%, transparent 68%);
+  font-size: clamp(12px, 4vw, 17px);
+}
+.wallet-welcome-purse {
+  position: absolute;
+  z-index: 1;
+  right: 15%;
+  bottom: 10%;
+  left: 15%;
+  height: 50%;
+  border: 4px solid var(--px-ink);
+  border-radius: 12px;
+  background: #2f45bd;
+  box-shadow: 0 6px 0 #1b1d3a;
+  transform: rotate(-3deg);
+}
+.wallet-welcome-pocket {
+  position: absolute;
+  inset: 16% -4px -4px;
+  border: 4px solid var(--px-ink);
+  border-radius: 9px;
+  background: #6380f1;
+  box-shadow: inset 0 4px 0 #a4b6ff;
+}
+.wallet-welcome-pocket::before {
+  position: absolute;
+  inset: 22% 8% 16%;
+  border: 2px dashed #243990;
+  border-radius: 5px;
+  content: "";
+}
+.wallet-welcome-clasp {
+  position: absolute;
+  top: 32%;
+  right: -4px;
+  display: grid;
+  width: 37%;
+  height: 60%;
+  place-items: center;
+  border: 3px solid var(--px-ink);
+  border-radius: 6px 0 0 6px;
+  background: var(--px-yellow);
+}
+.wallet-welcome-clasp svg { width: 1.25em; height: 1.25em; }
+.wallet-welcome-coins span {
+  position: absolute;
+  top: 13%;
+  left: var(--coin-left, 42%);
+  transform: rotate(var(--coin-angle, -8deg));
+}
+.wallet-welcome-coins svg { width: 2.55em; height: 2.55em; }
+.wallet-welcome-coins span:first-child { --coin-left: 23%; --coin-angle: -19deg; top: 24%; }
+.wallet-welcome-coins span:last-child { --coin-left: 62%; --coin-angle: 16deg; top: 19%; }
+.wallet-welcome.is-received .wallet-welcome-coins span { animation: wallet-coin-deposit 0.65s ease both; }
+.wallet-welcome.is-received .wallet-welcome-coins span:nth-child(2) { animation-delay: 0.09s; }
+.wallet-welcome.is-received .wallet-welcome-coins span:last-child { animation-delay: 0.18s; }
+.wallet-welcome.is-received .wallet-welcome-purse { animation: wallet-purse-receive 0.6s 0.26s ease both; }
+.wallet-welcome.is-received .wallet-welcome-amount { color: #186744; }
+
+@keyframes wallet-coin-deposit {
+  from { transform: translateY(-0.6em) rotate(var(--coin-angle, -8deg)); }
+  64% { transform: translateY(2.25em) scale(0.8); opacity: 1; }
+  to { transform: translateY(2.7em) scale(0.6); opacity: 0; }
+}
+@keyframes wallet-purse-receive {
+  from, to { transform: rotate(-3deg); }
+  46% { transform: translateY(-0.3em) rotate(3deg) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wallet-welcome.is-received .wallet-welcome-coins span { visibility: hidden; }
+  .wallet-welcome.is-received .wallet-welcome-purse { animation: none; }
+}

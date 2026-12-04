@@ -1,0 +1,187 @@
+.wallet-reminder-overlay {
+  overscroll-behavior: contain;
+}
+.wallet-reminder-card {
+  --reminder-tint: #fff0df;
+  --reminder-accent: #8b3c25;
+  display: grid;
+  width: min(100%, 500px);
+  max-height: calc(100dvh - 36px);
+  gap: 10px;
+  overflow: auto;
+  padding: clamp(14px, 4vw, 24px);
+  border: var(--px-border);
+  border-radius: 14px;
+  background: var(--px-paper);
+  color: var(--px-ink);
+  box-shadow: var(--px-shadow-sm);
+  line-height: 1.45;
+}
+.wallet-reminder-card.is-safe {
+  --reminder-tint: #e4f4e9;
+  --reminder-accent: #175738;
+}
+.wallet-reminder-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wallet-reminder-heading p,
+.wallet-reminder-heading h2,
+.wallet-reminder-figures,
+.wallet-reminder-note,
+.wallet-reminder-reason p { margin: 0; }
+.wallet-reminder-heading p {
+  color: var(--verdict-ink);
+  font-size: calc(16px * var(--fs, 1));
+  font-weight: 800;
+}
+.wallet-reminder-heading h2 {
+  color: var(--verdict-ink);
+  font-size: calc(clamp(23px, 5vw, 31px) * var(--fs, 1));
+  font-weight: 900;
+  line-height: 1.25;
+}
+.wallet-reminder-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  gap: 8px;
+}
+.wallet-reminder-figures > div {
+  container-type: inline-size;
+  padding: 7px 9px;
+  border: 1px solid #bec8b9;
+  border-radius: 8px;
+  background: #edf5ec;
+}
+.wallet-reminder-figures > .wallet-reminder-debit {
+  border-color: #dec1a7;
+  background: var(--reminder-tint);
+}
+.wallet-reminder-figures dt {
+  font-size: calc(16px * var(--fs, 1));
+  font-weight: 700;
+}
+.wallet-reminder-figures dd {
+  margin: 2px 0 0;
+  color: #175738;
+  font-size: calc(clamp(21px, 4.8vw, 28px) * var(--fs, 1));
+  font-size: min(calc(clamp(21px, 4.8vw, 28px) * var(--fs, 1)), 19.5cqi);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.wallet-reminder-debit dd { color: var(--reminder-accent); }
+.wallet-debit-meter {
+  position: relative;
+  height: 15px;
+  border: 2px solid #28304b;
+  border-radius: 5px;
+  background: #343956;
+}
+.wallet-debit-track {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.wallet-debit-track > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+}
+.wallet-debit-fill {
+  background: repeating-linear-gradient(90deg, #8fdf9f 0 11px, #6cc987 11px 14px);
+  transform: scaleX(var(--wallet-fill));
+}
+.wallet-debit-trail {
+  background: #f3b657;
+  opacity: 0;
+  transform: scaleX(var(--wallet-origin));
+}
+.is-counting-debit .wallet-debit-trail {
+  animation: wallet-debit-trail 700ms ease-out both;
+}
+.is-counting-debit .wallet-reminder-debit dd {
+  animation: wallet-debit-impact 360ms ease-out both;
+}
+.wallet-debit-coins {
+  position: absolute;
+  top: 0;
+  left: clamp(18px, calc(var(--wallet-origin) * 100% - 19px), calc(100% - 19px));
+  pointer-events: none;
+}
+.wallet-debit-coins .pixel-sprite {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+}
+.is-counting-debit .wallet-debit-coins .pixel-sprite {
+  animation: wallet-debit-coin 450ms ease-out var(--coin-delay, 40ms) both;
+}
+.wallet-debit-coins .pixel-sprite:nth-child(1) { --coin-x: -18px; --coin-y: -13px; --coin-delay: 140ms; }
+.wallet-debit-coins .pixel-sprite:nth-child(2) { --coin-x: -6px; --coin-y: -20px; }
+.wallet-debit-coins .pixel-sprite:nth-child(3) { --coin-x: 6px; --coin-y: -11px; --coin-delay: 205ms; }
+
+@keyframes wallet-debit-impact {
+  35% { color: #a12718; text-shadow: 0 1px #fff; }
+}
+@keyframes wallet-debit-trail {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes wallet-debit-coin {
+  0% { transform: translateY(4px) scale(.65); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(var(--coin-x), var(--coin-y)) scale(.7); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-counting-debit :is(.wallet-debit-trail, .wallet-reminder-debit dd, .wallet-debit-coins .pixel-sprite) {
+    animation: none;
+  }
+}
+.wallet-reminder-note {
+  color: var(--px-muted);
+  font-size: calc(16px * var(--fs, 1));
+}
+.wallet-reminder-reason {
+  padding: 8px 10px;
+  border-left: 3px solid #a66338;
+  border-radius: 5px;
+  background: #fff2e6;
+  font-size: calc(17px * var(--fs, 1));
+}
+.wallet-reminder-reason strong { color: var(--reminder-accent); }
+.wallet-reminder-reason p { margin-top: 2px; }
+body.pixel-theme .wallet-reminder-next.primary {
+  min-height: 52px;
+  margin-top: 2px;
+  padding: 8px 14px;
+  font-size: calc(20px * var(--fs, 1));
+  line-height: 1.3;
+}
+body.pixel-theme .wallet-reminder-card .wallet-reminder-next.primary:hover {
+  transform: none;
+}
+.wallet-reminder-illustration {
+  display: grid;
+  height: clamp(74px, 21dvh, 140px);
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #d8d9e0;
+  border-radius: 8px;
+  background: #f2f3f7;
+}
+.wallet-reminder-illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .wallet-reminder-card { max-height: calc(100dvh - 24px); }
+}

@@ -16,9 +16,9 @@ body[data-text-size="3"] .exercise-shell .focus-top {
   justify-content: space-between;
   gap: 10px;
 }
-body[data-text-size="3"] .exercise-shell {
+body[data-text-size="3"] :is(.exercise-shell, .exercise-hud) {
   max-width: 900px;
-  margin: auto;
+  margin-inline: auto;
 }
 .focus-reader,
 .focus-choices {

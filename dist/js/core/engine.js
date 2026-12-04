@@ -1,7 +1,8 @@
 import {
   activeLineQuestionIds,
   branchScenarios,
-} from "../data/questions.js?v=job-9-4";
+} from "../data/questions.js?v=nav-3";
+import { RANDOM_PRACTICE_THEME_IDS } from "./random-practice.js?v=rp-20261201";
 
 export function shuffle(a) {
   const out = [...a];
@@ -41,7 +42,24 @@ export function selectReview(
     .slice(0, count)
     .map((entry) => entry.question);
 }
-export function selectQuestions(questions, attempts, mode, questionId) {
+export function selectRandomPracticeQuestions(questions, previousIds = [], random = Math.random) {
+  const previous = new Set(Array.isArray(previousIds) ? previousIds : []);
+  return RANDOM_PRACTICE_THEME_IDS.map((themeIds) => {
+    const topicQuestions = themeIds
+      .map((id) => questions.find((question) => question.id === id))
+      .filter(Boolean);
+    const unseenThisRound = topicQuestions.filter((question) => !previous.has(question.id));
+    const candidates = unseenThisRound.length ? unseenThisRound : topicQuestions;
+    if (!candidates.length) return null;
+    const draw = Number(random());
+    const index = Math.min(
+      candidates.length - 1,
+      Math.floor(Math.max(0, Number.isFinite(draw) ? draw : 0) * candidates.length),
+    );
+    return candidates[index];
+  }).filter(Boolean);
+}
+export function selectQuestions(questions, attempts, mode, questionId, previousIds = []) {
   const regularQuestions = questions.filter(
     (q) => !q.branchScenario && activeLineQuestionIds.includes(q.id),
   );
@@ -50,8 +68,7 @@ export function selectQuestions(questions, attempts, mode, questionId) {
   if (scenario)
     return questions.filter((q) => q.id === scenario.startId).slice(0, 1);
   if (mode === "review") return selectReview(regularQuestions, attempts);
+  if (mode === "random") return selectRandomPracticeQuestions(questions, previousIds);
   if (mode === "all" || mode === "line") return shuffle(regularQuestions);
-  return shuffle(
-    regularQuestions.filter((q) => mode === "random" || q.type === mode),
-  ).slice(0, 3);
+  return shuffle(regularQuestions.filter((q) => q.type === mode)).slice(0, 3);
 }

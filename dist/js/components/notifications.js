@@ -1,4 +1,4 @@
-import { $ } from "../core/dom.js?v=job-9-4";
+import { $ } from "../core/dom.js?v=nav-3";
 let toastTimer;
 export function toast(t) {
   $("#toast").textContent = t;

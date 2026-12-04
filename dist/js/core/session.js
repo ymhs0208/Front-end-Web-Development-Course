@@ -1,6 +1,8 @@
 // Keep an in-progress exercise through refreshes without recording answers twice.
-import { STARTING_MONEY, WRONG_ANSWER_PENALTY } from "./money.js?v=job-9-4";
-import { activeLineQuestionIds } from "../data/questions.js?v=job-9-4";
+import { STARTING_MONEY, WALLET_VERSION, WRONG_ANSWER_PENALTY, restoreWalletBalance } from "./money.js?v=welcome-wallet";
+import { activeLineQuestionIds, activeRandomQuestionIds } from "../data/questions.js?v=nav-3";
+import { validateShopSession } from "./shop-engine.js?v=welcome-wallet";
+import { isRandomPracticeQuestionSet } from "./random-practice.js?v=rp-20261201";
 const KEY = "vault-exercise-v1";
 export function validateDraft(draft, questions) {
   const maxQuestions = draft?.branchFlow === true ? 8 : 3;
@@ -15,17 +17,19 @@ export function validateDraft(draft, questions) {
   if (selected.some((q) => !q) || new Set(draft.ids).size !== draft.ids.length)
     return null;
   const branchFlow = draft.branchFlow === true;
+  const randomPractice = draft.randomPractice === true;
   const branchScenario = selected[0]?.branchScenario || null;
+  if (randomPractice && (branchFlow || !isRandomPracticeQuestionSet(selected.map((question) => question.id))))
+    return null;
   if (
     !branchFlow &&
-    selected.some((question) => !activeLineQuestionIds.includes(question.id))
+    selected.some((question) =>
+      !(randomPractice ? activeRandomQuestionIds : activeLineQuestionIds).includes(question.id),
+    )
   )
     return null;
-  if (
-    draft.money !== undefined &&
-    (!Number.isInteger(draft.money) || draft.money < 0 || draft.money > STARTING_MONEY)
-  )
-    return null;
+  const money = draft.money === undefined ? STARTING_MONEY : restoreWalletBalance(draft.money, draft.walletVersion, branchFlow);
+  if (money === null) return null;
   if (
     branchFlow &&
     (!branchScenario || selected.some((q) => q.branchScenario !== branchScenario))
@@ -120,8 +124,11 @@ export function validateDraft(draft, questions) {
       correct: step.correct,
     })),
     branchFlow,
+    randomPractice,
+    shopState: randomPractice && selected[draft.index]?.type === "shop" && draft.shopState?.ids?.length === 1 && draft.shopState.ids[0] === selected[draft.index].id
+      ? validateShopSession(draft.shopState, questions) : null,
     branchScenario,
-    money: draft.money ?? STARTING_MONEY,
+    money,
     lastMoneyLoss: Number.isInteger(draft.lastMoneyLoss) && draft.lastMoneyLoss >= 0 && draft.lastMoneyLoss <= WRONG_ANSWER_PENALTY
       ? draft.lastMoneyLoss
       : 0,
@@ -140,12 +147,22 @@ export function validateDraft(draft, questions) {
       : [],
     interactionStage: draft.interactionStage === "job-refusal"
       ? "job-block-ready"
-      : ["compose", "fake-site", "screen-share", "hangup", "call-incoming", "call-active", "call-followup", "call-ended", "call-declined", "call-final-declined", "call-followup-declined", "call-followup-missed", "call-result-risk", "call-result-safe", "job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked"].includes(draft.interactionStage)
+      : ["compose", "fake-site", "screen-share", "hangup", "call-incoming", "call-active", "call-followup", "call-ended", "call-declined", "call-final-declined", "call-followup-declined", "call-followup-missed", "call-result-risk", "call-result-safe", "job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked", "branch-ringing"].includes(draft.interactionStage)
       ? draft.interactionStage
       : "chat",
     jobMenuReturnStage: ["job-contact", "job-block-ready"].includes(draft.jobMenuReturnStage)
       ? draft.jobMenuReturnStage
       : null,
+    jobMenuNotice: typeof draft.jobMenuNotice === "string" ? draft.jobMenuNotice.slice(0, 320) : "",
+    jobNotificationsMuted: draft.jobNotificationsMuted === true,
+    jobReminderMessageCount:
+      selected[draft.index]?.id === "line-scam-9" && draft.jobNotificationsMuted === true
+        ? draft.jobReminderMessageCount === 2 ? 2 : 1
+        : 0,
+    jobReplyMessageCount:
+      selected[draft.index]?.id === "line-scam-9" && ["job-contact", "job-payment", "job-payment-warning", "job-block-ready", "job-menu", "job-blocked"].includes(draft.interactionStage)
+        ? draft.jobReplyMessageCount === 2 ? 2 : 1
+        : 0,
     callStartedAt: Number.isFinite(draft.callStartedAt) ? draft.callStartedAt : null,
     callCount: Number.isInteger(draft.callCount) && draft.callCount >= 0 && draft.callCount <= 2
       ? draft.callCount
@@ -155,6 +172,12 @@ export function validateDraft(draft, questions) {
           ? 1
           : 0,
     sentMessage: typeof draft.sentMessage === "string" ? draft.sentMessage : "",
+    declineCount: Number.isInteger(draft.declineCount) && draft.declineCount >= 0 && draft.declineCount <= 2 ? draft.declineCount : 0,
+    declinedCall: draft.declinedCall === true,
+    level: Number.isInteger(draft.level) && draft.level >= 1 && draft.level <= 3 ? draft.level : null,
+    levelTheme: ["line", "call", "shop"].includes(draft.levelTheme) ? draft.levelTheme : null,
+    replay: draft.replay === true,
+    missRecorded: draft.missRecorded === true,
   };
 }
 export function restoreSession(questions) {
@@ -180,7 +203,10 @@ export function saveSession(session) {
           selectedAnswer: session.selectedAnswer,
           branchPath: session.branchPath,
           branchFlow: session.branchFlow,
+          randomPractice: session.randomPractice === true,
+          shopState: session.shopState ?? null,
           money: session.money,
+          walletVersion: WALLET_VERSION,
           lastMoneyLoss: session.lastMoneyLoss ?? 0,
           wrongAnswerAcknowledged: session.wrongAnswerAcknowledged === true,
           wrongActionPending: session.wrongActionPending === true,
@@ -192,9 +218,19 @@ export function saveSession(session) {
           readerHistory: session.readerHistory,
           interactionStage: session.interactionStage,
           jobMenuReturnStage: session.jobMenuReturnStage ?? null,
+          jobMenuNotice: session.jobMenuNotice ?? "",
+          jobNotificationsMuted: session.jobNotificationsMuted === true,
+          jobReminderMessageCount: session.jobReminderMessageCount ?? 0,
+          jobReplyMessageCount: session.jobReplyMessageCount ?? 0,
           callStartedAt: session.callStartedAt ?? null,
           callCount: session.callCount ?? 0,
           sentMessage: session.sentMessage,
+          declineCount: session.declineCount ?? 0,
+          level: session.level ?? null,
+          levelTheme: session.levelTheme ?? null,
+          replay: session.replay === true,
+          missRecorded: session.missRecorded === true,
+          declinedCall: session.declinedCall === true,
         }),
       );
   } catch {

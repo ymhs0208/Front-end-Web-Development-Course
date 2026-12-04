@@ -1,16 +1,102 @@
-import { activeLineQuestionIds, bank } from "../data/questions.js?v=job-9-4";
-import { getState, getMistakes } from "../core/store.js?v=job-9-4";
-import {
-  getRewards,
-  getCompanion,
-} from "../core/rewards.js?v=job-9-4";
-import { rewardBadges } from "../components/badges.js?v=job-9-4";
-import { companion } from "../components/companion.js?v=job-9-4";
+import { STARTING_MONEY, WRONG_ANSWER_PENALTY, formatMoney } from "../core/money.js?v=welcome-wallet";
+import { bank } from "../data/questions.js?v=nav-3";
+import { getPendingBadgeUnlocks, getState } from "../core/store.js?v=nav-3";
+import { getRewards } from "../core/rewards.js?v=clear-rewards";
+import { LEVEL_COUNT, getLevelProgress, getWalletBalance, gradeFor, levelThemes } from "../core/levels.js?v=shared-wallet";
+import { badgeIcon, rewardBadges } from "../components/badges.js?v=clear-rewards";
+import { pixelIcon } from "../components/pixel-art.js?v=nav-3";
+import { renderRewardClaim } from "../features/reward-claim.js?v=clear-rewards";
+
+function levelSteps(cleared) {
+  return `<ol class="score-steps" role="list" aria-label="各關狀態">${Array.from({ length: LEVEL_COUNT }, (_, index) => {
+    const level = index + 1;
+    const [state, label, icon] = level <= cleared ? ["cleared", "已過關", "check"]
+      : level === cleared + 1 ? ["open", "可挑戰", "flag"] : ["locked", "未解鎖", "lock"];
+    return `<li class="score-step is-${state}">
+      <span class="score-step-token" aria-hidden="true">${pixelIcon(icon)}</span>
+      <strong>第 ${level} 關</strong><span>${label}</span>
+    </li>`;
+  }).join("")}</ol>`;
+}
+
+function themeAction(theme, progress) {
+  const nextLevel = progress.cleared + 1;
+  if (nextLevel > LEVEL_COUNT) {
+    return `<a class="score-go" href="#levels-${theme.id}" aria-label="查看關卡與重玩：${theme.title}">查看關卡與重玩 <span aria-hidden="true">›</span></a>`;
+  }
+  const action = progress.misses[nextLevel] ? "再試" : progress.cleared ? "繼續" : "開始";
+  const label = `${action}第 ${nextLevel} 關`;
+  return `<button class="score-go" type="button" data-level-start="${theme.id}" data-level="${nextLevel}" aria-label="${label}：${theme.title}">${label} <span aria-hidden="true">›</span></button>`;
+}
+
+function themeCard(theme, progress) {
+  const grade = progress.cleared === LEVEL_COUNT ? gradeFor(progress.gradeMoney ?? theme.startMoney, theme.startMoney) : null;
+  const best = progress.best ? gradeFor(progress.best.money, theme.startMoney) : null;
+  return `<li class="score-card score-theme-${theme.id}">
+    <div class="score-heading"><span class="score-icon" aria-hidden="true">${pixelIcon(theme.icon)}</span><h3>${theme.title}</h3></div>
+    <div class="score-body">
+      <p class="score-progress">已通過 <strong>${progress.cleared} / ${LEVEL_COUNT}</strong> 關</p>
+      ${levelSteps(progress.cleared)}
+      ${grade ? `<p class="score-grade">${pixelIcon("award")} <span>本次等第 <strong>${grade.label}</strong></span></p>` : ""}
+      ${best ? `<p class="score-best">最佳紀錄 <strong>${best.label}</strong></p>` : ""}
+      ${themeAction(theme, progress)}
+    </div>
+  </li>`;
+}
+
 export function rewardsPage() {
-  const reward = getRewards(getState().attempts, bank);
-  const friend = getCompanion(reward.stars, reward.total);
-  const due = getMistakes().filter((question) => activeLineQuestionIds.includes(question.id)).length;
-  return `<section class="rewards-page"><div class="ios-title"><h1>我的獎勵</h1></div>
-    <section class="companion-card simple-reward-card" aria-label="安心星獎勵">${companion(friend.stage)}<p class="companion-count"><strong>${reward.stars}</strong><span>顆星</span></p><button class="primary" data-start="${due ? "review" : "random"}">繼續練習</button></section>
-    <div class="section-head"><h2>我的勳章</h2><span class="reward-total">已獲得 ${reward.earned} 枚</span></div>${rewardBadges(reward.badges)}<details class="reward-rules"><summary>獎勵怎麼拿？</summary><ul><li><strong>安心星</strong><span>每完成 1 題，加 1 顆星。答錯、重複練習都算。</span></li>${reward.badges.map((b) => `<li><strong>${b.title}</strong><span>${b.description}</span></li>`).join("")}</ul></details></section>`;
+  const { attempts } = getState();
+  const reward = getRewards(attempts, bank);
+  const themes = Object.values(levelThemes).map((theme) => ({ theme, progress: getLevelProgress(theme.id) }));
+  const cleared = themes.reduce((total, { progress }) => total + progress.cleared, 0);
+  const total = themes.length * LEVEL_COUNT;
+  return `<section class="results-dashboard game-results" aria-labelledby="results-title">
+    <div class="results-summary">
+      <div class="results-title">
+        <h1 id="results-title">我的成績</h1>
+      </div>
+      <div class="results-mascot" aria-hidden="true">
+        <span class="results-sparkle"></span>
+        <img src="assets/home-mascot-bear.webp" width="384" height="384" alt="">
+        <span class="results-sparkle"></span>
+      </div>
+      <div class="results-hud">
+        <div class="results-meter">
+          <p>${pixelIcon("flag")} 已通過 <strong>${cleared} / ${total}</strong> 關</p>
+          <div class="results-progress-track" aria-hidden="true">${Array.from({ length: total }, (_, index) =>
+            `<span class="${index < cleared ? "is-filled" : ""}"></span>`).join("")}</div>
+        </div>
+        <div class="results-balance">
+          ${pixelIcon("coin")}
+          <p class="results-wallet">共用練習金 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></p>
+        </div>
+      </div>
+    </div>
+    <div class="results-quick-actions" role="group" aria-label="成績捷徑">
+      <button type="button" class="score-go" data-show-badges>查看勳章 <span aria-hidden="true">↓</span></button>
+      <a class="score-go" href="#mistakes">複習 LINE 錯題 <span aria-hidden="true">›</span></a>
+    </div>
+    <section class="results-missions" aria-labelledby="results-missions-title">
+      <h2 id="results-missions-title">闖關進度</h2>
+      <ul class="score-list" role="list">${themes.map(({ theme, progress }) => themeCard(theme, progress)).join("")}</ul>
+    </section>
+    <section class="results-badges" aria-labelledby="results-badges-title">
+      <div class="results-badges-heading">
+        <h2 id="results-badges-title" tabindex="-1">${badgeIcon("medal")} 我的勳章</h2>
+        <p>已獲得 <strong>${reward.earned} / ${reward.badges.length}</strong> 枚</p>
+      </div>
+      ${rewardBadges(reward.badges)}
+    </section>
+    <details class="reward-rules results-rules">
+      <summary>成績與勳章怎麼算？</summary>
+      <ul><li><strong>過關規則</strong><span>答對才過關。答錯扣 ${formatMoney(WRONG_ANSWER_PENALTY)}，可以重試。</span></li>
+      <li><strong>共用錢包</strong><span>所有主題和隨機練習都用同一筆錢。重玩已過關的題目不扣款。餘額用完後，錢包會補回 ${formatMoney(STARTING_MONEY)}，正在玩的主題從第 1 關重來。</span></li>
+      <li><strong>錢包等第</strong><span>各主題按該主題的答錯次數計算等第。三關完成後，全對是金錢包，答錯一次是銀錢包，兩次是銅錢包，三次以上是鐵錢包。</span></li>
+      ${reward.badges.map((badge) => `<li><strong>${badge.title}</strong><span>${badge.description}</span></li>`).join("")}</ul>
+    </details>
+    <details class="reward-rules results-rules">
+      <summary id="results-progress-settings">進度設定</summary>
+      <div class="reset-progress"><button type="button" class="secondary reset-progress-button" data-reset-progress>重置進度</button><p>清除闖關紀錄和勳章，共用錢包回到 ${formatMoney(STARTING_MONEY)}。字體和朗讀設定會保留。</p></div>
+    </details>
+  </section>${renderRewardClaim({ badges: getPendingBadgeUnlocks() })}`;
 }

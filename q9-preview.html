@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Q9 聊天流程預覽</title>
+</head>
+<body>
+  <p>正在開啟第 9 題聊天流程預覽…</p>
+  <script>
+    const startAtInvite = new URLSearchParams(location.search).get("start") === "1";
+    const previewSession = {
+      ids: ["line-scam-9"],
+      index: 0,
+      score: 0,
+      answered: false,
+      complete: false,
+      selectedAnswer: null,
+      branchPath: [],
+      branchFlow: false,
+      money: 400,
+      lastMoneyLoss: 0,
+      wrongAnswerAcknowledged: false,
+      wrongActionPending: false,
+      bankruptAcknowledged: false,
+      nextId: null,
+      questionView: "read",
+      readerOffset: 0,
+      readerHistory: [],
+      interactionStage: startAtInvite ? "chat" : "job-contact",
+      jobMenuReturnStage: null,
+      jobNotificationsMuted: false,
+      jobReminderMessageCount: 0,
+      jobReplyMessageCount: startAtInvite ? 0 : 2,
+      sentMessage: ""
+    };
+    try {
+      sessionStorage.setItem("vault-exercise-v1", JSON.stringify(previewSession));
+      location.replace("./dist/index.html#exercise");
+    } catch (error) {
+      document.body.textContent = "預覽初始化失敗，請重新載入。";
+    }
+  </script>
+</body>
+</html>

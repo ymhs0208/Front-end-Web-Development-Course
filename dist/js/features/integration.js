@@ -1,23 +1,27 @@
-import { bank } from "../data/questions.js?v=job-9-4";
+import { bank } from "../data/questions.js?v=nav-3";
 import {
   getState,
   getScenarioResults,
+  getShopResults,
   recordResult,
-} from "../core/store.js?v=job-9-4";
-import { toast } from "../components/notifications.js?v=job-9-4";
+} from "../core/store.js?v=nav-3";
+import { toast } from "../components/notifications.js?v=nav-3";
 // Public compatibility boundary shared by the three team modules.
-export function initIntegration(exercise) {
+export function initIntegration(exercise, shop) {
   window.VaultTraining = Object.freeze({
     recordResult,
     getQuestions: () => structuredClone(bank),
     getProgress: () => getState().attempts,
     getScenarioResults,
+    getShopResults,
     startPractice: (mode) =>
-      exercise.start(
-        ["line", "phone", "shop", "review", "all", "borrow-branch"].includes(mode)
-          ? mode
-          : "random",
-      ),
+      mode === "shop" && shop
+        ? shop.start()
+        : exercise.start(
+            ["line", "phone", "review", "all", "borrow-branch"].includes(mode)
+              ? mode
+              : "random",
+          ),
   });
   window.addEventListener("vault:module-result", (event) => {
     try {

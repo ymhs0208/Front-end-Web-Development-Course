@@ -5,10 +5,20 @@ const drawings = {
   next: `<rect x="27" y="19" width="166" height="148" rx="23" fill="#eaf4ed"/><circle cx="110" cy="68" r="31" fill="#168349"/><path d="m94 67 11 11 23-24" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M73 113h74" stroke="#9dbca7" stroke-width="5" stroke-linecap="round"/><rect x="58" y="129" width="104" height="27" rx="10" fill="#168349"/><path d="M92 142h33m-9-7 9 7-9 7" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 const steps = [
-  { icon: "start", title: "按「開始練習」", description: "點最上方的大按鈕。" },
-  { icon: "choose", title: "點一個答案", description: "慢慢想，選一個。" },
-  { icon: "next", title: "看解說，按下一題", description: "答錯也沒關係。" },
+  { icon: "start", title: "開始練習", description: "首頁按「開始闖關」會隨機出題，也可以自己選練習主題。" },
+  { icon: "choose", title: "看情境，選做法", description: "看畫面或按朗讀，再選你會怎麼做。" },
+  { icon: "next", title: "看結果", description: "先看安全做法，再回關卡地圖或重試。" },
 ];
 export function guideSteps() {
-  return `<ol class="visual-steps">${steps.map((step, index) => `<li class="visual-step"><span class="step-count" aria-hidden="true">${index + 1}</span><div class="step-illustration" aria-hidden="true"><svg viewBox="0 0 220 190" fill="none">${drawings[step.icon]}</svg></div><h2>${step.title}</h2><p>${step.description}</p></li>`).join("")}</ol>`;
+  return `<ol class="guide-steps" role="list">
+    ${steps.map((step, index) => `
+      <li class="guide-step">
+        <span class="guide-step-number" aria-hidden="true">${index + 1}</span>
+        <div class="guide-step-copy">
+          <h3>${step.title}</h3>
+          <p>${step.description}</p>
+        </div>
+        <svg class="guide-step-art" viewBox="24 12 172 158" fill="none" aria-hidden="true" focusable="false">${drawings[step.icon]}</svg>
+      </li>`).join("")}
+  </ol>`;
 }
