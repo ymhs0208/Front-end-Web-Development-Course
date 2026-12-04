@@ -31,6 +31,7 @@ export function initBadgeUnlockNotice() {
 
   function hide() {
     const restoreFocus = notice.contains(document.activeElement);
+    const details = notice.previousElementSibling?.querySelector(":scope > summary");
     pauseTimer();
     visibility.unobserve(notice);
     visible = false;
@@ -40,8 +41,8 @@ export function initBadgeUnlockNotice() {
     announced = false;
     announcement.textContent = "";
     if (restoreFocus) {
-      const target = main.querySelector(".answer-summary-actions button, .wrong-answer-explanation button[data-next]") || main;
-      target.focus({ preventScroll: true });
+      const target = details || main.querySelector(".answer-summary-actions button, .wrong-answer-explanation button[data-next]") || main;
+      target.focus();
     }
   }
 
@@ -66,16 +67,18 @@ export function initBadgeUnlockNotice() {
       hide();
       return;
     }
-    const actions = main.querySelector(".answer-summary-actions") || main.querySelector(".wrong-answer-explanation");
-    if (!actions) {
+    const summary = main.querySelector(".answer-summary:has(.answer-summary-actions)");
+    const details = summary?.parentElement.querySelectorAll(":scope > .answer-details");
+    const anchor = details?.[details.length - 1] || summary || main.querySelector(".wrong-answer-explanation");
+    if (!anchor) {
       if (!notice.hidden) hide();
       return;
     }
-    if (actions.nextElementSibling !== notice) {
+    if (anchor.nextElementSibling !== notice) {
       visibility.unobserve(notice);
       visible = false;
       pauseTimer();
-      actions.after(notice);
+      anchor.after(notice);
       notice.hidden = false;
       visibility.observe(notice);
     }
@@ -104,8 +107,8 @@ export function initBadgeUnlockNotice() {
     notice.innerHTML = `<div class="badge-unlock-panel">
       <span class="badge-unlock-icon" aria-hidden="true">${badgeIcon("medal")}</span>
       <strong class="badge-unlock-title">${title}</strong>
-      <button type="button" class="badge-unlock-dismiss">收起</button>
       <p class="badge-unlock-names">${escapeHtml(names)}</p>
+      <button type="button" class="badge-unlock-dismiss" aria-label="收起勳章提醒">收起</button>
     </div>`;
     requestAnimationFrame(placeInResult);
   });
