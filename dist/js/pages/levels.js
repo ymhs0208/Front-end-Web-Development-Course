@@ -72,6 +72,20 @@ function resultCard(theme, progress) {
   </section>`;
 }
 
+function recoveryComic(themeId) {
+  if (themeId !== "call") return "";
+  return `<details class="recovery-comic">
+    <summary class="recovery-comic-summary">
+      <span class="recovery-comic-mark" aria-hidden="true">165</span>
+      <span class="recovery-comic-label"><strong>被騙了怎麼辦？</strong><small>點擊展開四格漫畫，看看可以怎麼處理</small></span>
+      <span class="recovery-comic-toggle"><span class="recovery-comic-open">展開漫畫 <span aria-hidden="true">＋</span></span><span class="recovery-comic-close">收起漫畫 <span aria-hidden="true">－</span></span></span>
+    </summary>
+    <div class="recovery-comic-content">
+      <img src="assets/anti-scam-recovery-comic.webp?v=20261207" width="1856" height="2320" loading="lazy" alt="四格漫畫：發現匯款有問題後先停止付款、保存對話和轉帳紀錄，撥打 165 詢問或報案，再提醒朋友不要匯款；追回款項並無保證。" />
+    </div>
+  </details>`;
+}
+
 // Level map for one practice theme.
 export function levelsPage(themeId) {
   const theme = levelThemes[themeId];
@@ -121,6 +135,7 @@ export function levelsPage(themeId) {
       <ol class="level-map" aria-label="各關卡" role="list">${Array.from({ length: LEVEL_COUNT }, (_, index) => levelNode(theme, index + 1, progress)).join("")}</ol>
     </section>
     ${best}
+    ${recoveryComic(themeId)}
   </section>${claim}`;
   if (!hasPrize) clearLevelEvent(themeId);
   return html;

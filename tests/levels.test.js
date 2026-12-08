@@ -41,6 +41,18 @@ test("each theme is three existing questions, unchanged", () => {
   assert.deepEqual(Object.values(levelThemes).map((theme) => theme.startMoney), [1000, 1000, 1000]);
 });
 
+test("the single recovery comic is only on the familiar-call level map", () => {
+  withStorage(() => {
+    const call = levelsPage("call");
+    assert.match(call, /<details class="recovery-comic">/);
+    assert.match(call, /被騙了怎麼辦？/);
+    assert.match(call, /assets\/anti-scam-recovery-comic\.webp\?v=20261207/);
+    assert.equal((call.match(/class="recovery-comic"/g) || []).length, 1);
+    assert.doesNotMatch(levelsPage("line"), /recovery-comic/);
+    assert.doesNotMatch(levelsPage("shop"), /recovery-comic/);
+  });
+});
+
 test("levels unlock one at a time and share one wallet", () => {
   withStorage(() => {
     assert.equal(levelState("call", 1), "open");
