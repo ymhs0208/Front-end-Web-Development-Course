@@ -1,0 +1,73 @@
+/* Page fill: the footer sits at the bottom of short pages, and the cover's
+   street fills the space under the buttons instead of leaving empty sky. */
+body.pixel-theme {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+body.pixel-theme > main { width: 100%; }
+body.pixel-theme > .site-footer { margin-top: auto; }
+body.pixel-theme > .float-nav { width: 100%; }
+
+/* Back button lines up with the right edge of the page content. */
+@media (min-width: 761px) {
+  body.pixel-theme > .float-nav {
+    max-width: 1200px;
+    padding-inline: 32px;
+  }
+}
+
+/* Cover: fills the screen under the header (footer comes after a scroll), and the
+   street takes whatever height is left, cropping its empty sky. --site-header-h is
+   set by core/router.js; the 12px is the header's bottom margin. */
+body.pixel-theme.is-home > main {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--site-header-h, 70px) - 12px);
+}
+body.pixel-theme .pixel-home {
+  display: flex !important;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100%;
+}
+/* Older mobile rules give the shortcuts an order; keep the source order here. */
+body.pixel-theme .pixel-home > * { order: 0 !important; }
+body.pixel-theme .pixel-home .pixel-street {
+  flex: 1 0 auto;
+  height: auto;
+  min-height: 230px;
+  margin-top: 16px;
+  /* Mascots shrink on short screens so they always stand inside the street. */
+  --street-mascot-size: clamp(56px, min(25vw, 13dvh), 148px);
+}
+body.pixel-theme .pixel-home .pixel-street-bg { object-position: 46% 100%; }
+
+/* Desktop: the picture (2020×778, top 37% is empty sky) is pinned to the top of the
+   street with its sky cut off, so the buildings start right under the buttons.
+   Extra height on tall screens becomes more road (same colour as the picture's road).
+   38.5vw = picture height at full width; 0.34 of it is cropped; feet stand at 0.86. */
+@media (min-width: 761px) {
+  body.pixel-theme .pixel-home .pixel-street {
+    --street-crop: calc(38.5vw * 0.34);
+    --street-feet: calc(38.5vw * 0.86 - var(--street-crop));
+    --street-mascot-size: clamp(64px, 10.5vw, 148px);
+    min-height: calc(38.5vw - var(--street-crop));
+    background: #5a6c88;
+  }
+  body.pixel-theme .pixel-home .pixel-street-bg {
+    inset: calc(-1 * var(--street-crop)) 0 auto;
+    height: auto;
+    object-fit: fill;
+  }
+  body.pixel-theme .pixel-home .pixel-street-queue {
+    top: calc(var(--street-feet) - var(--street-mascot-size));
+    bottom: auto;
+  }
+  body.pixel-theme .pixel-home .pixel-street-dialogue {
+    inset: calc(var(--street-feet) - var(--street-mascot-size) - 10px) 0 auto;
+    translate: 0 -100%;
+  }
+}

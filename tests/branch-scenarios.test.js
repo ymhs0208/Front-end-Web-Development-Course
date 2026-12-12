@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  activeRandomQuestionIds,
   activeLineQuestionIds,
   bank,
   branchScenarios,
@@ -92,10 +93,10 @@ test("the phone-call practice is three questions in a fixed order, one number ea
   assert.deepEqual(byId.get("l5").next, ["l6", "l6", "l6"]);
   assert.deepEqual(byId.get("l6").next, [null, null, null]);
   assert.deepEqual(branchNodes.map((question) => question.callerNumber), ["0933 587 487", "02 6609 4984", "未顯示號碼"]);
-  assert.equal(byId.get("l5").callerLocation, "臺北（留意偽冒風險）");
+  assert.equal(byId.get("l5").callerLocation, "臺北");
 });
 
-test("branch mode starts at the root while LINE and random practice use only questions 1, 5, and 9", () => {
+test("branch mode starts at the root while random practice samples the three selected topics", () => {
   const scenario = branchScenarios[0];
   const branchStart = selectQuestions(bank, [], scenario.mode);
   assert.deepEqual(branchStart.map((question) => question.id), [scenario.startId]);
@@ -105,7 +106,12 @@ test("branch mode starts at the root while LINE and random practice use only que
   assert.ok(lineQuestions.every((question) => question.type === "line" && !question.branchScenario));
   const randomQuestions = selectQuestions(bank, [], "random");
   assert.equal(randomQuestions.length, 3);
-  assert.ok(randomQuestions.every((question) => !question.branchScenario));
+  assert.equal(new Set(randomQuestions.map((question) => question.id)).size, 3);
+  assert.ok(randomQuestions.every((question) => activeRandomQuestionIds.includes(question.id)));
+  assert.equal(activeRandomQuestionIds.length, 9);
+  assert.equal(activeRandomQuestionIds.filter((id) => id.startsWith("line-scam-")).length, 3);
+  assert.equal(activeRandomQuestionIds.filter((id) => /^l[456]$/.test(id)).length, 3);
+  assert.equal(activeRandomQuestionIds.filter((id) => id.startsWith("shop-scam-")).length, 3);
 });
 
 test("the replacement quiz contains the nine supplied LINE scam scenarios", () => {
@@ -169,7 +175,7 @@ test("the practice page opens a level map for each theme", () => {
   assert.match(markup, /熟人來電借錢/);
   assert.match(markup, /一關一題/);
   assert.match(markup, /data-start="random"/);
-  assert.match(markup, /答錯扣 NT\$100/);
+  assert.doesNotMatch(markup, /答錯扣/);
   assert.doesNotMatch(markup, /星/);
 });
 
@@ -200,6 +206,17 @@ test("branch attempts earn stars without changing the three-question completion 
   assert.equal(rewards.stars, 1);
   assert.equal(rewards.completed, 0);
   assert.equal(rewards.total, 3);
+});
+
+test("participation medals recognize attempts while the guardian medal requires correct answers", () => {
+  const ids = ["line-scam-1", "line-scam-5", "line-scam-9"];
+  const attempts = ids.map((id) => ({ id, correct: false }));
+  const earned = (history) => getRewards(history, bank).badges.filter((badge) => badge.earned).map((badge) => badge.id);
+
+  assert.deepEqual(earned(attempts.slice(0, 1)), ["first"]);
+  assert.deepEqual(earned(attempts.slice(0, 2)), ["first", "three"]);
+  assert.deepEqual(earned(attempts), ["first", "three", "all"]);
+  assert.deepEqual(earned([...attempts, ...ids.map((id) => ({ id, correct: true }))]), ["first", "three", "types", "all"]);
 });
 
 test("the companion still earns the crown at nine stars after the active quiz is shortened", () => {
@@ -339,4 +356,15 @@ test("inconsistent scenario paths and endings are rejected", () => {
       }),
     /不符合題庫設定/,
   );
+});
+
+test("each familiar-caller call has its recorded 國語 voice file", async () => {
+  const { existsSync } = await import("node:fs");
+  const expected = { l4: "assets/call-l4-v2.m4a", l5: "assets/call-l5-v2.m4a", l6: "assets/call-l6-v2.m4a" };
+  for (const [id, src] of Object.entries(expected)) {
+    const question = bank.find((item) => item.id === id);
+    assert.equal(question.callerAudio, src, id);
+    assert.ok(existsSync(new URL(`../dist/${src}`, import.meta.url)), src);
+    assert.match(question.text, /花花|是我啦/, "caller lines use the female name 花花");
+  }
 });

@@ -32,7 +32,7 @@
 }
 body .welcome-home .home-start-button.primary {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 20px;
   width: 100%;
@@ -45,19 +45,6 @@ body .welcome-home .home-start-button.primary {
   color: #fff;
   border: 2px solid #19492e;
   box-shadow: 0 5px 0 #bccfc0;
-}
-.start-play {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border: 2px solid #fff9e8;
-  border-radius: 50%;
-  background: #ffffff12;
-}
-.start-play svg {
-  width: 32px;
-  height: 32px;
 }
 .start-copy {
   display: grid;
@@ -146,19 +133,10 @@ body:is([data-text-size="2"], [data-text-size="3"])
     line-height: 1.35;
   }
   body .welcome-home .home-start-button.primary {
-    grid-template-columns: 46px minmax(0, 1fr);
     min-height: 140px;
     gap: 14px;
     padding: 18px 14px;
     border-radius: 23px;
-  }
-  .start-play {
-    width: 46px;
-    height: 46px;
-  }
-  .start-play svg {
-    width: 27px;
-    height: 27px;
   }
   .home-shortcuts {
     grid-column: auto;

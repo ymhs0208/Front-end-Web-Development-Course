@@ -1,6 +1,19 @@
-import { tile } from "../components/tiles.js?v=nav-3";
+import { formatMoney } from "../core/money.js?v=welcome-wallet";
+import { getWalletBalance } from "../core/levels.js?v=shared-wallet";
+import { tile } from "../components/tiles.js?v=20261212";
 
-// Each theme opens its level map (three levels, unlocked in order). 隨機練習 stays a quick 3-question run.
+// Each theme opens its level map (three levels, one question each). Random practice draws one existing question per theme and avoids the previous draw.
 export function practice() {
-  return `<section class="ios-screen practice-screen"><div class="ios-title"><h1>選一個主題闖關</h1><p>每個主題 3 關，一關一題。答錯扣 NT$100，三關共用一個錢包。</p></div><div class="ios-grid">${tile({ title: "LINE 詐騙情境", description: "3 關：寵物投票、假客服、假工作", icon: "line", color: "green", href: "#levels-line" })}${tile({ title: "熟人來電借錢", description: "3 關：每關一通電話，從 NT$300 開始", icon: "phone", color: "green", href: "#levels-call" })}${tile({ title: "假購物網站找碴", description: "3 關：在虛構網站點出可疑處", icon: "shop", color: "purple", href: "#levels-shop" })}${tile({ title: "隨機練習", description: "從 LINE 情境隨機挑 3 題，不計關卡", icon: "play", color: "purple", start: "random" })}</div><p class="ios-reassurance">全部都是練習，不需要填資料或付款。</p></section>`;
+  return `<section class="ios-screen practice-screen" aria-labelledby="practice-title">
+    <div class="ios-title">
+      <h1 id="practice-title">選練習主題</h1>
+    </div>
+    <div class="ios-grid">
+      ${tile({ title: "LINE 詐騙情境", icon: "line", color: "green", href: "#levels-line", note: "投票連結、假客服、高薪打工" })}
+      ${tile({ title: "熟人來電借錢", icon: "phone", color: "green", href: "#levels-call", note: "「猜猜我是誰」換號碼借錢" })}
+      ${tile({ title: "假購物網站找碴", icon: "shop", color: "purple", href: "#levels-shop", note: "點出網頁裡可疑的地方" })}
+      ${tile({ title: "隨機練習", icon: "play", color: "purple", start: "random", note: "三種詐騙各抽一題" })}
+    </div>
+    <p class="practice-wallet">一關一題 · 練習金 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></p>
+  </section>`;
 }

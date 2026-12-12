@@ -1,0 +1,220 @@
+/* Phone-call questions (熟人來電借錢) fill the whole screen while ringing and during the call.
+   body.is-call-fullscreen is set by features/exercise.js; results go back to the normal page.
+   Only 返回 (top left) and the wallet (top right) stay above the call. Loaded last. */
+
+body.is-call-fullscreen {
+  overflow: hidden;
+}
+body.is-call-fullscreen .site-footer,
+body.is-call-fullscreen .float-nav {
+  display: none !important;
+}
+
+/* Header: keep only the 返回 button, floating over the call. */
+body.pixel-theme.is-call-fullscreen[data-text-size] header.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  width: auto;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+body.pixel-theme.is-call-fullscreen .site-header-inner {
+  display: block;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+body.pixel-theme.is-call-fullscreen .site-header-inner > :not(#navBack) {
+  display: none !important;
+}
+body.pixel-theme.is-call-fullscreen #navBack {
+  min-height: 48px;
+  padding: 6px 16px;
+  border: 3px solid #fff;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  box-shadow: none;
+}
+
+/* The call itself: a fixed layer that covers the page. */
+body.is-call-fullscreen .exercise-page {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  max-width: none;
+  margin: 0;
+  padding: 72px clamp(10px, 3vw, 36px) 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(circle at 20% 15%, #24453c 0, transparent 45%),
+    radial-gradient(circle at 85% 90%, #2c3346 0, transparent 50%),
+    #0f1a19;
+}
+body.is-call-fullscreen .exercise-hud {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  z-index: 70;
+  margin: 0;
+}
+body.is-call-fullscreen .exercise-hud .branch-money-penalty {
+  display: none;
+}
+/* pixel-theme.css pads the call frame with !important; the full-screen call needs none. */
+body.pixel-theme.is-call-fullscreen .exercise-shell:has(> .call-sim) {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 !important;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Second ring: only 接受 remains. */
+.iphone-ring-actions.is-forced {
+  flex-direction: column;
+  align-items: center;
+  gap: 3cqw;
+}
+.iphone-forced-note {
+  margin: 0;
+  padding: 1.6cqw 4cqw;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 6cqw;
+  font-weight: 800;
+}
+.call-panel-note {
+  margin: -8px 0 18px;
+  padding: 10px 14px;
+  border-left: 6px solid #f0b429;
+  border-radius: 8px;
+  background: #fff8e6;
+  color: #4a3b10;
+  font-size: calc(var(--cs-lead) * 0.78);
+  line-height: 1.55;
+}
+
+/* Computer: phone sized to the window height, panel beside it. */
+@media (min-width: 861px) {
+  body.is-call-fullscreen .call-sim,
+  body.is-call-fullscreen[data-text-size] .call-sim {
+    --phone-w: min(440px, calc((100dvh - 120px) / 2.12));
+    min-height: calc(100dvh - 92px);
+    margin: 0 auto;
+    align-items: center;
+  }
+  body.is-call-fullscreen .call-sim-panel {
+    max-height: calc(100dvh - 104px);
+    overflow-y: auto;
+  }
+}
+
+/* Phone-sized screens: no frame, the call screen is the screen. */
+@media (max-width: 860px) {
+  body.is-call-fullscreen .exercise-page {
+    padding: 68px 0 0;
+  }
+  body.is-call-fullscreen .call-sim,
+  body.is-call-fullscreen[data-text-size] .call-sim {
+    --phone-w: 100vw;
+    margin: 0;
+    row-gap: 0;
+  }
+  body.is-call-fullscreen .call-sim-phone {
+    width: 100%;
+  }
+  body.is-call-fullscreen .old-iphone {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  body.is-call-fullscreen .old-iphone-top,
+  body.is-call-fullscreen .old-iphone-bottom {
+    display: none;
+  }
+  body.is-call-fullscreen .old-iphone-glass {
+    border: 0;
+    border-radius: 0;
+  }
+  body.is-call-fullscreen .call-sim-panel {
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: none;
+  }
+  body.is-call-fullscreen .call-panel-pointer {
+    display: none;
+  }
+
+  /* Ringing: short instructions on top, the ringing screen fills the rest. */
+  body.is-call-fullscreen .call-sim.is-ringing {
+    display: flex;
+    height: calc(100dvh - 68px);
+    flex-direction: column;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .call-sim-panel {
+    order: -1;
+    flex: none;
+    padding: 12px 16px;
+    border-radius: 0;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .call-panel-step {
+    display: none;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .call-panel-title {
+    margin: 0 0 4px;
+    font-size: calc(var(--cs-title) * 0.8);
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .call-panel-lead {
+    margin: 0 0 8px;
+    font-size: calc(var(--cs-lead) * 0.85);
+    line-height: 1.45;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .call-panel-note {
+    margin: 0 0 8px;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .call-sim-phone,
+  body.is-call-fullscreen .call-sim.is-ringing .old-iphone,
+  body.is-call-fullscreen .call-sim.is-ringing .old-iphone-glass {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .old-iphone {
+    display: flex;
+    flex-direction: column;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .old-iphone-glass {
+    aspect-ratio: auto;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .call-sim-phone {
+    gap: 0;
+  }
+
+  /* In the call: the call screen at its natural height, then captions and choices. */
+  body.is-call-fullscreen .call-sim.is-active .old-iphone-glass {
+    aspect-ratio: auto;
+  }
+  body.is-call-fullscreen .call-sim.is-active .iphone-screen {
+    height: auto;
+    padding-bottom: 5cqw;
+  }
+  body.is-call-fullscreen .call-sim.is-active .iphone-keys {
+    margin-top: 4cqw;
+  }
+}

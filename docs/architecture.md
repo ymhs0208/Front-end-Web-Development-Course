@@ -1,5 +1,12 @@
 # 程式架構與修改位置
 
+> **2026-12-12 現況摘要（以此為準）**：外觀是 `css/pixel-theme.css` 的像素風；下方「共用配色（紫色）」「簡化獎勵卡（星星、夥伴）」「高齡易讀視覺整理」等段落是舊版紀錄，畫面已不使用。新的部分：
+> - 間隔複習：`core/review-schedule.js`（純函式），`engine.js` 的 `selectReview` 從三個主題 9 題中選題，`pages/mistakes.js` 是「今日複習」頁（路由 `#mistakes`），首頁入口在 `pages/home.js`。複習題組沿用隨機練習的混合播放器（`session.randomPractice = true`，另標 `reviewPractice`）。
+> - 熟人來電全螢幕：`features/exercise.js` 在響鈴與通話時給 `body` 加上 `is-call-fullscreen`，樣式在 `css/call-fullscreen.css`。第二通來電只顯示「接受」（`branch-chat.js` 的 `phoneScreen`），拒接不會過關。
+> - 答錯圖片：`branch-chat.js` 的 `WRONG_ANSWER_IMAGE`（165 海報），LINE、電話、購物共用。
+> - 首頁字體按鈕、今日複習入口、SDG 入口、主題卡說明、外部語音提示與失敗退路的樣式在 `css/review-home.css`。
+> - 已刪除不使用的模組（`companion.js`、`learning.js`、`progress-history.js`、舊 `pages/review.js`、`components/illustrations.js`）與 `simple-rewards.css`。
+
 ## JavaScript 分工
 
 | 位置 | 責任 |
@@ -22,7 +29,7 @@
 | 熟人來電借錢的左右版面（左：舊款 iPhone 來電／通話，右：大字題目與選項） | `dist/js/features/branch-chat.js` 的 `renderBranchStage`、`dist/css/branch-chat.css` 的 `.call-sim` |
 | 特大／最大字短版選項 | `dist/js/data/compact-options.js` |
 | 首頁主要練習按鈕與次要入口 | `dist/js/pages/home.js`、`dist/js/components/tiles.js` |
-| 隨機出題與複習排序 | `dist/js/core/engine.js` |
+| 隨機出題與複習排序 | `dist/js/core/engine.js`、`dist/js/core/review-schedule.js` |
 | 答題與成果流程 | `dist/js/features/exercise.js` |
 | 特大／最大字分段閱讀 | `dist/js/features/focus-reader.js` |
 | 獎勵規則與畫面 | `dist/js/core/rewards.js`、`dist/js/pages/rewards.js` |
@@ -60,11 +67,12 @@
 - `#practice`：自己選題。
 - `#exercise`：作答，有進度才可進入。
 - `#rewards`：我的獎勵；舊 `#review` 自動轉到此頁。
-- `#mistakes`：保留的錯題筆記路由。
+- `#mistakes`：今日複習（三個主題的間隔複習）。
 - `#guide`：使用說明。
+- `#sdgs`：我們和 SDGs（首頁 SDG 按鈕直接開這頁，`pages/sdgs.js`）。
 - `#shop`：假購物網站找碴，進度存在 `sessionStorage` 的 `vault-shop-session-v1`，結果存在 `localStorage` 的 `vault-shop-results-v1`。
 
-練習優先排序為錯題、未練習、較少練習。最近一次答對的題目會移出錯題清單。每筆有效作答紀錄都獲得一顆安心星，答錯及重複同題也計入；星星沒有題庫數量上限。勳章仍以不同情境及類型判斷。夥伴在 3 顆星時披上披風，9 顆星時戴上皇冠，之後仍可繼續收星。既有紀錄直接重新計算，不做寫入遷移。成長規則在 `core/rewards.js`，插圖在 `components/companion.js`，動畫尊重減少動態效果設定。
+複習排程見 `core/review-schedule.js`：答錯當天再出現，答對依 1／3／7／14／30 天拉長間隔。每筆有效作答紀錄都獲得一顆安心星，答錯及重複同題也計入；星星沒有題庫數量上限。勳章仍以不同情境及類型判斷。夥伴在 3 顆星時披上披風，9 顆星時戴上皇冠，之後仍可繼續收星。既有紀錄直接重新計算，不做寫入遷移。成長規則在 `core/rewards.js`，插圖在 `components/companion.js`，動畫尊重減少動態效果設定。
 
 `localStorage` 使用 `vault-training-v1` 保存一般逐題紀錄與設定；`sessionStorage` 使用 `vault-exercise-v1` 還原同分頁練習進度。保留既有 key，避免升級後遺失資料。
 

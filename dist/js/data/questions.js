@@ -12,8 +12,7 @@ export const types = {
     label: "購物情境 · 安全模擬",
   },
 };
-// Shopping scenes live in shop-scenarios.js; they run in their own #shop flow,
-// not in LINE or random practice.
+// Shopping scenes also have a dedicated #shop flow; random practice can use their question prompts.
 export const activeShopQuestionIds = ["shop-scam-1", "shop-scam-2", "shop-scam-3"];
 export const branchScenarios = [
   {
@@ -24,6 +23,12 @@ export const branchScenarios = [
   },
 ];
 export const activeLineQuestionIds = ["line-scam-1", "line-scam-5", "line-scam-9"];
+export const activeCallQuestionIds = ["l4", "l5", "l6"];
+export const activeRandomQuestionIds = [
+  ...activeLineQuestionIds,
+  ...activeCallQuestionIds,
+  ...activeShopQuestionIds,
+];
 export const bank = [
   {
     id: "line-scam-1",
@@ -113,11 +118,11 @@ export const bank = [
   {
     id: "line-scam-5",
     type: "line",
-    title: "自稱 LINE 客服的陌生來電",
-    sender: "自稱 LINE 官方客服人員",
+    title: "LINE 客服來電說帳號異常",
+    sender: "LINE 官方客服",
     text: "您好，我是 LINE 官方客服。系統偵測到您的帳號有異常交易，請先留在線上，我會協助確認。為了備份並解鎖帳號，請下載指定的視訊軟體並開啟手機的螢幕共享，我會一步步帶您操作。",
     segments: [
-      { label: "自稱客服並提到帳號異常", text: "您好，我是 LINE 官方客服。系統偵測到您的帳號有異常交易，請先留在線上，我會協助確認。" },
+      { label: "客服說帳號異常", text: "您好，我是 LINE 官方客服。系統偵測到您的帳號有異常交易，請先留在線上，我會協助確認。" },
       { label: "接著要求開啟螢幕共享", text: "為了備份並解鎖帳號，請下載指定的視訊軟體並開啟手機的螢幕共享，我會一步步帶您操作。" },
     ],
     options: [
@@ -201,10 +206,10 @@ export const bank = [
     type: "line",
     title: "陌生人傳來高薪居家工作邀約",
     sender: "陌生人 · LINE 聯絡人",
-    text: "您好，我是居家兼職招募人員，徵求居家打字／商品點讚員，時薪 NT$500，現領現金。想了解的話請回覆我。太好了，錄取你了！正式上工前請先繳 NT$1,000 保證金，或提供存摺與提款卡辦理薪資入帳。請點下面連結完成報到。",
+    text: "您好，我是居家兼職招募人員，徵求居家打字／商品點讚員，時薪 NT$500，現領現金。想了解的話請回覆我。太好了，錄取你了！正式上工前請先繳 NT$1,000 保證金，或提供存摺與提款卡辦理薪資入帳。請點下面連結完成報到。如果你的朋友有也對這份打工有興趣，也歡迎按推薦給他們知道喔！",
     segments: [
       { label: "陌生人傳來工作邀約", text: "您好，我是居家兼職招募人員，徵求居家打字／商品點讚員，時薪 NT$500，現領現金。想了解的話請回覆我。" },
-      { label: "錄取後要求保證金或存摺提款卡", text: "太好了，錄取你了！正式上工前請先繳 NT$1,000 保證金，或提供存摺與提款卡辦理薪資入帳。請點下面連結完成報到。" },
+      { label: "錄取後要求保證金或存摺提款卡", text: "太好了，錄取你了！正式上工前請先繳 NT$1,000 保證金，或提供存摺與提款卡辦理薪資入帳。請點下面連結完成報到。如果你的朋友有也對這份打工有興趣，也歡迎按推薦給他們知道喔！" },
     ],
     options: [
       "點開對方傳來的報到付款連結，查看 NT$1,000 保證金付款頁。",
@@ -216,7 +221,7 @@ export const bank = [
     interaction: "job-offer",
     sceneOutcomes: [
       "你先付了保證金或交出帳戶工具，可能繼續被要求付款，也可能被利用成為人頭戶。",
-      "你沒有繳費或交出存摺、提款卡，並已在聊天室選單按下「封鎖」，完成本機安全練習。",
+      "你沒有繳費或交出存摺、提款卡，並已在聊天室封鎖對方。",
       "空帳戶存摺仍是金融工具；寄出後也可能被拿去收受不法款項。",
     ],
     explain:
@@ -227,13 +232,15 @@ export const bank = [
     type: "line",
     title: "「猜猜我是誰？」熟人換新號碼來電借錢",
     sender: "陌生號碼來電 · 模擬通話",
-    caller: "自稱阿哲",
+    caller: "花花",
     callerNumber: "0933 587 487",
+    // Recorded 國語 voice of the caller (花花), used instead of speech synthesis when 國語 is selected.
+    callerAudio: "assets/call-l4-v2.m4a",
     callerLocation: "行動電話",
-    text: "喂～猜猜我是誰？……對啦，是我阿哲！我換新號碼了。我爸現在在急診，要先繳兩萬八，你先借我，今晚就還你。不要打我舊號碼，那支壞了，拜託現在就轉到我給你的帳戶。",
+    text: "喂～猜猜我是誰？……對啦，是我花花！我換新號碼了。我爸現在在急診，要先繳兩萬八，你先借我，今晚就還你。不要打我舊號碼，那支壞了，拜託現在就轉到我給你的帳戶。",
     options: [
-      "先轉一小筆，看他有沒有收到",
-      "請他多講幾句，聽聲音像他就相信",
+      "先轉一小筆，看她有沒有收到",
+      "請她多講幾句，聽聲音像她就相信",
       "先掛斷，打通訊錄裡原本存的號碼確認",
     ],
     answer: 2,
@@ -241,8 +248,8 @@ export const bank = [
     branchStart: true,
     branchResponses: [
       "你一轉小額，對方又說：「我這邊還沒看到，再轉一筆試試。」小額也是真轉帳，不能證明對方身分。",
-      "對方講話很急、帶著哭腔，聽起來好像真的是阿哲，一直催你快轉帳。聲音很像不能當成身分證明，也可能是 AI 仿聲。",
-      "你掛斷後，打了通訊錄裡阿哲原本的號碼，阿哲說他根本沒換號碼，也沒有借錢。",
+      "對方講話很急、帶著哭腔，聽起來好像真的是花花，一直催你快轉帳。聲音很像不能當成身分證明，也可能是 AI 仿聲。",
+      "你掛斷後，打了通訊錄裡花花原本的號碼，花花說她根本沒換號碼，也沒有借錢。",
     ],
     next: ["l5", "l5", "l5"],
     endingIds: [null, null, null],
@@ -255,9 +262,10 @@ export const bank = [
     type: "line",
     title: "台北來電：聲音很像熟人，說錢包被偷",
     sender: "市話來電 · 模擬通話",
-    caller: "自稱阿哲",
+    caller: "花花",
     callerNumber: "02 6609 4984",
-    callerLocation: "臺北（留意偽冒風險）",
+    callerAudio: "assets/call-l5-v2.m4a",
+    callerLocation: "臺北",
     text: "喂，是我啦，聽不出來喔？我在台北辦事，錢包跟手機都被偷了，這是跟店家借的電話。你先轉一萬給我坐車回家，不信你問我啊，我們以前一起去哪裡玩？",
     options: [
       "聲音和語氣都像，就先轉一萬元",
@@ -269,7 +277,7 @@ export const bank = [
     branchResponses: [
       "只靠熟悉的聲音就轉帳，仍可能被 AI 仿聲或剪接過的錄音騙到；一萬元轉出去就很難拿回來。",
       "生日、稱呼和共同回憶可能被猜到、從社群看到或套問出來，不足以證明身分。",
-      "你掛斷電話，用通訊錄原本的號碼找到本人，他好好的在家，根本沒去台北。",
+      "你掛斷電話，用通訊錄原本的號碼找到本人，她好好的在家，根本沒去台北。",
     ],
     next: ["l6", "l6", "l6"],
     endingIds: [null, null, null],
@@ -282,19 +290,20 @@ export const bank = [
     type: "line",
     title: "未顯示號碼：叫你別告訴家人，馬上轉帳",
     sender: "未顯示號碼來電 · 模擬通話",
-    caller: "自稱阿哲",
+    caller: "花花",
     callerNumber: "未顯示號碼",
+    callerAudio: "assets/call-l6-v2.m4a",
     callerLocation: "",
-    text: "是我阿哲啦，手機壞了，用公司電話打的所以沒顯示號碼。我爸在急診，你不要跟家人說，只剩十分鐘，照我給你的戶名轉就好，拜託！",
+    text: "是我花花啦，手機壞了，用公司電話打的所以沒顯示號碼。我爸在急診，你不要跟家人說，只剩十分鐘，照我給你的戶名轉就好，拜託！",
     options: [
       "掛斷，用家庭群組或共同親友另外確認",
-      "他知道我的小名，應該是本人，照戶名轉帳",
-      "請他留一個電話，打過去確認後就轉帳",
+      "她知道我的小名，應該是本人，照戶名轉帳",
+      "請她留一個電話，打過去確認後就轉帳",
     ],
     answer: 0,
     branchScenario: "familiar-new-account",
     branchResponses: [
-      "你掛斷電話，透過家庭群組和共同親友確認，阿哲的爸爸根本沒有住院。",
+      "你掛斷電話，透過家庭群組和共同親友確認，花花的爸爸根本沒有住院。",
       "知道你的小名不能證明身分；轉帳後，對方還可能用「沒收到」等理由要求再轉。",
       "對方留的電話，仍是同一群身分未確認的人在接，打過去不算真正的查證。",
     ],

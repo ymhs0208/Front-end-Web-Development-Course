@@ -1,11 +1,15 @@
-import { $ } from "./dom.js?v=nav-3";
-import { home } from "../pages/home.js?v=nav-3";
-import { practice } from "../pages/practice.js?v=nav-3";
-import { mistakePage } from "../pages/mistakes.js?v=nav-3";
-import { rewardsPage } from "../pages/rewards.js?v=nav-3";
-import { levelsPage } from "../pages/levels.js?v=nav-3";
-import { guide } from "../pages/guide.js?v=nav-3";
-import { stopSpeech } from "../features/accessibility.js?v=nav-3";
+import { $ } from "./dom.js?v=20261212";
+import { home } from "../pages/home.js?v=20261212b";
+import { practice } from "../pages/practice.js?v=20261212";
+import { mistakePage } from "../pages/mistakes.js?v=20261212b";
+import { rewardsPage } from "../pages/rewards.js?v=20261212";
+import { levelsPage } from "../pages/levels.js?v=anti-scam-comic";
+import { guide } from "../pages/guide.js?v=20261212b";
+import { sdgsPage } from "../pages/sdgs.js?v=20261212";
+import { stopSpeech } from "../features/accessibility.js?v=20261212b";
+import { playSceneMotion } from "../features/game-motion.js?v=clear-verdict";
+import { formatMoney } from "./money.js?v=welcome-wallet";
+import { getWalletBalance, WALLET_STORAGE_KEY } from "./levels.js?v=shared-wallet";
 export function createRouter(exercise, shop) {
   // The screen before the current one (used by 返回 on 使用說明 / 我的成績).
   let currentHash = location.hash || "#home";
@@ -15,7 +19,6 @@ export function createRouter(exercise, shop) {
     if (key === "home") return null;
     if (key === "practice") return "#home";
     if (key.startsWith("levels-")) return "#practice";
-    if (key === "mistakes") return "#rewards";
     if (PRACTICE_KEYS.includes(key)) return "leave";
     const previous = previousHash && previousHash !== `#${key}` ? previousHash : "#home";
     // Going back into a practice screen only makes sense while that practice is still open.
@@ -25,21 +28,57 @@ export function createRouter(exercise, shop) {
     return previous;
   }
   function updateNav(key) {
+    // Phones keep the reading settings folded in practice too, so the question starts higher up.
+    const narrow = window.matchMedia?.("(max-width: 760px)").matches === true;
+    const useCompactHeader = !PRACTICE_KEYS.includes(key) || narrow;
+    const header = document.querySelector(".site-header-inner");
+    const options = header?.querySelector(".site-reading-options");
+    const panel = options?.querySelector(".site-reading-panel");
+    const read = document.querySelector("#pageReadBtn");
+    const settings = document.querySelector(".site-reading-settings");
+    if (options && panel && read && settings) {
+      options.hidden = !useCompactHeader;
+      if (useCompactHeader && read.parentElement !== panel) panel.append(read, settings);
+      else if (!useCompactHeader && read.parentElement !== header) {
+        header.insertBefore(read, options);
+        header.insertBefore(settings, options);
+      }
+    }
+    document.body.classList.toggle("has-compact-header", useCompactHeader);
+    const toTop = document.querySelector("#toTop");
+    if (toTop) toTop.hidden = !["rewards", "guide", "sdgs"].includes(key);
     const back = document.querySelector("#navBack");
     if (back) {
       const target = backTarget(key);
-      back.hidden = !target;
-      back.dataset.target = target || "";
+      const footerNav = document.querySelector(".float-nav");
+      const useHeader = key === "exercise" || key === "explanation";
+      const holder = useHeader ? header : footerNav;
+      if (holder && back.parentElement !== holder) {
+        if (useHeader) {
+          const settingsHere = holder.querySelector(":scope > .site-reading-settings");
+          holder.insertBefore(back, settingsHere || holder.querySelector(":scope > .site-reading-options"));
+        }
+        else holder.append(back);
+      }
+      back.hidden = !target || key.startsWith("levels-");
     }
     // The footer's 使用說明 link is pointless on the guide itself.
     const link = document.querySelector("footer .footer-link");
-    if (link) link.hidden = key === "guide";
+    if (link) link.hidden = key === "guide" || key === "home";
   }
-  // Keep 我的金錢 out of the question: move the wallet bar into a strip above the panel.
+  function syncWalletText(root) {
+    const money = formatMoney(getWalletBalance());
+    root.querySelectorAll("[data-shared-wallet]").forEach((amount) => {
+      if (amount.textContent !== money) amount.textContent = money;
+    });
+  }
+
+  // Move the shared wallet out of the simulated screen.
   function liftWallet(shell, hud) {
     const sync = () => {
       const bars = shell.querySelectorAll(".branch-money");
       if (!bars.length) return;
+      syncWalletText(bars[0]);
       hud.replaceChildren(bars[0]);
       bars.forEach((bar, index) => index && bar.remove());
     };
@@ -66,7 +105,10 @@ export function createRouter(exercise, shop) {
       key === "exercise" || key === "explanation",
     );
     document.body.classList.toggle("is-home", key === "home");
+    document.body.classList.toggle("is-guide", key === "guide");
+    document.body.classList.toggle("is-level-map", key.startsWith("levels-"));
     document.body.classList.toggle("is-shopping", key === "shop");
+    if (key !== "exercise") document.body.classList.remove("is-call-fullscreen");
     // Leaving a practice screen: silence its ringtones and timers (progress is kept).
     if (key !== "exercise" && key !== "explanation") exercise.pause?.();
     const pages = {
@@ -75,6 +117,7 @@ export function createRouter(exercise, shop) {
       mistakes: mistakePage,
       rewards: rewardsPage,
       guide,
+      sdgs: sdgsPage,
     };
     if (key === "exercise" || key === "explanation") {
       $("#main").innerHTML =
@@ -91,6 +134,10 @@ export function createRouter(exercise, shop) {
     } else {
       $("#main").innerHTML = (pages[key] || home)();
     }
+    const main = $("#main");
+    const isMap = key.startsWith("levels-");
+    const unlockedLevel = isMap && main.querySelector("[data-just-unlocked]") ? main.querySelector(".level-start-next")?.dataset.level : null;
+    playSceneMotion(main, isMap ? "map" : key, unlockedLevel ? `${key}:unlock:${unlockedLevel}` : key);
     updateNav(key);
     document.querySelectorAll("nav a").forEach((a) => {
       const active =
@@ -112,27 +159,48 @@ export function createRouter(exercise, shop) {
         exercise: session?.complete ? "練習成果" : "正在練習",
         explanation: "作答解析",
         shop: "假購物網站找碴",
-        mistakes: "錯題筆記",
-        rewards: "我的獎勵",
+        mistakes: "今日複習",
+        rewards: "我的成績",
         guide: "使用說明",
+        sdgs: "我們和 SDGs",
       }[key] || (key.startsWith("levels-") ? "選擇關卡" : "安心學防詐")) + "｜金庫防爆特攻隊";
   }
+  let lastNarrow = null;
   function init() {
+    // The cover fills the screen under the header; CSS reads the header height from --site-header-h.
+    const siteHeader = document.querySelector(".site-header");
+    if (siteHeader && typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => {
+        document.documentElement.style.setProperty("--site-header-h", `${siteHeader.offsetHeight}px`);
+      }).observe(siteHeader);
+    }
+    window.addEventListener("resize", () => {
+      const narrow = window.matchMedia?.("(max-width: 760px)").matches === true;
+      if (narrow === lastNarrow) return;
+      lastNarrow = narrow;
+      updateNav(location.hash.slice(1) || "home");
+    });
     window.addEventListener("hashchange", () => {
       if (location.hash !== currentHash) {
+        const options = document.querySelector(".site-reading-options");
+        if (options) options.open = false;
         if (currentHash !== "#guide") previousHash = currentHash;
         currentHash = location.hash || "#home";
       }
       stopSpeech();
       render();
       window.scrollTo(0, 0);
-      $("#main").focus({ preventScroll: true });
+      const main = $("#main");
+      if (!main.querySelector('[aria-modal="true"]')) main.focus({ preventScroll: true });
     });
     window.addEventListener("vault:levels-changed", () => {
       if (location.hash.startsWith("#levels-") || location.hash === "#rewards") render();
     });
     window.addEventListener("vault:result-saved", () => {
       if (!["#exercise", "#shop"].includes(location.hash)) render();
+    });
+    window.addEventListener("storage", (event) => {
+      if (event.key === WALLET_STORAGE_KEY || event.key === null) syncWalletText($("#main"));
     });
     render();
   }

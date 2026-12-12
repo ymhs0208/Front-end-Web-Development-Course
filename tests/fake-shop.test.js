@@ -113,11 +113,16 @@ test("shop scenes use only invented brands and unreachable practice domains", ()
   for (const domain of domains) assert.match(domain, /^[a-z0-9-]+\.example$/i, domain);
 });
 
-test("shop questions stay out of LINE, random and review practice", () => {
-  for (const mode of ["line", "random", "all", "review"]) {
+test("shop questions stay out of LINE and all practice but are eligible for random and review", () => {
+  const reviewIds = selectQuestions(bank, [], "review").map((question) => question.id);
+  assert.equal(reviewIds.length, 3);
+  for (const mode of ["line", "all"]) {
     const ids = selectQuestions(bank, [], mode).map((question) => question.id);
     assert.ok(ids.every((id) => !id.startsWith("shop-")), mode);
   }
+  const randomIds = selectQuestions(bank, [], "random").map((question) => question.id);
+  assert.equal(randomIds.length, 3);
+  assert.ok(randomIds.every((id) => ["line-scam-1", "line-scam-5", "line-scam-9", "l4", "l5", "l6", ...activeShopQuestionIds].includes(id)));
 });
 
 test("tapping, hints, decisions and the wallet follow the find → decide → result flow", () => {
@@ -143,7 +148,7 @@ test("tapping, hints, decisions and the wallet follow the find → decide → re
 
   const wrong = decide(session, questionOf("shop-scam-1"), 0);
   assert.equal(wrong.result.correct, false);
-  assert.equal(wrong.session.money, 300);
+  assert.equal(wrong.session.money, 900);
   assert.equal(wrong.session.lastMoneyLoss, 100);
   assert.ok(wrong.session.modalOpen);
   assert.deepEqual(wrong.result.missedFlags, []);
@@ -152,15 +157,17 @@ test("tapping, hints, decisions and the wallet follow the find → decide → re
   session = nextScene(dismissModal(wrong.session));
   assert.equal(session.index, 1);
   assert.equal(session.stage, "find");
-  assert.equal(session.money, 300);
+  assert.equal(session.money, 900);
   session = goDecide(tapSpot(session, "offplatform"));
   const right = decide(session, questionOf("shop-scam-2"), 0);
-  assert.equal(right.session.money, 300);
+  assert.equal(right.session.money, 900);
   assert.equal(right.session.modalOpen, false);
   assert.deepEqual(right.result.foundFlags, ["offplatform"]);
   assert.deepEqual(right.result.missedFlags, ["seller", "account"]);
 
   session = nextScene(right.session);
+  assert.equal(goDecide(session).stage, "find", "at least one clue must be found before answering");
+  session = tapSpot(session, flagIds(shopScenes["shop-scam-3"])[0]);
   session = decide(goDecide(session), questionOf("shop-scam-3"), 1).session;
   session = nextScene(session);
   assert.equal(session.complete, true);
@@ -172,7 +179,7 @@ test("saved sessions are restored only when consistent", () => {
   const restored = validateShopSession(JSON.parse(JSON.stringify(session)), bank);
   assert.equal(restored.stage, "decide");
   assert.deepEqual(restored.found, ["url"]);
-  assert.equal(validateShopSession({ ...session, money: 999 }, bank), null);
+  assert.equal(validateShopSession({ ...session, money: 1001 }, bank), null);
   assert.equal(validateShopSession({ ...session, found: ["promo"] }, bank), null, "safe spot cannot count as found");
   assert.equal(validateShopSession({ ...session, ids: ["line-scam-1"] }, bank), null);
   assert.equal(validateShopSession({ ...session, stage: "result", choice: null }, bank), null);
@@ -187,7 +194,7 @@ test("shop results are validated, saved locally, announced and earn stars", asyn
     const payload = {
       questionId: "shop-scam-2",
       correct: false,
-      optionIndex: 0,
+      optionIndex: 1,
       foundFlags: ["offplatform", "seller"],
       safeTaps: ["notice"],
       hintsUsed: 2,
@@ -223,26 +230,28 @@ test("the controller renders the fake site, records the answer and shows the wal
     const { createShopController } = await import("../dist/js/features/fake-shop.js");
     const shop = createShopController();
     shop.start();
-    assert.match(stubs.shopBody.innerHTML, /練習用・假網站/);
+    assert.doesNotMatch(stubs.shopBody.innerHTML, /練習用・假網站/);
+    assert.match(stubs.shopBody.innerHTML, /shop-brandbar/);
     assert.match(stubs.shopBody.innerHTML, /data-spot="url"/);
-    assert.match(stubs.shopBody.innerHTML, /找到 0 \/ 5/);
+    assert.match(stubs.shopBody.innerHTML, /線索 <strong>0 \/ 5<\/strong>/);
     assert.doesNotMatch(stubs.shopBody.innerHTML, /<input|<form/, "no real input fields on fake pages");
     shop.action("tap", { spot: "price" });
     assert.match(stubs.shopBody.innerHTML, /shop-tip-pop/, "tapping opens the floating explanation");
-    assert.match(stubs.shopBody.innerHTML, /⚠ 可疑：價格太便宜/);
+    assert.match(stubs.shopBody.innerHTML, /可疑線索<\/span><strong>價格太便宜<\/strong>/);
+    assert.match(stubs.shopBody.innerHTML, /知道了，關閉線索說明/);
     assert.match(stubs.shopBody.innerHTML, /還有 4 個可疑處/);
     shop.action("close-tip");
     assert.doesNotMatch(stubs.shopBody.innerHTML, /shop-tip-pop/);
-    assert.match(stubs.shopBody.innerHTML, /找到 1 \/ 5/);
+    assert.match(stubs.shopBody.innerHTML, /線索 <strong>1 \/ 5<\/strong>/);
     shop.action("decide");
     assert.match(stubs.shopBody.innerHTML, /你會怎麼做？/);
     shop.action("choose", { option: "0" });
     assert.match(stubs.shopBody.innerHTML, /data-wrong-answer-modal/);
     assert.match(stubs.shopBody.innerHTML, /為什麼不行/, "the pop-up explains the mistake");
     assert.match(stubs.shopBody.innerHTML, /錢包提醒/);
-    assert.match(stubs.shopBody.innerHTML, /assets\/free-money-meme\.jpg/);
+    assert.match(stubs.shopBody.innerHTML, /assets\/wrong-answer-165\.jpg/);
     assert.match(stubs.shopBody.innerHTML, /這是假網站，錢轉過去就拿不回來。/);
-    assert.match(stubs.shopBody.innerHTML, /NT\$300/);
+    assert.match(stubs.shopBody.innerHTML, /NT\$900/);
     assert.equal(store.getShopResults().length, shopBefore + 1);
     shop.action("next");
     assert.equal(shop.getSession().index, 0, "next waits for the wallet notice");

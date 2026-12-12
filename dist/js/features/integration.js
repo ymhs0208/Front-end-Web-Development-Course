@@ -1,4 +1,4 @@
-import { bank } from "../data/questions.js?v=nav-3";
+import { bank } from "../data/questions.js?v=20261212";
 import {
   getState,
   getScenarioResults,

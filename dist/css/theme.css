@@ -69,12 +69,8 @@ body .welcome-home .home-start-button.primary {
   box-shadow: 0 3px 0 #e2d8ed;
 }
 .start-copy strong,
-.start-copy > span,
-.start-play {
+.start-copy > span {
   color: var(--theme-white);
-}
-.start-play {
-  border-color: var(--theme-white);
 }
 /* Secondary actions use white surfaces so the primary action stands out. */
 .secondary,
