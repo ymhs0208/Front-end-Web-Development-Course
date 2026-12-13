@@ -1,7 +1,7 @@
 import { activeCallQuestionIds, activeLineQuestionIds, activeRandomQuestionIds, bank } from "../data/questions.js?v=20261212";
 import { getState } from "../core/store.js?v=nav-3";
 import { describeDue, nextReviewAt, reviewQueue } from "../core/review-schedule.js?v=20261212";
-import { escapeHtml } from "../features/line-chat.js?v=20261212";
+import { escapeHtml } from "../features/line-chat.js?v=20261212c";
 
 function topicName(id) {
   if (activeLineQuestionIds.includes(id)) return "LINE 詐騙情境";

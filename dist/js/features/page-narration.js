@@ -1,4 +1,4 @@
-import { answerSummarySpeech } from "../components/answer-summary.js?v=20261212";
+import { answerSummarySpeech } from "../components/answer-summary.js?v=20261212c";
 
 // Short spoken directions avoid reading decorative icons or closed details.
 export function pageNarration(hash, main) {

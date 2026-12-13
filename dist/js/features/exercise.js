@@ -1,7 +1,7 @@
 import { LEVEL_COUNT, canPlayLevel, canReplayLevel, debitWallet, getWalletBalance, levelThemes, noteLevelReplay, recordLevelMiss, recordLevelResult, refillWalletIfEmpty, resetLevels } from "../core/levels.js?v=shared-wallet";
 import { toast } from "../components/notifications.js?v=nav-3";
 import { completionCard } from "../components/completion.js?v=welcome-wallet";
-import { renderFocusExercise } from "./focus-reader.js?v=20261212";
+import { renderFocusExercise } from "./focus-reader.js?v=20261212c";
 import {
   renderBankruptcyModal,
   branchCallSpeech as branchCallSpeechFor,
@@ -14,8 +14,8 @@ import {
   renderBranchStage,
   renderMoneyBar,
   renderWrongAnswerModal,
-} from "./branch-chat.js?v=20261212";
-import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=20261212";
+} from "./branch-chat.js?v=20261212c";
+import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=20261212c";
 import { compactOptions } from "../data/compact-options.js?v=nav-3";
 import { $, scrollToControl } from "../core/dom.js?v=20261212";
 import { bank, types } from "../data/questions.js?v=20261212";
@@ -28,9 +28,9 @@ import { selectQuestions } from "../core/engine.js?v=20261212";
 import { readLastRandomPracticeQuestionIds, rememberRandomPracticeQuestionIds } from "../core/random-practice.js?v=rp-20261201";
 import { restoreSession, saveSession } from "../core/session.js?v=20261212";
 import { playRecording, say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=20261212b";
-import { createEmbeddedShopController } from "./fake-shop.js?v=20261212";
+import { createEmbeddedShopController } from "./fake-shop.js?v=20261212c";
 import { levelRetryLabel } from "../components/level-retry.js";
-import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessBadge, renderSuccessResult, renderWrongVerdict } from "../components/answer-summary.js?v=20261212";
+import { answerSummarySpeech, renderAnswerDetails, renderAnswerPoster, renderAnswerSummary, renderSuccessBadge, renderSuccessResult, renderWrongVerdict } from "../components/answer-summary.js?v=20261212c";
 import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
 import { recordShopResult } from "../core/store.js?v=nav-3";
 import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=nav-3";
@@ -615,7 +615,7 @@ export function createExerciseController({ refresh }) {
     const top = `<div class="quiz-top"><span>${exerciseTopicName(q)}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div>`;
     if (!correct) {
       const explanation = session.wrongActionReason || q.explain;
-      return `${top}<section class="quiz-content answer-page wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title">${renderWrongVerdict()}<h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p><div class="answer-actions"><button class="primary" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>`;
+      return `${top}<section class="quiz-content answer-page wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title">${renderWrongVerdict()}<h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p>${renderAnswerPoster()}<div class="answer-actions"><button class="primary" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>`;
     }
     const outcomeText = q.interaction === "vote-link"
       ? ""

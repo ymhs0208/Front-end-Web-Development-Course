@@ -265,7 +265,7 @@ test("the 即時字幕 switch hides captions and centres the phone; correct answ
   assert.match(renderWrongAnswerModal(100, { title: "答錯了！你的錢被騙走了" }), /答錯了！你的錢被騙走了/);
 });
 
-test("every wrong answer shows the 165 poster; the phone call keeps its looping GIF for bankruptcy", () => {
+test("wrong-answer pop-ups keep their original pictures; the phone call keeps its looping GIF for bankruptcy", () => {
   assert.equal(STARTING_MONEY, 1000);
   let money = STARTING_MONEY;
   let last;
@@ -281,10 +281,10 @@ test("every wrong answer shows the 165 poster; the phone call keeps its looping 
   assert.match(phone, /src="assets\/bankrupt-full\.gif"/);
   assert.match(phone, /常常因為貧窮而感到虛弱/);
   const wrong = renderWrongAnswerModal(100, { title: "答錯了！你的錢被騙走了", ...PHONE_CALL_WRONG_IMAGE });
-  assert.match(wrong, /src="assets\/wrong-answer-165\.jpg"/);
-  assert.match(wrong, /165 反詐騙專線/);
-  assert.match(wrong, /wallet-reminder-illustration is-poster/);
-  assert.match(renderWrongAnswerModal(100), /src="assets\/wrong-answer-165\.jpg"/, "other topics use the same poster");
+  assert.match(wrong, /src="assets\/hooked-meme\.jpg"/);
+  assert.match(wrong, /我上鉤了/);
+  assert.doesNotMatch(wrong, /poster-165/, "the 165 poster is on the explanation page, not in the pop-up");
+  assert.match(renderWrongAnswerModal(100), /src="assets\/wrong-answer-meme\.png"/, "other topics keep the Patrick picture");
   assert.match(phone, /data-bankrupt-dismiss>返回首頁/);
   assert.match(renderBankruptcyModal(), /src="assets\/bankrupt-meme\.png"/, "other topics keep their picture");
 });
@@ -1016,7 +1016,7 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
       assert.equal(exercise.getSession().correct, false);
       assert.equal(exercise.getSession().money, expectedBalance);
       assert.match(quizBody.innerHTML, /data-wrong-answer-modal/);
-      assert.match(quizBody.innerHTML, /assets\/wrong-answer-165\.jpg/);
+      assert.match(quizBody.innerHTML, /assets\/wrong-answer-meme\.png/);
       assert.match(quizBody.innerHTML, /−NT\$100/);
       assert.match(quizBody.innerHTML, /知道了，查看解析/);
       assert.doesNotMatch(quizBody.innerHTML, /line-job-payment-warning|wrong-answer-explanation/);
@@ -1027,11 +1027,12 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
       exercise.render();
       assert.equal(exercise.getSession().money, expectedBalance, "refresh does not deduct twice");
       assert.match(quizBody.innerHTML, /data-wrong-answer-modal/);
-      assert.match(quizBody.innerHTML, /assets\/wrong-answer-165\.jpg/);
+      assert.match(quizBody.innerHTML, /assets\/wrong-answer-meme\.png/);
       assert.doesNotMatch(quizBody.innerHTML, /wrong-answer-explanation|line-job-payment-warning/);
       exercise.dismissWrongAnswer();
       assert.equal(location.hash, "#explanation");
       assert.match(quizBody.innerHTML, /wrong-answer-explanation/);
+      assert.match(quizBody.innerHTML, /class="answer-poster"><img src="assets\/poster-165\.jpg"/, "the explanation page carries the 165 poster");
       assert.match(quizBody.innerHTML, new RegExp(question.explain));
       assert.doesNotMatch(quizBody.innerHTML, /data-wrong-answer-modal|line-chat-device/);
     }
@@ -1477,12 +1478,13 @@ test("bankruptcy reminder displays the supplied meme from the local assets folde
 });
 
 test("wrong-answer prompt shows deduction, balance, and the illustration at once", () => {
-  assert.ok(existsSync(new URL("../dist/assets/wrong-answer-165.jpg", import.meta.url)));
+  assert.ok(existsSync(new URL("../dist/assets/wrong-answer-meme.png", import.meta.url)));
+  assert.ok(existsSync(new URL("../dist/assets/poster-165.jpg", import.meta.url)));
   const html = renderWrongAnswerModal(100, { balance: 900, reason: "這段解析不應出現在錢包提醒裡" });
   assert.match(html, /data-wrong-answer-modal role="dialog" aria-modal="true"/);
   assert.match(html, /這次答錯了/);
-  assert.match(html, /assets\/wrong-answer-165\.jpg/);
-  assert.match(html, /<picture class="wallet-reminder-illustration is-poster">/);
+  assert.match(html, /assets\/wrong-answer-meme\.png/);
+  assert.match(html, /<picture class="wallet-reminder-illustration">/);
   assert.doesNotMatch(html, /<details/);
   assert.match(html, /<dt>本次扣款<\/dt><dd>−NT\$100/);
   assert.match(html, /<dt>剩餘練習金<\/dt><dd><span class="visually-hidden">NT\$900<\/span>/);

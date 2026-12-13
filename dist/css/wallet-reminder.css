@@ -186,12 +186,3 @@ body.pixel-theme .wallet-reminder-card .wallet-reminder-next.primary:hover {
   .wallet-reminder-card { max-height: calc(100dvh - 24px); }
 }
 
-/* The 165 anti-scam poster on wrong answers: tall enough to read, card scrolls if needed. */
-.wallet-reminder-card:has(.wallet-reminder-illustration.is-poster) {
-  overflow-y: auto;
-}
-.wallet-reminder-illustration.is-poster {
-  height: clamp(220px, 46dvh, 480px);
-  border-color: #f0c64a;
-  background: #fff6dc;
-}

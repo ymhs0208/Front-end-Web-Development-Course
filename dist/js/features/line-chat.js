@@ -1,5 +1,5 @@
 import { escapeHtml } from "../core/dom.js?v=20261212";
-import { renderAnswerDetails, renderSuccessResult, renderWrongVerdict } from "../components/answer-summary.js?v=20261212";
+import { renderAnswerDetails, renderAnswerPoster, renderSuccessResult, renderWrongVerdict } from "../components/answer-summary.js?v=20261212c";
 import { types } from "../data/questions.js?v=20261212";
 
 export { escapeHtml };
@@ -197,7 +197,7 @@ export function renderSupportCallResult(question, session) {
   const isSafe = session.correct === true;
   const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
   if (!isSafe)
-    return `<section class="support-call-result is-risk wrong-answer-explanation" aria-labelledby="support-call-wrong-title">${renderWrongVerdict()}<h2 id="support-call-wrong-title">為什麼錯</h2><p>${escapeHtml(question.explain)}</p><button class="primary support-call-result-next" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></section>`;
+    return `<section class="support-call-result is-risk wrong-answer-explanation" aria-labelledby="support-call-wrong-title">${renderWrongVerdict()}<h2 id="support-call-wrong-title">為什麼錯</h2><p>${escapeHtml(question.explain)}</p>${renderAnswerPoster()}<button class="primary support-call-result-next" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></section>`;
   return renderSuccessResult({
     topic: types.line.name,
     session,

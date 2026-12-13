@@ -249,7 +249,7 @@ test("the controller renders the fake site, records the answer and shows the wal
     assert.match(stubs.shopBody.innerHTML, /data-wrong-answer-modal/);
     assert.match(stubs.shopBody.innerHTML, /為什麼不行/, "the pop-up explains the mistake");
     assert.match(stubs.shopBody.innerHTML, /錢包提醒/);
-    assert.match(stubs.shopBody.innerHTML, /assets\/wrong-answer-165\.jpg/);
+    assert.match(stubs.shopBody.innerHTML, /assets\/free-money-meme\.jpg/);
     assert.match(stubs.shopBody.innerHTML, /這是假網站，錢轉過去就拿不回來。/);
     assert.match(stubs.shopBody.innerHTML, /NT\$900/);
     assert.equal(store.getShopResults().length, shopBefore + 1);

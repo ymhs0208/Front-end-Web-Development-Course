@@ -1,5 +1,5 @@
-import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261212";
-import { renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212";
+import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261212c";
+import { renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
 import { taigiDigits, taigiPhrases, taigiQuestions } from "../data/taigi-speech.js?v=20261212";
 import { markTaigi } from "./taigi-text.js?v=nav-3";
 import { STARTING_MONEY, WRONG_ANSWER_PENALTY, formatMoney } from "../core/money.js?v=welcome-wallet";
@@ -323,14 +323,16 @@ export function renderCorrectAnswerModal(session) {
   return renderWalletReminder({ type: "correct", title: "答對了！練習金保住了", loss: 0, balance: money });
 }
 
-// Every wrong answer shows the same 165 anti-scam poster (LINE, phone call and shop).
+// Wrong-answer popup pictures (the 165 poster is on the explanation page instead, see answer-summary.js).
 export const WRONG_ANSWER_IMAGE = {
-  src: "assets/wrong-answer-165.jpg",
-  alt: "防詐騙簡單記海報：陌生人傳投票連結，不要點；手機簡訊驗證碼，千萬別給；遇到可疑，先打 165 反詐騙專線詢問",
-  poster: true,
+  src: "assets/wrong-answer-meme.png",
+  alt: "派大星拿鈔票給魚，字幕寫著：拿去，我的錢給你",
 };
-// Phone-call practice pictures: wrong answer = the 165 poster, bankrupt = looping GIF made from full.mp4.
-export const PHONE_CALL_WRONG_IMAGE = WRONG_ANSWER_IMAGE;
+// Phone-call practice pictures: wrong answer = 我上鉤了, bankrupt = looping GIF made from full.mp4.
+export const PHONE_CALL_WRONG_IMAGE = {
+  src: "assets/hooked-meme.jpg",
+  alt: "海綿寶寶看著身後的魚鉤，字幕寫著：你看看我，我上鉤了",
+};
 export const PHONE_CALL_BANKRUPT_IMAGE = {
   src: "assets/bankrupt-full.gif",
   staticSrc: "assets/bankrupt-call-still.png",
@@ -354,11 +356,10 @@ export function renderWrongAnswerModal(loss = WRONG_ANSWER_PENALTY, {
   title = "這次答錯了",
   src = WRONG_ANSWER_IMAGE.src,
   alt = WRONG_ANSWER_IMAGE.alt,
-  poster = true,
   balance,
 } = {}) {
   const safeLoss = Number.isInteger(loss) && loss >= 0 ? loss : WRONG_ANSWER_PENALTY;
   return renderWalletReminder({
-    type: "wrong", title, loss: safeLoss, balance, illustration: { src, alt, poster },
+    type: "wrong", title, loss: safeLoss, balance, illustration: { src, alt },
   });
 }

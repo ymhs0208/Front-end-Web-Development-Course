@@ -56,9 +56,20 @@ export function renderSuccessResult({ topic, session, number, total, details, pa
     </article>`;
 }
 
-// The first block (why it is risky) opens by default: it is the lesson itself.
-export function renderAnswerDetails(content, label = "為什麼要小心？", { open = label === "為什麼要小心？" } = {}) {
-  return `<details class="answer-details"${open ? " open" : ""}><summary>${escapeHtml(label)}</summary><div class="answer-details-body">${content}</div></details>`;
+// The 165 anti-scam poster closes the "why" block on every explanation page, right or wrong.
+export const ANTI_SCAM_POSTER = {
+  src: "assets/poster-165.jpg",
+  alt: "防詐騙簡單記海報：陌生人傳投票連結，不要點；手機簡訊驗證碼，千萬別給；遇到可疑，先打 165 反詐騙專線詢問",
+};
+const posterFigure = `<figure class="answer-poster"><img src="${ANTI_SCAM_POSTER.src}" width="720" height="960" alt="${ANTI_SCAM_POSTER.alt}" loading="lazy" decoding="async"></figure>`;
+// For the short 「為什麼錯」 pages that have no 「為什麼要小心？」 block.
+export function renderAnswerPoster() {
+  return posterFigure;
+}
+
+// The first block (why it is risky) opens by default: it is the lesson itself, and it carries the poster.
+export function renderAnswerDetails(content, label = "為什麼要小心？", { open = label === "為什麼要小心？", poster = label === "為什麼要小心？" } = {}) {
+  return `<details class="answer-details"${open ? " open" : ""}><summary>${escapeHtml(label)}</summary><div class="answer-details-body">${content}${poster ? posterFigure : ""}</div></details>`;
 }
 
 export function answerSummarySpeech(page) {

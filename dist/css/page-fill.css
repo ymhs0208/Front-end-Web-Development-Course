@@ -55,7 +55,9 @@ body.pixel-theme .pixel-home .pixel-street-bg { object-position: 46% 100%; }
     --street-feet: calc(38.5vw * 0.86 - var(--street-crop));
     --street-mascot-size: clamp(64px, 10.5vw, 148px);
     min-height: calc(38.5vw - var(--street-crop));
-    background: #5a6c88;
+    /* Road colour only below the kerb (0.78 of the picture); above it the page's blue
+       sky shows through the picture's transparent sky. */
+    background: linear-gradient(transparent calc(38.5vw * 0.8 - var(--street-crop)), #5a6c88 0);
   }
   body.pixel-theme .pixel-home .pixel-street-bg {
     inset: calc(-1 * var(--street-crop)) 0 auto;
@@ -70,4 +72,16 @@ body.pixel-theme .pixel-home .pixel-street-bg { object-position: 46% 100%; }
     inset: calc(var(--street-feet) - var(--street-mascot-size) - 10px) 0 auto;
     translate: 0 -100%;
   }
+}
+
+/* Footer uses the header's width and side padding, so 使用說明 lines up with
+   字體與朗讀 and the footer logo lines up with the header logo. The old right padding
+   made room for a floating nav that now sits in the page flow. */
+body.pixel-theme .site-footer {
+  padding-inline: 0;
+}
+body.pixel-theme .site-footer-inner {
+  max-width: 1232px;
+  margin-inline: auto;
+  padding-inline: clamp(12px, 3vw, 24px);
 }

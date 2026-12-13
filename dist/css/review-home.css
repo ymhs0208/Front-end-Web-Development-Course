@@ -351,3 +351,17 @@ body.pixel-theme .review-page .review-count {
   font-size: 1.3em;
   font-weight: 900;
 }
+
+/* 165 anti-scam poster at the end of 「為什麼要小心？」 on every explanation page. */
+.answer-poster {
+  margin: 16px auto 4px;
+  max-width: min(100%, 420px);
+}
+.answer-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--px-ink, #1b1d3a);
+  border-radius: 10px;
+  background: #fff6dc;
+}

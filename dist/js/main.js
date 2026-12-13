@@ -8,13 +8,13 @@ import { initModalAccessibility } from "./features/modal-accessibility.js?v=clea
 import { initRewardClaim } from "./features/reward-claim.js?v=clear-rewards";
 import { initBadgeUnlockNotice } from "./features/badge-unlock-notice.js?v=20261212";
 import { initWalletWelcome } from "./features/wallet-welcome.js?v=20261212";
-import { createExerciseController } from "./features/exercise.js?v=20261212";
+import { createExerciseController } from "./features/exercise.js?v=20261212c";
 import { initIntegration } from "./features/integration.js?v=nav-3";
 import { exportProgress } from "./features/export.js?v=nav-3";
 import { STARTING_MONEY, formatMoney } from "./core/money.js?v=welcome-wallet";
 import { resetAllLevels, resetLevels } from "./core/levels.js?v=shared-wallet";
 import { initPointerFx } from "./features/pointer-fx.js?v=nav-3";
-import { createShopController } from "./features/fake-shop.js?v=20261212";
+import { createShopController } from "./features/fake-shop.js?v=20261212c";
 
 loadState(toast);
 let router;

@@ -1,6 +1,6 @@
-import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261212";
+import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261212c";
 import { levelRetryLabel } from "../components/level-retry.js";
-import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212";
+import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
 import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
 import { $ } from "../core/dom.js?v=20261212";
 import { formatMoney } from "../core/money.js?v=welcome-wallet";
@@ -20,8 +20,8 @@ import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=20261
 import { flagIds, shopPlatforms } from "../data/shop-scenarios.js?v=nav-3";
 import { getState, recordResult, recordShopResult } from "../core/store.js?v=nav-3";
 import { LEVEL_COUNT, canPlayLevel, canReplayLevel, debitWallet, getWalletBalance, levelThemes, noteLevelReplay, recordLevelMiss, recordLevelResult, refillWalletIfEmpty, resetLevels } from "../core/levels.js?v=shared-wallet";
-import { WRONG_ANSWER_IMAGE, renderMoneyBar } from "./branch-chat.js?v=20261212";
-import { escapeHtml } from "./line-chat.js?v=20261212";
+import { renderMoneyBar } from "./branch-chat.js?v=20261212c";
+import { escapeHtml } from "./line-chat.js?v=20261212c";
 import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=20261212b";
 import { toast } from "../components/notifications.js?v=nav-3";
 
@@ -215,10 +215,10 @@ function renderModal(session, question) {
     loss: session.lastMoneyLoss,
     balance: session.money,
     reason: wrongReason(session, question),
-    // A wrong answer shows the 165 poster; the bankrupt picture is unchanged (still under team discussion).
-    illustration: empty
-      ? { src: "assets/free-money-meme.jpg?v=2", alt: "派大星在寫著「免費錢錢」的攤位，把一箱鈔票送給路人" }
-      : WRONG_ANSWER_IMAGE,
+    illustration: {
+      src: "assets/free-money-meme.jpg?v=2",
+      alt: "派大星在寫著「免費錢錢」的攤位，把一箱鈔票送給路人",
+    },
   });
 }
 

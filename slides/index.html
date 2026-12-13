@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金庫防爆特攻隊｜簡報</title>
+
+<!-- Fonts: Noto Sans TC (clear, non-pixel text) + Archivo Black (chunky numerals) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+
+<style>
+/* ===========================================
+   THEME — colours taken from dist/css/pixel-theme.css
+   Change these to re-skin the whole deck.
+   =========================================== */
+:root {
+  --sky: #3f57d9;
+  --sky-deep: #2f45bd;
+  --ink: #1b1d3a;
+  --paper: #fffaf0;
+  --white: #ffffff;
+  --yellow: #ffd23f;
+  --orange: #ff8a1f;
+  --green: #3fbf6b;
+  --red: #e8463a;
+  --muted: #4a4f6a;
+  --road: #5a6c88;
+  --sdg3: #2f7d32;
+  --sdg4: #b3121f;
+
+  --font: "Noto Sans TC", "PingFang TC", sans-serif;
+  --num: "Archivo Black", "Noto Sans TC", sans-serif;
+
+  --border: 6px solid var(--ink);
+  --shadow: 14px 14px 0 var(--ink);
+  --shadow-sm: 8px 8px 0 var(--ink);
+
+  --stage-bg: #141633;
+}
+/* Numerals: keep them heavy even if Archivo Black fails to load */
+.pageno, .big-no, .neq, .step .num, .bar .num, .sdg-head .n, .rule .x, .rule .hot { font-weight: 900; }
+:root {
+  --slide-bg: var(--sky);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   (full contents of frontend-slides viewport-base.css)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+  overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff);
+}
+.slide {
+  position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden;
+  display: block; visibility: hidden; opacity: 0; pointer-events: none;
+  background: var(--slide-bg, #fff);
+}
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+  html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+  .deck-viewport { position: static; overflow: visible; background: #fff; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+  .slide {
+    position: relative; display: block !important; visibility: visible !important;
+    opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px;
+    break-after: page; page-break-after: always;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   SLIDE BACKGROUND — blue pixel sky with a 32px grid
+   =========================================== */
+.slide {
+  font-family: var(--font);
+  color: var(--ink);
+  background-color: var(--sky);
+  background-image:
+    linear-gradient(rgba(255,255,255,.07) 3px, transparent 3px),
+    linear-gradient(90deg, rgba(255,255,255,.07) 3px, transparent 3px);
+  background-size: 48px 48px;
+}
+.pixel { image-rendering: pixelated; }
+svg.sprite { display: block; shape-rendering: crispEdges; }
+
+/* ===========================================
+   CHROME — deck tag (top-left) + page number (top-right)
+   =========================================== */
+.chrome {
+  position: absolute; top: 48px; left: 96px; right: 96px;
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 5;
+}
+.tag {
+  display: inline-flex; align-items: center; gap: 14px;
+  padding: 10px 22px; background: var(--yellow); border: var(--border);
+  box-shadow: var(--shadow-sm); font-size: 30px; font-weight: 900;
+}
+.tag svg { width: 36px; height: 36px; }
+.pageno {
+  padding: 10px 22px; background: var(--ink); color: var(--yellow);
+  font-family: var(--num); font-size: 30px; letter-spacing: .06em;
+}
+
+/* ===========================================
+   TYPE — chunky outlined headings like the site
+   =========================================== */
+.h-title {
+  font-weight: 900; color: var(--yellow); letter-spacing: .03em; line-height: 1.12;
+  text-shadow:
+    -5px -5px 0 var(--ink), 5px -5px 0 var(--ink), -5px 5px 0 var(--ink), 5px 5px 0 var(--ink),
+    0 -5px 0 var(--ink), 0 5px 0 var(--ink), -5px 0 0 var(--ink), 5px 0 0 var(--ink),
+    12px 12px 0 var(--ink);
+}
+.h-sub {
+  color: var(--white); font-weight: 700; text-shadow: 4px 4px 0 var(--ink);
+}
+.slide-head { position: absolute; top: 150px; left: 96px; right: 96px; }
+.slide-head .h-title { font-size: 112px; }
+.slide-head .h-sub { font-size: 44px; margin-top: 18px; }
+
+/* ===========================================
+   BRUTALIST BLOCKS
+   =========================================== */
+.block {
+  background: var(--paper); border: var(--border); box-shadow: var(--shadow);
+}
+
+/* ===========================================
+   REVEAL ANIMATION — stepped timing for a pixel feel
+   =========================================== */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity .45s steps(4), transform .45s steps(4);
+}
+.slide.visible .reveal { opacity: 1; transform: none; }
+.slide.visible .d1 { transition-delay: .1s; }
+.slide.visible .d2 { transition-delay: .25s; }
+.slide.visible .d3 { transition-delay: .4s; }
+.slide.visible .d4 { transition-delay: .55s; }
+.slide.visible .d5 { transition-delay: .7s; }
+.slide.visible .d6 { transition-delay: .85s; }
+
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(60px); } }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Pixel clouds used on several slides */
+.cloud { position: absolute; z-index: 0; animation: drift 8s steps(8) infinite alternate; }
+.cloud svg { width: 100%; height: auto; }
+
+/* ===========================================
+   01 · COVER
+   =========================================== */
+.cover-top {
+  position: absolute; top: 0; left: 0; right: 0; height: 600px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding-top: 40px; z-index: 2;
+}
+.cover-kicker {
+  display: inline-block; padding: 12px 30px; background: var(--ink); color: var(--yellow);
+  font-size: 36px; font-weight: 900; letter-spacing: .12em;
+}
+.cover-title { font-size: 176px; margin-top: 34px; }
+.cover-line {
+  margin-top: 40px; display: inline-flex; gap: 20px; align-items: center;
+  padding: 14px 34px; background: var(--white); border: var(--border); box-shadow: var(--shadow-sm);
+  font-size: 48px; font-weight: 900;
+}
+.cover-line b { color: var(--sky); }
+.street {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 483px;
+}
+.street > img { position: absolute; inset: 0; width: 1920px; height: 483px; display: block; }
+.mascots {
+  position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%);
+  display: flex; gap: 44px; align-items: flex-end;
+}
+.mascots img {
+  width: 236px; height: 236px; display: block;
+  filter: drop-shadow(5px 6px 0 rgba(27,29,58,.35));
+  animation: bob 1.2s steps(2) infinite;
+}
+.mascots img:nth-child(2) { animation-delay: .4s; }
+.mascots img:nth-child(3) { animation-delay: .8s; }
+
+/* ===========================================
+   02 · PROBLEM
+   =========================================== */
+.trio { position: absolute; left: 96px; right: 96px; top: 400px; display: flex; gap: 56px; }
+.trio .block { flex: 1; padding: 44px 48px 48px; }
+.big-no {
+  font-family: var(--num); font-size: 64px; line-height: 1; color: var(--sky);
+}
+.trio h3 { font-size: 76px; font-weight: 900; margin-top: 18px; line-height: 1.15; }
+.trio p { font-size: 40px; font-weight: 700; color: var(--muted); margin-top: 16px; }
+.ribbon {
+  position: absolute; left: 96px; right: 96px; bottom: 90px; height: 150px;
+  display: flex; align-items: center; justify-content: center; gap: 30px;
+  background: var(--ink); color: var(--white); font-size: 64px; font-weight: 900;
+}
+.ribbon em { font-style: normal; color: var(--yellow); }
+.ribbon svg { width: 72px; height: 72px; }
+
+/* ===========================================
+   03 · CORE IDEA (statement)
+   =========================================== */
+.statement {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; z-index: 2;
+}
+.eq { display: flex; align-items: center; gap: 56px; }
+.eq .h-title { font-size: 220px; }
+.neq {
+  width: 170px; height: 170px; display: grid; place-items: center;
+  background: var(--red); border: var(--border); box-shadow: var(--shadow-sm);
+  font-family: var(--num); font-size: 130px; color: var(--white); line-height: 1;
+}
+.idea {
+  margin-top: 80px; padding: 30px 60px; background: var(--yellow); border: var(--border);
+  box-shadow: var(--shadow); font-size: 80px; font-weight: 900;
+}
+.statement .h-sub { font-size: 48px; margin-top: 48px; }
+
+/* ===========================================
+   04 · THREE SCENARIOS
+   =========================================== */
+.cards { position: absolute; left: 96px; right: 96px; top: 380px; display: flex; gap: 56px; }
+.card { flex: 1; display: flex; flex-direction: column; }
+.card-art {
+  position: relative; height: 300px; border-bottom: var(--border);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.card-art img { width: 270px; height: 270px; margin-bottom: -6px; }
+.card-art .icon { position: absolute; top: 26px; right: 26px; width: 96px; height: 96px; }
+.card-art .levels {
+  position: absolute; top: 26px; left: 26px; padding: 6px 16px;
+  background: var(--ink); color: var(--white); font-size: 30px; font-weight: 900;
+}
+.c-line .card-art { background: #8fe0a8; }
+.c-call .card-art { background: #9fd3ff; }
+.c-shop .card-art { background: #ffc58a; }
+.card-body { padding: 34px 40px 40px; }
+.card h3 { font-size: 72px; font-weight: 900; line-height: 1.1; }
+.card p { font-size: 40px; font-weight: 700; color: var(--muted); margin-top: 14px; }
+
+/* ===========================================
+   05 · GAME RULE FLOW
+   =========================================== */
+.flow { position: absolute; left: 96px; right: 96px; top: 370px; display: flex; align-items: center; gap: 30px; }
+.step { flex: 1; padding: 44px 40px; text-align: center; }
+.step .icon { display: block; width: 144px; height: 144px; margin: 0 auto; }
+.step .num { font-family: var(--num); font-size: 100px; line-height: 1.1; margin-top: 22px; }
+.step .num.red { color: var(--red); }
+.step .num.green { color: var(--sdg3); }
+.step .num small { font-size: 56px; }
+.step h3 { font-size: 56px; font-weight: 900; margin-top: 8px; }
+.arrow { display: block; width: 112px; height: 72px; flex: none; }
+.note {
+  position: absolute; left: 0; right: 0; bottom: 80px; margin: 0 auto; width: fit-content;
+  padding: 20px 48px; background: var(--ink); color: var(--white);
+  font-size: 48px; font-weight: 900; white-space: nowrap;
+}
+.note em { font-style: normal; color: var(--yellow); }
+
+/* ===========================================
+   06 · SPACED REVIEW TRACK
+   =========================================== */
+.track {
+  position: absolute; left: 96px; right: 96px; top: 470px; height: 300px;
+  display: flex; align-items: flex-end; gap: 28px;
+}
+.bar {
+  flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  border: var(--border); box-shadow: var(--shadow-sm); padding-bottom: 26px;
+  background: var(--paper);
+}
+.bar .num { font-family: var(--num); font-size: 96px; line-height: 1; }
+.bar .unit { font-size: 40px; font-weight: 900; margin-top: 10px; }
+.bar.b0 { height: 42%; background: var(--red); color: var(--white); }
+.bar.b0 .num { font-family: var(--font); font-weight: 900; font-size: 64px; }
+.bar.b1 { height: 52%; }
+.bar.b2 { height: 66%; }
+.bar.b3 { height: 82%; }
+.bar.b4 { height: 100%; background: var(--yellow); }
+.track-labels {
+  position: absolute; left: 96px; right: 96px; top: 800px;
+  display: flex; justify-content: space-between; font-size: 44px; font-weight: 900; color: var(--white);
+  text-shadow: 4px 4px 0 var(--ink);
+}
+.track-arrow {
+  position: absolute; left: 96px; right: 96px; top: 880px; height: 24px;
+  background: repeating-linear-gradient(90deg, var(--yellow) 0 48px, transparent 48px 72px);
+  border: 4px solid var(--ink);
+}
+
+/* ===========================================
+   07 · SENIOR FRIENDLY
+   =========================================== */
+.duo { position: absolute; left: 96px; right: 96px; top: 400px; display: flex; gap: 64px; }
+.duo .block { flex: 1; padding: 48px 56px; height: 540px; display: flex; flex-direction: column; }
+.duo h3 { font-size: 64px; font-weight: 900; display: flex; align-items: center; gap: 24px; }
+.duo h3 svg { width: 80px; height: 80px; }
+.sizes { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; }
+.sizes div { text-align: center; }
+.sizes b { display: block; font-weight: 900; line-height: 1; }
+.sizes span { display: block; font-size: 32px; font-weight: 700; color: var(--muted); margin-top: 16px; }
+.langs { margin-top: auto; display: flex; gap: 28px; }
+.langs span {
+  flex: 1; text-align: center; padding: 36px 0; border: var(--border); box-shadow: var(--shadow-sm);
+  font-size: 64px; font-weight: 900;
+}
+.langs span:nth-child(1) { background: var(--yellow); }
+.langs span:nth-child(2) { background: #8fe0a8; }
+.langs span:nth-child(3) { background: #ffc58a; }
+
+/* ===========================================
+   08 · SDGs (dedicated page)
+   =========================================== */
+.sdg-wrap { position: absolute; left: 96px; right: 96px; top: 360px; bottom: 90px; display: flex; gap: 64px; }
+.sdg { flex: 1; display: flex; flex-direction: column; }
+.sdg-head {
+  display: flex; align-items: center; gap: 28px; padding: 28px 40px; color: var(--white);
+  border-bottom: var(--border);
+}
+.sdg-3 .sdg-head { background: var(--sdg3); }
+.sdg-4 .sdg-head { background: var(--sdg4); }
+.sdg-head .n { font-family: var(--num); font-size: 120px; line-height: .9; }
+.sdg-head .t small { display: block; font-size: 30px; font-weight: 700; opacity: .9; letter-spacing: .1em; }
+.sdg-head .t b { display: block; font-size: 60px; font-weight: 900; }
+.sdg-head svg { width: 96px; height: 96px; margin-left: auto; }
+.sdg-body { padding: 40px 44px; flex: 1; display: flex; flex-direction: column; gap: 26px; }
+.sdg-body .big { font-size: 64px; font-weight: 900; line-height: 1.2; }
+.row { display: flex; align-items: center; gap: 24px; font-size: 40px; font-weight: 700; }
+.chip {
+  flex: none; padding: 8px 18px; border: 4px solid var(--ink); background: var(--yellow);
+  font-size: 34px; font-weight: 900;
+}
+.sdg-3 .chip { background: #c8efc9; }
+.sdg-4 .chip { background: #ffd0d3; }
+
+/* ===========================================
+   09 · IF IT HAPPENS
+   =========================================== */
+.rules { position: absolute; left: 96px; right: 520px; top: 400px; display: flex; flex-direction: column; gap: 40px; }
+.rule { display: flex; align-items: center; gap: 40px; padding: 26px 44px; }
+.rule .x {
+  width: 100px; height: 100px; flex: none; display: grid; place-items: center;
+  background: var(--red); color: var(--white); border: 5px solid var(--ink);
+  font-family: var(--num); font-size: 60px; line-height: 1;
+}
+.rule .x.ok { background: var(--green); }
+.rule b { font-size: 80px; font-weight: 900; }
+.rule .hot {
+  font-family: var(--num); font-size: 120px; line-height: 1; color: var(--red);
+  -webkit-text-stroke: 0; margin-left: 10px;
+}
+.bear-side { position: absolute; right: 96px; bottom: 60px; width: 400px; text-align: center; }
+.bear-side img { width: 400px; height: 400px; animation: bob 1.2s steps(2) infinite; }
+.bubble {
+  position: relative; margin-bottom: 30px; padding: 22px 26px; background: var(--white);
+  border: var(--border); box-shadow: var(--shadow-sm); font-size: 40px; font-weight: 900;
+}
+.bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -26px; width: 36px; height: 36px;
+  background: var(--white); border-right: var(--border); border-bottom: var(--border);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* ===========================================
+   10 · CLOSING
+   =========================================== */
+.close-top {
+  position: absolute; top: 0; left: 0; width: 1340px; height: 600px; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding-top: 40px;
+}
+.close-top .h-title { font-size: 128px; }
+/* QR card on the closing slide (right of the title column) */
+.qr-card {
+  position: absolute; top: 96px; left: 1400px; width: 380px; z-index: 2;
+  padding: 28px 28px 18px; background: var(--white); border: var(--border); box-shadow: var(--shadow);
+  text-align: center;
+}
+.qr-card .qr { display: block; width: 312px; height: 312px; margin: 0 auto; }
+.qr-card p { margin-top: 14px; font-size: 34px; font-weight: 900; }
+.start-btn {
+  margin-top: 50px; display: inline-flex; align-items: center; gap: 30px;
+  padding: 24px 56px; background: var(--yellow); border: var(--border); box-shadow: var(--shadow);
+  font-size: 64px; font-weight: 900;
+}
+.start-btn i { font-style: normal; animation: blink 1s steps(1) infinite; }
+.url { margin-top: 34px; font-size: 34px; font-weight: 700; color: var(--white); text-shadow: 3px 3px 0 var(--ink); }
+
+/* ===========================================
+   NAV CONTROLS — outside the stage; fade out when the mouse is idle
+   =========================================== */
+.deck-nav {
+  display: flex; align-items: center; gap: 10px; transition: opacity .3s;
+  font-family: var(--font);
+}
+.deck-nav.idle { opacity: 0; pointer-events: none; }
+.deck-nav button {
+  width: 48px; height: 48px; border: 4px solid var(--ink); background: var(--yellow);
+  box-shadow: 4px 4px 0 var(--ink); font: 900 20px var(--font); color: var(--ink); cursor: pointer;
+}
+.deck-nav button:active { transform: translate(4px, 4px); box-shadow: none; }
+.deck-nav button:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+.deck-nav button:disabled { opacity: .4; cursor: default; }
+.deck-nav output {
+  min-width: 96px; padding: 10px 14px; background: var(--ink); color: var(--yellow);
+  border: 4px solid var(--ink); font: 900 18px var(--num); text-align: center;
+}
+
+/* EDITOR:START */
+/* ===========================================
+   INLINE EDITING (press E, or hover top-left corner)
+   =========================================== */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+  position: fixed; top: 16px; left: 16px; z-index: 10001;
+  padding: 8px 14px; border: 4px solid var(--ink); background: var(--yellow);
+  font: 900 18px var(--font); box-shadow: 4px 4px 0 var(--ink); cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+body.editing [data-edit] { outline: 3px dashed var(--yellow); outline-offset: 6px; cursor: text; }
+/* EDITOR:END */
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ========== 01 · COVER ========== -->
+<section class="slide" aria-label="封面">
+  <span class="cloud" style="left:120px;top:110px;width:224px" data-cloud></span>
+  <span class="cloud" style="right:160px;top:70px;width:176px;animation-delay:-3s" data-cloud></span>
+  <span class="cloud" style="right:420px;top:330px;width:128px;animation-delay:-5s" data-cloud></span>
+  <div class="cover-top">
+    <span class="cover-kicker reveal d1" data-edit>長輩友善的防詐練習網站</span>
+    <h1 class="h-title cover-title reveal d2" data-edit>金庫防爆特攻隊</h1>
+    <p class="cover-line reveal d3" data-edit>認識詐騙，<b>保護你的錢</b></p>
+  </div>
+  <div class="street">
+    <img src="assets/taichung-street.webp" alt="台中像素街景">
+    <div class="mascots">
+      <img class="pixel" src="assets/home-mascot-cat.webp" alt="橘貓">
+      <img class="pixel" src="assets/home-mascot-shiba.webp" alt="柴犬">
+      <img class="pixel" src="assets/home-mascot-bear.webp" alt="熊警官">
+    </div>
+  </div>
+</section>
+
+<!-- ========== 02 · PROBLEM ========== -->
+<section class="slide" aria-label="問題">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <div class="slide-head">
+    <h2 class="h-title reveal d1" data-edit>詐騙專挑長輩</h2>
+  </div>
+  <div class="trio">
+    <div class="block reveal d2"><div class="big-no">01</div><h3 data-edit>信任親友</h3><p data-edit>冒充家人借錢</p></div>
+    <div class="block reveal d3"><div class="big-no">02</div><h3 data-edit>不熟手機</h3><p data-edit>看不出假網址</p></div>
+    <div class="block reveal d4"><div class="big-no">03</div><h3 data-edit>怕麻煩家人</h3><p data-edit>被騙不敢說</p></div>
+  </div>
+  <div class="ribbon reveal d5"><span data-icon="heart"></span><span data-edit>傷錢，<em>也傷心</em></span></div>
+</section>
+
+<!-- ========== 03 · CORE IDEA ========== -->
+<section class="slide" aria-label="核心想法">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <span class="cloud" style="left:140px;top:240px;width:192px" data-cloud></span>
+  <span class="cloud" style="right:180px;top:780px;width:224px;animation-delay:-4s" data-cloud></span>
+  <div class="statement">
+    <div class="eq reveal d1">
+      <span class="h-title" data-edit>聽過</span>
+      <span class="neq">≠</span>
+      <span class="h-title" data-edit>認得</span>
+    </div>
+    <p class="idea reveal d3" data-edit>先在這裡「被騙一次」</p>
+    <p class="h-sub reveal d4" data-edit>用假錢練習，真的遇到就認得出來</p>
+  </div>
+</section>
+
+<!-- ========== 04 · THREE SCENARIOS ========== -->
+<section class="slide" aria-label="三種詐騙">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <div class="slide-head">
+    <h2 class="h-title reveal d1" data-edit>三種常見詐騙</h2>
+  </div>
+  <div class="cards">
+    <article class="card block c-line reveal d2">
+      <div class="card-art"><span class="levels">3 關</span><span class="icon" data-icon="line"></span><img class="pixel" src="assets/home-mascot-cat.webp" alt=""></div>
+      <div class="card-body"><h3 data-edit>LINE 訊息</h3><p data-edit>投票、客服、高薪工作</p></div>
+    </article>
+    <article class="card block c-call reveal d3">
+      <div class="card-art"><span class="levels">3 關</span><span class="icon" data-icon="phone"></span><img class="pixel" src="assets/home-mascot-shiba.webp" alt=""></div>
+      <div class="card-body"><h3 data-edit>熟人來電</h3><p data-edit>接起來後，怎麼應對</p></div>
+    </article>
+    <article class="card block c-shop reveal d4">
+      <div class="card-art"><span class="levels">3 關</span><span class="icon" data-icon="shop"></span><img class="pixel" src="assets/home-mascot-bear.webp" alt=""></div>
+      <div class="card-body"><h3 data-edit>假購物網站</h3><p data-edit>找出可疑的地方</p></div>
+    </article>
+  </div>
+</section>
+
+<!-- ========== 05 · GAME RULE ========== -->
+<section class="slide" aria-label="遊戲規則">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <div class="slide-head">
+    <h2 class="h-title reveal d1" data-edit>用假錢練習</h2>
+  </div>
+  <div class="flow">
+    <div class="step block reveal d2"><span class="icon" data-icon="coin"></span><div class="num">$1,000</div><h3 data-edit>先領練習金</h3></div>
+    <span class="arrow reveal d3" data-icon="arrow"></span>
+    <div class="step block reveal d3"><span class="icon" data-icon="cross"></span><div class="num red">−100</div><h3 data-edit>答錯扣錢</h3></div>
+    <span class="arrow reveal d4" data-icon="arrow"></span>
+    <div class="step block reveal d4"><span class="icon" data-icon="check"></span><div class="num green">PASS</div><h3 data-edit>答對才過關</h3></div>
+  </div>
+  <p class="note reveal d5" data-edit>答錯不責備，<em>先看解析再試一次</em></p>
+</section>
+
+<!-- ========== 06 · SPACED REVIEW ========== -->
+<section class="slide" aria-label="今日複習">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <div class="slide-head">
+    <h2 class="h-title reveal d1" data-edit>越熟，隔越久</h2>
+    <p class="h-sub reveal d2" data-edit>「今日複習」自動排時間</p>
+  </div>
+  <div class="track">
+    <div class="bar b0 reveal d2"><span class="num">當天</span></div>
+    <div class="bar b1 reveal d3"><span class="num">3</span><span class="unit">天</span></div>
+    <div class="bar b2 reveal d4"><span class="num">7</span><span class="unit">天</span></div>
+    <div class="bar b3 reveal d5"><span class="num">14</span><span class="unit">天</span></div>
+    <div class="bar b4 reveal d6"><span class="num">30</span><span class="unit">天</span></div>
+  </div>
+  <div class="track-labels reveal d5"><span data-edit>答錯 → 當天再練</span><span data-edit>答對 → 越隔越久</span></div>
+  <div class="track-arrow reveal d6"></div>
+</section>
+
+<!-- ========== 07 · SENIOR FRIENDLY ========== -->
+<section class="slide" aria-label="長輩友善">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <div class="slide-head">
+    <h2 class="h-title reveal d1" data-edit>看得清，聽得懂</h2>
+  </div>
+  <div class="duo">
+    <div class="block reveal d2">
+      <h3><span data-icon="magnifier"></span><span data-edit>四段字體</span></h3>
+      <div class="sizes">
+        <div><b style="font-size:72px">字</b><span>大字</span></div>
+        <div><b style="font-size:104px">字</b><span>更大</span></div>
+        <div><b style="font-size:144px">字</b><span>特大</span></div>
+        <div><b style="font-size:196px">字</b><span>最大</span></div>
+      </div>
+    </div>
+    <div class="block reveal d3">
+      <h3><span data-icon="speaker"></span><span data-edit>三種語言朗讀</span></h3>
+      <div class="langs"><span data-edit>國語</span><span data-edit>台語</span><span data-edit>客語</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 08 · SDGs ========== -->
+<section class="slide" aria-label="對應 SDGs">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <div class="slide-head">
+    <h2 class="h-title reveal d1" data-edit>對應 SDGs</h2>
+  </div>
+  <div class="sdg-wrap">
+    <article class="sdg sdg-3 block reveal d2">
+      <div class="sdg-head"><span class="n">3</span><span class="t"><small>SDG</small><b>健康與福祉</b></span><span data-icon="heart"></span></div>
+      <div class="sdg-body">
+        <p class="big" data-edit>守住錢，也守住心情</p>
+        <div class="row"><span class="chip">3.4</span><span data-edit>心理健康：練習不緊張</span></div>
+        <div class="row"><span class="chip">假錢</span><span data-edit>答錯只扣遊戲幣</span></div>
+        <div class="row"><span class="chip">165</span><span data-edit>每題附安全做法</span></div>
+      </div>
+    </article>
+    <article class="sdg sdg-4 block reveal d3">
+      <div class="sdg-head"><span class="n">4</span><span class="t"><small>SDG</small><b>優質教育</b></span><span data-icon="book"></span></div>
+      <div class="sdg-body">
+        <p class="big" data-edit>活到老，學到老</p>
+        <div class="row"><span class="chip">4.4</span><span data-edit>數位技能：認出假網址</span></div>
+        <div class="row"><span class="chip">4.5</span><span data-edit>教育平等：三語、大字</span></div>
+        <div class="row"><span class="chip">終身</span><span data-edit>間隔複習，越學越熟</span></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ========== 09 · IF IT HAPPENS ========== -->
+<section class="slide" aria-label="真的遇到">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <div class="slide-head">
+    <h2 class="h-title reveal d1" data-edit>真的遇到，記三件事</h2>
+  </div>
+  <div class="rules">
+    <div class="rule block reveal d2"><span class="x">✕</span><b data-edit>不匯款</b></div>
+    <div class="rule block reveal d3"><span class="x">✕</span><b data-edit>不給驗證碼</b></div>
+    <div class="rule block reveal d4"><span class="x ok">✓</span><b data-edit>撥打</b><span class="hot">165</span></div>
+  </div>
+  <div class="bear-side reveal d5">
+    <p class="bubble" data-edit>先掛斷，再查證！</p>
+    <img class="pixel" src="assets/home-mascot-bear.webp" alt="熊警官">
+  </div>
+</section>
+
+<!-- ========== 10 · CLOSING ========== -->
+<section class="slide" aria-label="結尾">
+  <span class="cloud" style="left:80px;top:44px;width:176px" data-cloud></span>
+  <span class="cloud" style="left:1150px;top:56px;width:150px;animation-delay:-3s" data-cloud></span>
+  <div class="close-top">
+    <h2 class="h-title reveal d1" data-edit>一起守住長輩的錢</h2>
+    <span class="start-btn reveal d2"><span data-edit>開始練習</span><i>▶</i></span>
+    <p class="url reveal d3" data-edit>ymhs0208.github.io/Front-end-Web-Development-Course</p>
+  </div>
+  <div class="qr-card reveal d4">
+    <svg class="qr" viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="網站 QR 碼"><path fill="#1b1d3a" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM21 0h1v1h-1zM24 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM24 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM27 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM29 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM26 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM9 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM31 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM19 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM2 14h1v1h-1zM6 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM18 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM29 16h1v1h-1zM31 16h1v1h-1zM4 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM32 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM19 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM22 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM1 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM32 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM32 22h1v1h-1zM5 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM25 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM25 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM10 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM20 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM27 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM32 32h1v1h-1z"/></svg>
+    <p data-edit>手機掃我試玩</p>
+  </div>
+  <div class="street">
+    <img src="assets/taichung-street.webp" alt="台中像素街景">
+    <div class="mascots">
+      <img class="pixel" src="assets/home-mascot-cat.webp" alt="橘貓">
+      <img class="pixel" src="assets/home-mascot-shiba.webp" alt="柴犬">
+      <img class="pixel" src="assets/home-mascot-bear.webp" alt="熊警官">
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<nav class="deck-controls deck-nav" id="deckNav" aria-label="換頁">
+  <button type="button" id="navPrev" aria-label="上一頁">◀</button>
+  <output id="navCount" aria-live="polite">01 / 10</output>
+  <button type="button" id="navNext" aria-label="下一頁">▶</button>
+</nav>
+<!-- EDITOR:START -->
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="編輯模式 (E)">編輯</button>
+<!-- EDITOR:END -->
+
+<script>
+/* ===========================================
+   PIXEL SPRITES — same drawing method and palette as
+   dist/js/components/pixel-art.js (each letter = one pixel colour)
+   =========================================== */
+const PALETTE = {
+  k: "#1b1d3a", w: "#ffffff", y: "#ffd23f", o: "#ff8a1f", r: "#e8463a",
+  g: "#3fbf6b", t: "#23865a", b: "#3d5ad8", l: "#9fd3ff", n: "#9a6a43",
+};
+const SPRITES = {
+  coin: ["...kkkkkk...","..kyyyyyyk..",".kyywwyyyyk.","kyywyyyyyyok","kyyyykkyyyok","kyyykyyyyyok","kyyyykkyyyok","kyyyyyykyyok","kyyyykkyyyok",".kyyyyyyyok.","..kooooook..","...kkkkkk..."],
+  lock: ["...kkkkkk...","..kk....kk..","..k......k..","..k......k..","kkkkkkkkkkkk","kyyyyyyyyyyk","kyyyykkyyyyk","kyyyykkyyyyk","kyyyyykyyyyk","kyyyyyyyyyyk","kooooooooook","kkkkkkkkkkkk"],
+  check: ["kkkkkkkkkkkk","kggggggggggk","kggggggggwgk","kgggggggwwgk","kgwgggggwggk","kgwwgggwwggk","kggwwgwwgggk","kgggwwwggggk","kggggwgggggk","kggggggggggk","kttttttttttk","kkkkkkkkkkkk"],
+  cross: ["kkkkkkkkkkkk","krrrrrrrrrrk","krwwrrrrwwrk","krrwwrrwwrrk","krrrwwwwrrrk","krrrrwwrrrrk","krrrwwwwrrrk","krrwwrrwwrrk","krwwrrrrwwrk","krrrrrrrrrrk","kkkkkkkkkkkk","kkkkkkkkkkkk"],
+  phone: ["..kkkkkkkk..","..kwwwwwwk..","..kbbbbbbk..","..kbllllbk..","..kblbblbk..","..kbllllbk..","..kbbbbbbk..","..kbggggbk..","..kbggggbk..","..kbbbbbbk..","..kwwkkwwk..","..kkkkkkkk.."],
+  line: [".kkkkkkkkkk.","kggggggggggk","kgwwwwwwwwgk","kggggggggggk","kgwwwwwwgggk","kggggggggggk","kggggggggggk",".kkkggkkkkk.","...kgk......","...kk.......","............","............"],
+  shop: ["....kkkk....","...k....k...","...k....k...","kkkkkkkkkkkk","kooooooooook","koowoooowook","kooooooooook","kooooooooook","kooyyyyyyook","kooooooooook","krrrrrrrrrrk","kkkkkkkkkkkk"],
+  magnifier: ["..kkkk......",".kllllk.....","klwwlllk....","klwllllk....","kllllllk....","kllllllk....",".kllllkyk...","..kkkkkyyk..","......kyyyk.",".......kyyok","........kok.",".........k.."],
+  heart: ["..kk....kk..",".krrk..krrk.","krrrrkkrrrrk","krwrrrrrrrrk","krrrrrrrrrrk",".krrrrrrrrk.","..krrrrrrk..","...krrrrk...","....krrk....",".....kk.....","............","............"],
+  book: ["............","kkkkk..kkkkk","kwwwwkkwwwwk","kwkkwkkwkkwk","kwwwwkkwwwwk","kwkkwkkwkkwk","kwwwwkkwwwwk","kwwwwkkwwwwk","kkkkkkkkkkkk",".kbbbbbbbbk.","..kkkkkkkk..","............"],
+  speaker: ["......kk.....",".....kyk..k..","....kyyk...k.","kkkkyyyk.k..k","kyyyyyyk..k.k","kyyyyyyk..k.k","kyyyyyyk..k.k","kkkkyyyk.k..k","....kyyk...k.",".....kyk..k..","......kk.....","............."],
+  arrow: [".......kk.....",".......kyk....","kkkkkkkkyyk...","kyyyyyyyyyyk..","kyyyyyyyyyyyk.","kyyyyyyyyyyk..","kkkkkkkkyyk...",".......kyk....",".......kk....."],
+  cloud: ["....wwww........","..wwwwwwww..ww..",".wwwwwwwwwwwwww.","wwwwwwwwwwwwwwww"],
+};
+function sprite(rows) {
+  const w = rows[0].length, rects = [];
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < w) {
+      const c = row[x];
+      if (c === ".") { x++; continue; }
+      let run = 1; while (row[x + run] === c) run++;
+      rects.push(`<rect x="${x}" y="${y}" width="${run}" height="1" fill="${PALETTE[c]}"/>`);
+      x += run;
+    }
+  });
+  return `<svg class="sprite" viewBox="0 0 ${w} ${rows.length}" width="100%" height="100%" aria-hidden="true">${rects.join("")}</svg>`;
+}
+document.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = sprite(SPRITES[el.dataset.icon]); });
+document.querySelectorAll("[data-cloud]").forEach(el => { el.innerHTML = sprite(SPRITES.cloud); });
+
+/* Page numbers "02 / 10" */
+const allSlides = document.querySelectorAll(".slide");
+const pad = n => String(n).padStart(2, "0");
+allSlides.forEach((s, i) => s.querySelectorAll("[data-pageno]").forEach(p => p.textContent = `${pad(i + 1)} / ${pad(allSlides.length)}`));
+
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Keyboard (← → Space PageUp/Down Home/End), wheel, swipe, click
+   =========================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides = allSlides;
+    this.current = 0;
+    this.stage = document.getElementById("deckStage");
+    this.lock = false;
+    this.setupScale();
+    this.setupNav();
+    const fromHash = parseInt(location.hash.slice(1), 10);
+    this.show(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+  }
+  setupScale() {
+    const fit = () => {
+      const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+      const x = (innerWidth - 1920 * f) / 2, y = (innerHeight - 1080 * f) / 2;
+      this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    };
+    fit(); addEventListener("resize", fit);
+  }
+  setupNav() {
+    document.addEventListener("keydown", e => {
+      if (document.body.classList.contains("editing")) return;
+      if (["ArrowRight", "ArrowDown", " ", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); this.go(1); }
+      if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); this.go(-1); }
+      if (e.key === "Home") this.show(0);
+      if (e.key === "End") this.show(this.slides.length - 1);
+    });
+    addEventListener("wheel", e => {
+      if (this.lock || Math.abs(e.deltaY) < 20) return;
+      this.lock = true; setTimeout(() => this.lock = false, 700);
+      this.go(e.deltaY > 0 ? 1 : -1);
+    }, { passive: true });
+    let sx = 0, sy = 0;
+    addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return;
+      this.go((Math.abs(dx) > Math.abs(dy) ? dx : dy) < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+  go(d) { this.show(this.current + d); }
+  show(i) {
+    this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+    this.slides.forEach((s, n) => {
+      s.classList.toggle("active", n === this.current);
+      s.classList.toggle("visible", n === this.current);
+    });
+    try { history.replaceState(null, "", `#${this.current + 1}`); } catch (err) { /* sandboxed viewer */ }
+    const count = document.getElementById("navCount");
+    if (count) count.textContent = `${pad(this.current + 1)} / ${pad(this.slides.length)}`;
+    const prev = document.getElementById("navPrev"), next = document.getElementById("navNext");
+    if (prev) prev.disabled = this.current === 0;
+    if (next) next.disabled = this.current === this.slides.length - 1;
+  }
+}
+const deck = new SlidePresentation();
+
+/* On-screen ◀ ▶ buttons; they hide after 2.5s without mouse/touch activity */
+document.getElementById("navPrev").addEventListener("click", () => deck.go(-1));
+document.getElementById("navNext").addEventListener("click", () => deck.go(1));
+const nav = document.getElementById("deckNav");
+let idleTimer = null;
+const wake = () => { nav.classList.remove("idle"); clearTimeout(idleTimer); idleTimer = setTimeout(() => nav.classList.add("idle"), 2500); };
+["mousemove", "touchstart", "keydown"].forEach(t => addEventListener(t, wake, { passive: true }));
+wake();
+
+/* EDITOR:START */
+/* ===========================================
+   INLINE EDITING — E key or top-left hotzone.
+   Edits auto-save to localStorage; Ctrl/Cmd+S downloads the edited HTML.
+   =========================================== */
+const editor = {
+  isActive: false,
+  key: "vault-slides-edits-v1",
+  els: [...document.querySelectorAll("[data-edit]")],
+  init() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(this.key) || "{}"); } catch (err) { /* storage unavailable */ }
+    this.els.forEach((el, i) => { if (saved[i] != null) el.innerHTML = saved[i]; el.addEventListener("input", () => this.save()); });
+  },
+  save() {
+    const data = {}; this.els.forEach((el, i) => data[i] = el.innerHTML);
+    try { localStorage.setItem(this.key, JSON.stringify(data)); } catch (err) { /* storage unavailable */ }
+  },
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle("editing", this.isActive);
+    this.els.forEach(el => el.contentEditable = this.isActive);
+    toggle.classList.toggle("active", this.isActive);
+    toggle.textContent = this.isActive ? "完成" : "編輯";
+  },
+  download() {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelector("body").classList.remove("editing");
+    clone.querySelectorAll("[contenteditable]").forEach(el => el.removeAttribute("contenteditable"));
+    clone.querySelectorAll("[data-icon],[data-cloud]").forEach(el => el.innerHTML = "");
+    const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "index.html" });
+    a.click(); URL.revokeObjectURL(a.href);
+  },
+};
+const toggle = document.getElementById("editToggle");
+const hotzone = document.querySelector(".edit-hotzone");
+let hideTimer = null;
+editor.init();
+toggle.addEventListener("click", () => editor.toggleEditMode());
+hotzone.addEventListener("click", () => editor.toggleEditMode());
+hotzone.addEventListener("mouseenter", () => { clearTimeout(hideTimer); toggle.classList.add("show"); });
+const hideLater = () => { hideTimer = setTimeout(() => { if (!editor.isActive) toggle.classList.remove("show"); }, 400); };
+hotzone.addEventListener("mouseleave", hideLater);
+toggle.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+toggle.addEventListener("mouseleave", hideLater);
+document.addEventListener("keydown", e => {
+  if ((e.key === "e" || e.key === "E") && !e.target.isContentEditable) editor.toggleEditMode();
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); editor.download(); }
+});
+/* EDITOR:END */
+</script>
+</body>
+</html>

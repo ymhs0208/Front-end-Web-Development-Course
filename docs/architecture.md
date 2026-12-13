@@ -3,7 +3,7 @@
 > **2026-12-12 現況摘要（以此為準）**：外觀是 `css/pixel-theme.css` 的像素風；下方「共用配色（紫色）」「簡化獎勵卡（星星、夥伴）」「高齡易讀視覺整理」等段落是舊版紀錄，畫面已不使用。新的部分：
 > - 間隔複習：`core/review-schedule.js`（純函式），`engine.js` 的 `selectReview` 從三個主題 9 題中選題，`pages/mistakes.js` 是「今日複習」頁（路由 `#mistakes`），首頁入口在 `pages/home.js`。複習題組沿用隨機練習的混合播放器（`session.randomPractice = true`，另標 `reviewPractice`）。
 > - 熟人來電全螢幕：`features/exercise.js` 在響鈴與通話時給 `body` 加上 `is-call-fullscreen`，樣式在 `css/call-fullscreen.css`。第二通來電只顯示「接受」（`branch-chat.js` 的 `phoneScreen`），拒接不會過關。
-> - 答錯圖片：`branch-chat.js` 的 `WRONG_ANSWER_IMAGE`（165 海報），LINE、電話、購物共用。
+> - 答錯彈窗圖片：`branch-chat.js` 的 `WRONG_ANSWER_IMAGE`（派大星）、`PHONE_CALL_WRONG_IMAGE`（我上鉤了）；購物找碴在 `fake-shop.js`。165 海報由 `answer-summary.js` 放進解析頁的「為什麼要小心？」（`renderAnswerDetails`），短的「為什麼錯」頁用 `renderAnswerPoster()`。
 > - 首頁字體按鈕、今日複習入口、SDG 入口、主題卡說明、外部語音提示與失敗退路的樣式在 `css/review-home.css`。
 > - 已刪除不使用的模組（`companion.js`、`learning.js`、`progress-history.js`、舊 `pages/review.js`、`components/illustrations.js`）與 `simple-rewards.css`。
 

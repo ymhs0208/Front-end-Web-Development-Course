@@ -1,6 +1,6 @@
 import { STARTING_MONEY, formatMoney } from "../core/money.js?v=welcome-wallet";
 import { pixelIcon } from "./pixel-art.js?v=20261212";
-import { renderSuccessBadge, renderWrongMark } from "./answer-summary.js?v=20261212";
+import { renderSuccessBadge, renderWrongMark } from "./answer-summary.js?v=20261212c";
 
 const actions = {
   correct: 'data-correct-answer-modal',
@@ -83,7 +83,7 @@ export function renderWalletReminder({
     ? `<span class="visually-hidden">${remaining}</span><span data-wallet-balance-display aria-hidden="true">${remaining}</span>`
     : remaining;
   const buttonLabel = returnLabel || "知道了，查看解析";
-  const image = illustration ? `<picture class="wallet-reminder-illustration${illustration.poster ? " is-poster" : ""}">
+  const image = illustration ? `<picture class="wallet-reminder-illustration">
     ${illustration.staticSrc ? `<source media="(prefers-reduced-motion: reduce)" srcset="${escapeHtml(illustration.staticSrc)}" />` : ""}
     <img src="${escapeHtml(illustration.src)}" alt="${escapeHtml(illustration.alt)}" />
   </picture>` : "";

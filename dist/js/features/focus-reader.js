@@ -1,8 +1,8 @@
 import { $ } from "../core/dom.js?v=20261212";
-import { renderWrongVerdict } from "../components/answer-summary.js?v=20261212";
+import { renderAnswerPoster, renderWrongVerdict } from "../components/answer-summary.js?v=20261212c";
 import { compactOptions } from "../data/compact-options.js?v=nav-3";
-import { branchCallerAvatar } from "./branch-chat.js?v=20261212";
-import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=20261212";
+import { branchCallerAvatar } from "./branch-chat.js?v=20261212c";
+import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=20261212c";
 
 export function focusText(session) {
   const q = session.qs[session.index];
@@ -97,7 +97,7 @@ export function renderFocusExercise(
   if (lineChat && session.answered && !session.correct && q.interaction !== "support-call") {
     const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
     const explanation = session.wrongActionReason || q.explain;
-    $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title">${renderWrongVerdict()}<h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>${bankruptcyMarkup}`;
+    $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title">${renderWrongVerdict()}<h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p>${renderAnswerPoster()}<div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>${bankruptcyMarkup}`;
     return;
   }
   if (lineChat && q.interaction === "support-call" && session.answered) {

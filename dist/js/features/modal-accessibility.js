@@ -1,4 +1,4 @@
-import { animateWalletDebit } from "../components/wallet-reminder.js?v=20261212";
+import { animateWalletDebit } from "../components/wallet-reminder.js?v=20261212c";
 import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
 
 const modalSelector = '[role="dialog"][aria-modal="true"]';
