@@ -1,10 +1,11 @@
 import { STARTING_MONEY, WRONG_ANSWER_PENALTY, formatMoney } from "../core/money.js?v=welcome-wallet";
-import { bank } from "../data/questions.js?v=nav-3";
+import { dueReviewIds } from "../core/review-schedule.js?v=20261212";
+import { activeRandomQuestionIds, bank } from "../data/questions.js?v=20261212";
 import { getPendingBadgeUnlocks, getState } from "../core/store.js?v=nav-3";
-import { getRewards } from "../core/rewards.js?v=clear-rewards";
+import { getRewards } from "../core/rewards.js?v=20261212";
 import { LEVEL_COUNT, getLevelProgress, getWalletBalance, gradeFor, levelThemes } from "../core/levels.js?v=shared-wallet";
 import { badgeIcon, rewardBadges } from "../components/badges.js?v=clear-rewards";
-import { pixelIcon } from "../components/pixel-art.js?v=nav-3";
+import { pixelIcon } from "../components/pixel-art.js?v=20261212";
 import { renderRewardClaim } from "../features/reward-claim.js?v=clear-rewards";
 
 function levelSteps(cleared) {
@@ -47,6 +48,8 @@ function themeCard(theme, progress) {
 export function rewardsPage() {
   const { attempts } = getState();
   const reward = getRewards(attempts, bank);
+  const due = dueReviewIds(activeRandomQuestionIds, attempts).length;
+  const practiced = new Set(attempts.filter(a => activeRandomQuestionIds.includes(a.id)).map(a => a.id)).size;
   const themes = Object.values(levelThemes).map((theme) => ({ theme, progress: getLevelProgress(theme.id) }));
   const cleared = themes.reduce((total, { progress }) => total + progress.cleared, 0);
   const total = themes.length * LEVEL_COUNT;
@@ -54,6 +57,7 @@ export function rewardsPage() {
     <div class="results-summary">
       <div class="results-title">
         <h1 id="results-title">我的成績</h1>
+        <p class="results-practiced">${practiced ? `已練習 ${practiced} / ${activeRandomQuestionIds.length} 題，包含闖關和三題練習。` : "選一個主題，開始你的第一關。"}</p>
       </div>
       <div class="results-mascot" aria-hidden="true">
         <span class="results-sparkle"></span>
@@ -62,7 +66,7 @@ export function rewardsPage() {
       </div>
       <div class="results-hud">
         <div class="results-meter">
-          <p>${pixelIcon("flag")} 已通過 <strong>${cleared} / ${total}</strong> 關</p>
+          <p>${pixelIcon("flag")} 主題闖關已通過 <strong>${cleared} / ${total}</strong> 關</p>
           <div class="results-progress-track" aria-hidden="true">${Array.from({ length: total }, (_, index) =>
             `<span class="${index < cleared ? "is-filled" : ""}"></span>`).join("")}</div>
         </div>
@@ -73,8 +77,8 @@ export function rewardsPage() {
       </div>
     </div>
     <div class="results-quick-actions" role="group" aria-label="成績捷徑">
-      <button type="button" class="score-go" data-show-badges>查看勳章 <span aria-hidden="true">↓</span></button>
-      <a class="score-go" href="#mistakes">複習 LINE 錯題 <span aria-hidden="true">›</span></a>
+      <button type="button" class="score-go" data-show-badges>${pixelIcon("award")}<span>查看勳章 <small>${reward.earned} / ${reward.badges.length} 枚</small></span><span aria-hidden="true">↓</span></button>
+      <a class="score-go" href="#mistakes">${pixelIcon("flag")}<span>今日複習 ${practiced ? `<small>${due ? `待複習 ${due} 題` : "已完成"}</small>` : ""}</span><span aria-hidden="true">›</span></a>
     </div>
     <section class="results-missions" aria-labelledby="results-missions-title">
       <h2 id="results-missions-title">闖關進度</h2>

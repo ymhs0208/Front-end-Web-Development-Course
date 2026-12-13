@@ -93,7 +93,7 @@ test("the phone-call practice is three questions in a fixed order, one number ea
   assert.deepEqual(byId.get("l5").next, ["l6", "l6", "l6"]);
   assert.deepEqual(byId.get("l6").next, [null, null, null]);
   assert.deepEqual(branchNodes.map((question) => question.callerNumber), ["0933 587 487", "02 6609 4984", "未顯示號碼"]);
-  assert.equal(byId.get("l5").callerLocation, "臺北（留意偽冒風險）");
+  assert.equal(byId.get("l5").callerLocation, "臺北");
 });
 
 test("branch mode starts at the root while random practice samples the three selected topics", () => {
@@ -356,4 +356,15 @@ test("inconsistent scenario paths and endings are rejected", () => {
       }),
     /不符合題庫設定/,
   );
+});
+
+test("each familiar-caller call has its recorded 國語 voice file", async () => {
+  const { existsSync } = await import("node:fs");
+  const expected = { l4: "assets/call-l4-v2.m4a", l5: "assets/call-l5-v2.m4a", l6: "assets/call-l6-v2.m4a" };
+  for (const [id, src] of Object.entries(expected)) {
+    const question = bank.find((item) => item.id === id);
+    assert.equal(question.callerAudio, src, id);
+    assert.ok(existsSync(new URL(`../dist/${src}`, import.meta.url)), src);
+    assert.match(question.text, /花花|是我啦/, "caller lines use the female name 花花");
+  }
 });

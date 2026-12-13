@@ -113,8 +113,10 @@ test("shop scenes use only invented brands and unreachable practice domains", ()
   for (const domain of domains) assert.match(domain, /^[a-z0-9-]+\.example$/i, domain);
 });
 
-test("shop questions stay out of LINE, all and review practice but are eligible for random", () => {
-  for (const mode of ["line", "all", "review"]) {
+test("shop questions stay out of LINE and all practice but are eligible for random and review", () => {
+  const reviewIds = selectQuestions(bank, [], "review").map((question) => question.id);
+  assert.equal(reviewIds.length, 3);
+  for (const mode of ["line", "all"]) {
     const ids = selectQuestions(bank, [], mode).map((question) => question.id);
     assert.ok(ids.every((id) => !id.startsWith("shop-")), mode);
   }
@@ -164,6 +166,8 @@ test("tapping, hints, decisions and the wallet follow the find → decide → re
   assert.deepEqual(right.result.missedFlags, ["seller", "account"]);
 
   session = nextScene(right.session);
+  assert.equal(goDecide(session).stage, "find", "at least one clue must be found before answering");
+  session = tapSpot(session, flagIds(shopScenes["shop-scam-3"])[0]);
   session = decide(goDecide(session), questionOf("shop-scam-3"), 1).session;
   session = nextScene(session);
   assert.equal(session.complete, true);

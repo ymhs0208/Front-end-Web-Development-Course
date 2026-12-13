@@ -249,7 +249,7 @@ button.shop-spot:hover {
 button.shop-spot.is-hint {
   border: 4px dashed #603595;
   box-shadow: inset 0 0 0 3px #d9c6f2;
-  animation: shop-hint 1.2s ease-in-out infinite alternate;
+  animation: shop-hint 1.2s ease-in-out 2 alternate;
 }
 .shop-spot.is-hint .shop-spot-badge {
   background: #603595;
@@ -659,30 +659,12 @@ body.pixel-theme .exercise-shell .shop-choice {
 }
 
 /* A small "pop" when a spot is revealed, so every tap feels answered. */
-.shop-spot.is-flag .shop-spot-badge,
-.shop-spot.is-ok .shop-spot-badge {
-  animation: shop-pop 0.35s ease-out;
-}
-.shop-spot.is-flag {
-  animation: shop-shake 0.4s ease-in-out;
+.shop-spot[data-just-inspected].is-ok .shop-spot-badge {
+  animation: shop-pop 320ms ease-out;
 }
 @keyframes shop-pop {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-@keyframes shop-shake {
-  25% {
-    transform: translateX(-4px);
-  }
-  75% {
-    transform: translateX(4px);
-  }
+  from { transform: scale(.92); }
+  to { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
   .shop-spot.is-flag,

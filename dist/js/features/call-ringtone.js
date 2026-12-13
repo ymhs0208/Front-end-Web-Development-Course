@@ -1,3 +1,4 @@
+import { mutedCalls } from "./comfort.js";
 const RINGTONE_URL = new URL("../../assets/lineapp_ring_16k.mp3", import.meta.url).href;
 const DECLINE_URL = new URL("../../assets/lineapp_end_16k.wav", import.meta.url).href;
 
@@ -13,6 +14,7 @@ function createAudio(url, loop) {
     audio.src = url;
     audio.preload = "auto";
     audio.loop = loop;
+    audio.volume = 0.45;
     return audio;
   } catch {
     return null;
@@ -46,6 +48,7 @@ export function createCallRingtone() {
   }
 
   function prepare() {
+    if (mutedCalls()) return;
     if (!ensureAudio()) return;
     for (const audio of [ringtone, declineSound]) {
       try { audio.load?.(); } catch {}
@@ -53,6 +56,7 @@ export function createCallRingtone() {
   }
 
   function start() {
+    if (mutedCalls()) return;
     if (active || !ensureAudio()) return;
     active = true;
     try { ringtone.currentTime = 0; } catch {}
@@ -65,6 +69,7 @@ export function createCallRingtone() {
   }
 
   function playDecline() {
+    if (mutedCalls()) return;
     if (!ensureAudio()) return;
     safelyStop(declineSound);
     safelyPlay(declineSound);
@@ -140,6 +145,7 @@ export function createPhoneRingtone() {
     try {
       fileAudio = new AudioConstructor(PHONE_RING_URL);
       fileAudio.loop = true;
+      fileAudio.volume = 0.45;
       fileAudio.preload = "auto";
       fileAudio.addEventListener?.("error", () => {
         fileFailed = true;
@@ -154,11 +160,13 @@ export function createPhoneRingtone() {
   }
 
   function prepare() {
+    if (mutedCalls()) return;
     getFileAudio();
     try { getContext()?.resume?.(); } catch {}
   }
 
   function start() {
+    if (mutedCalls()) return;
     if (active) return;
     active = true;
     const audio = getFileAudio();
@@ -192,6 +200,7 @@ export function createPhoneRingtone() {
   }
 
   function playDecline() {
+    if (mutedCalls()) return;
     const ctx = getContext();
     if (!ctx) return;
     try { ctx.resume?.(); } catch {}
@@ -212,6 +221,7 @@ const DTMF = {
 };
 let dtmfContext = null;
 export function playKeypadTone(key) {
+  if (mutedCalls()) return;
   const pair = DTMF[key];
   const AudioContextClass = globalThis.window?.AudioContext || globalThis.window?.webkitAudioContext;
   if (!pair || !AudioContextClass) return;

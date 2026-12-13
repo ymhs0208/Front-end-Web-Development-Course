@@ -7,6 +7,9 @@ import {
 } from "../dist/js/data/questions.js";
 import { selectQuestions } from "../dist/js/core/engine.js";
 import { validateDraft } from "../dist/js/core/session.js";
+import { completionCard } from "../dist/js/components/completion.js";
+import { pageNarration } from "../dist/js/features/page-narration.js";
+import { getRewards } from "../dist/js/core/rewards.js";
 import {
   RANDOM_PRACTICE_THEME_IDS,
   readLastRandomPracticeQuestionIds,
@@ -22,6 +25,52 @@ function assertOneQuestionPerTheme(ids) {
   for (const themeIds of RANDOM_PRACTICE_THEME_IDS)
     assert.equal(ids.filter((id) => themeIds.includes(id)).length, 1);
 }
+
+test("round recap restores each result and offers targeted practice after a miss", () => {
+  const draft = {
+    ids: ["line-scam-1", "l4", "shop-scam-1"], randomPractice: true,
+    index: 2, answered: true, correct: true, complete: true, score: 2,
+    money: 900, outcomes: [true, false, true],
+  };
+  const restored = validateDraft(draft, bank);
+  assert.deepEqual(restored.outcomes, draft.outcomes);
+  const recap = completionCard(restored);
+  assert.match(recap, /共 3 題，答對 2 題/);
+  assert.match(recap, /NT\$900/);
+  assert.match(recap, /data-start="review"/);
+  assert.match(recap, /data-read data-idle-label="唸本輪結果"/);
+  assert.equal(recap.match(/待複習/g)?.length, 1);
+  assert.equal(recap.match(/安全的做法/g)?.length, 1);
+  assert.doesNotMatch(recap, /round-scene is-perfect/);
+  const older = validateDraft({ ...draft, outcomes: undefined }, bank);
+  assert.deepEqual(older.outcomes, [null, null, true]);
+  assert.doesNotMatch(completionCard(older), /待複習/);
+  const perfect = validateDraft({ ...draft, score: 3, outcomes: [true, true, true] }, bank);
+  assert.match(completionCard(perfect), /data-start="random"/);
+  assert.match(completionCard(perfect), /round-scene is-perfect/);
+});
+
+test("reading the recap speaks the balance and advice without repeating punctuation", () => {
+  const lines = ["練習完成！\n共 3 題，答對 2 題。", "剩餘練習金 NT$1,000", "熟人借錢？\n待複習\n安全的做法・先掛斷"];
+  const round = { querySelectorAll: () => lines.map(innerText => ({innerText})) };
+  const page = { querySelector: selector => selector === ".round-result" ? round : null };
+  assert.equal(pageNarration("#exercise", page),
+    "練習完成！共 3 題，答對 2 題。剩餘練習金 1000 元。熟人借錢？待複習。安全的做法，先掛斷。");
+});
+
+test("new badges require distinct correct scenarios, including all nine for the vault", () => {
+  const attempts = activeRandomQuestionIds.map(id => ({ id, correct: true }));
+  const missing = attempts.pop();
+  const earned = () => getRewards(attempts, bank).badges.filter(b => b.earned).map(b => b.id);
+  attempts.push(attempts[0], { ...missing, correct: false });
+  assert.ok(earned().includes("call"));
+  assert.ok(!earned().includes("shop"));
+  assert.ok(!earned().includes("vault"));
+  attempts.push(missing);
+  assert.ok(earned().includes("shop"));
+  assert.ok(earned().includes("vault"));
+  assert.equal(earned().length, 7);
+});
 
 test("random practice draws one original question from each of the three existing topics", () => {
   const topicIds = ["line", "call", "shop"].flatMap((theme) => levelThemes[theme].ids);
@@ -113,6 +162,15 @@ test("mixed-topic random session survives refresh validation, while non-random s
   assert.equal(restored.randomPractice, true);
   assert.equal(validateDraft({ ...draft, ids: ["line-scam-1", "line-scam-5", "line-scam-9"] }, bank), null);
   assert.equal(validateDraft({ ...draft, randomPractice: false }, bank), null);
+});
+
+test("the open map card starts the same level as the main action and locked cards stay inactive", () => {
+  for (const theme of Object.keys(levelThemes)) {
+    const html = levelsPage(theme);
+    assert.ok(html.includes(`class="level-card" data-level-start="${theme}" data-level="1"`));
+    assert.ok(html.includes(`class="primary level-start-next" data-level-start="${theme}" data-level="1"`));
+    assert.doesNotMatch(html, /data-level="[23]"/);
+  }
 });
 
 test("practice picker keeps original icons and reserves theme illustrations for level selection", () => {

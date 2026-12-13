@@ -1,8 +1,9 @@
-import { escapeHtml } from "../core/dom.js?v=nav-3";
+import { reducedMotion } from "./comfort.js";
+import { escapeHtml } from "../core/dom.js?v=20261212";
 import { LEVEL_COUNT, clearLevelEvent, getLevelProgress } from "../core/levels.js?v=shared-wallet";
 import { markBadgesSeen } from "../core/store.js?v=nav-3";
 import { badgeIcon } from "../components/badges.js?v=clear-rewards";
-import { pixelIcon } from "../components/pixel-art.js?v=nav-3";
+import { pixelIcon } from "../components/pixel-art.js?v=20261212";
 
 export function renderRewardClaim({ themeId = "", grade, badges }) {
   if (!grade && !badges.length) return "";
@@ -71,7 +72,7 @@ export function initRewardClaim(syncModalAccessibility) {
         return;
       }
       acknowledge(dialog);
-      const instant = skip || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const instant = skip || reducedMotion();
       if (instant) dialog.classList.add("is-instant");
       dialog.classList.add("is-claimed");
       const title = dialog.querySelector("h2");

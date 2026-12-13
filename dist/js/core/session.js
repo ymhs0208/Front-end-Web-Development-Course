@@ -1,7 +1,7 @@
 // Keep an in-progress exercise through refreshes without recording answers twice.
 import { STARTING_MONEY, WALLET_VERSION, WRONG_ANSWER_PENALTY, restoreWalletBalance } from "./money.js?v=welcome-wallet";
-import { activeLineQuestionIds, activeRandomQuestionIds } from "../data/questions.js?v=nav-3";
-import { validateShopSession } from "./shop-engine.js?v=welcome-wallet";
+import { activeLineQuestionIds, activeRandomQuestionIds } from "../data/questions.js?v=20261212";
+import { validateShopSession } from "./shop-engine.js?v=20261212";
 import { isRandomPracticeQuestionSet } from "./random-practice.js?v=rp-20261201";
 const KEY = "vault-exercise-v1";
 export function validateDraft(draft, questions) {
@@ -18,8 +18,10 @@ export function validateDraft(draft, questions) {
     return null;
   const branchFlow = draft.branchFlow === true;
   const randomPractice = draft.randomPractice === true;
+  const reviewPractice = randomPractice && draft.reviewPractice === true;
   const branchScenario = selected[0]?.branchScenario || null;
-  if (randomPractice && (branchFlow || !isRandomPracticeQuestionSet(selected.map((question) => question.id))))
+  if (randomPractice && branchFlow) return null;
+  if (randomPractice && !reviewPractice && !isRandomPracticeQuestionSet(selected.map((question) => question.id)))
     return null;
   if (
     !branchFlow &&
@@ -110,6 +112,13 @@ export function validateDraft(draft, questions) {
     qs: selected,
     index: draft.index,
     score: draft.score,
+    // A saved round from an older version only knows its most recent result.
+    outcomes: selected.slice(0, answeredCount).map((_, index) => {
+      if (branchFlow) return branchPath[index].correct;
+      if (index === draft.index) return draft.correct;
+      const result = draft.outcomes?.[index];
+      return typeof result === "boolean" ? result : null;
+    }),
     answered: draft.answered,
     complete: draft.complete,
     correct: draft.correct,
@@ -172,12 +181,13 @@ export function validateDraft(draft, questions) {
           ? 1
           : 0,
     sentMessage: typeof draft.sentMessage === "string" ? draft.sentMessage : "",
-    declineCount: Number.isInteger(draft.declineCount) && draft.declineCount >= 0 && draft.declineCount <= 2 ? draft.declineCount : 0,
+    declineCount: Number.isInteger(draft.declineCount) && draft.declineCount >= 0 ? Math.min(1, draft.declineCount) : 0,
     declinedCall: draft.declinedCall === true,
     level: Number.isInteger(draft.level) && draft.level >= 1 && draft.level <= 3 ? draft.level : null,
     levelTheme: ["line", "call", "shop"].includes(draft.levelTheme) ? draft.levelTheme : null,
     replay: draft.replay === true,
     missRecorded: draft.missRecorded === true,
+    reviewPractice,
   };
 }
 export function restoreSession(questions) {
@@ -197,6 +207,7 @@ export function saveSession(session) {
           ids: session.qs.map((q) => q.id),
           index: session.index,
           score: session.score,
+          outcomes: session.outcomes,
           answered: session.answered,
           complete: session.complete,
           correct: session.correct,
@@ -204,6 +215,7 @@ export function saveSession(session) {
           branchPath: session.branchPath,
           branchFlow: session.branchFlow,
           randomPractice: session.randomPractice === true,
+          reviewPractice: session.reviewPractice === true,
           shopState: session.shopState ?? null,
           money: session.money,
           walletVersion: WALLET_VERSION,

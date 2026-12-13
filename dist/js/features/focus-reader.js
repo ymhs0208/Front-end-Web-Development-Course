@@ -1,8 +1,8 @@
-import { $ } from "../core/dom.js?v=nav-3";
-import { renderWrongVerdict } from "../components/answer-summary.js?v=clear-verdict";
+import { $ } from "../core/dom.js?v=20261212";
+import { renderAnswerDetails, renderAnswerSummary } from "../components/answer-summary.js?v=20261212c";
 import { compactOptions } from "../data/compact-options.js?v=nav-3";
-import { branchCallerAvatar } from "./branch-chat.js?v=clear-verdict";
-import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=clear-verdict";
+import { branchCallerAvatar } from "./branch-chat.js?v=20261212c";
+import { escapeHtml, getLineContact, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=20261212c";
 
 export function focusText(session) {
   const q = session.qs[session.index];
@@ -88,7 +88,7 @@ export function renderFocusExercise(
     return;
   }
   const top = session.branchFlow
-    ? `<div class="quiz-top focus-top branch-call-focus-top"><span class="branch-call-focus-contact">${branchCallerAvatar(q, "is-small")}<span class="branch-call-focus-identity"><strong>${escapeHtml(q.caller || "來電者")}</strong><small>${session.answered ? "通話已結束" : "模擬通話中"} · 第 ${session.index + 1} 題</small></span></span><h1>${heading}</h1></div>${moneyMarkup}`
+    ? `<div class="quiz-top focus-top branch-call-focus-top"><span class="branch-call-focus-contact">${branchCallerAvatar(q, "is-small")}<span class="branch-call-focus-identity"><strong>${escapeHtml(q.verifiedCaller ? q.caller || "來電者" : q.callerNumber || "來電者")}</strong><small>${session.answered ? "通話已結束" : "模擬通話中"} · 第 ${session.index + 1} 題</small></span></span><h1>${heading}</h1></div>${moneyMarkup}`
     : lineChat && q.interaction === "support-call"
       ? moneyMarkup
       : lineChat
@@ -96,8 +96,14 @@ export function renderFocusExercise(
     : `<div class="quiz-top focus-top"><span>${step}</span><h1>${heading}</h1></div>${moneyMarkup}`;
   if (lineChat && session.answered && !session.correct && q.interaction !== "support-call") {
     const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
-    const explanation = session.wrongActionReason || q.explain;
-    $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title">${renderWrongVerdict()}<h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p><div class="answer-actions"><button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>${bankruptcyMarkup}`;
+    const summary = renderAnswerSummary({
+      session,
+      correct: false,
+      reason: session.wrongActionReason || q.trap,
+      safety: compactOptions[q.id]?.[q.answer] || q.options[q.answer],
+      next: `<button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button>`,
+    });
+    $("#quizBody").innerHTML = `${top}<section class="line-chat-q1-focus-result wrong-answer-explanation">${summary}${renderAnswerDetails(`<p>${escapeHtml(q.explain)}</p>`)}</section>${bankruptcyMarkup}`;
     return;
   }
   if (lineChat && q.interaction === "support-call" && session.answered) {
@@ -127,7 +133,7 @@ export function renderFocusExercise(
     !session.answered &&
     session.interactionStage === "fake-site"
   ) {
-    $("#quizBody").innerHTML = `${top}<section class="focus-choices line-focus-regular-choices"><div class="line-chat-fake-content"><span class="line-chat-fake-label">你打開了可疑網址</span><h2 id="fake-site-title">你被騙了！！</h2><p>仿冒網站會要求手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要提供個人資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>${bankruptcyMarkup}`;
+    $("#quizBody").innerHTML = `${top}<section class="focus-choices line-focus-regular-choices"><div class="line-chat-fake-content"><span class="line-chat-fake-label">你打開了可疑網址</span><h2 id="fake-site-title">這是詐騙演練</h2><p>仿冒網站會要求手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要提供個人資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>${bankruptcyMarkup}`;
     return;
   }
   if (

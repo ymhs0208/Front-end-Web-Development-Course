@@ -231,19 +231,19 @@ export function pixelCloud(size = 6) {
 export function pixelStreet() {
   const backdrop = `<img class="pixel-street-bg" src="assets/taichung-street-clear-sky.webp"
     width="2020" height="778"
-    alt="" loading="lazy" decoding="async">`;
+    alt="" fetchpriority="high" decoding="async">`;
   const mascots = [
-    { id: "cat", name: "橘貓", prop: "line", line: "先別急著點，跟我一起看清楚。" },
-    { id: "shiba", name: "柴犬", prop: "phone", line: "先掛斷，再打給你認識的人。" },
-    { id: "bear", name: "熊警官", prop: "magnifier", line: "太便宜？我陪你多看一眼。" },
+    { id: "cat", name: "橘貓", prop: "line", line: "陌生人傳來的連結，先別點！" },
+    { id: "shiba", name: "柴犬", prop: "phone", line: "有人借錢？掛斷後用舊號碼確認。" },
+    { id: "bear", name: "熊警官", prop: "magnifier", line: "價格低得離奇？先查證再下單。" },
   ].map(({ id, name, prop, line }) => `<button type="button" class="pixel-character" data-mascot="${id}"
     data-mascot-name="${name}" data-mascot-line="${line}" aria-label="和${name}打招呼" aria-pressed="false">
-    <img src="assets/home-mascot-${id}.webp" width="384" height="384" alt="" loading="lazy" decoding="async" />
+    <img src="assets/home-mascot-${id}.webp" width="384" height="384" alt="" decoding="async" />
     <span class="pixel-character-prop" aria-hidden="true">${pixelIcon(prop)}</span>
   </button>`).join("");
   return `<div class="pixel-street">
     ${backdrop}
-    <p class="pixel-street-dialogue" hidden><strong></strong><span></span></p>
+    <p class="pixel-street-dialogue"><strong></strong><span>點點我們，學一招防詐！</span></p>
     <div class="pixel-street-queue" role="group" aria-label="街景角色">${mascots}</div>
     <span class="visually-hidden pixel-street-announcement" role="status" aria-atomic="true"></span>
   </div>`;

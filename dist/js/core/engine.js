@@ -1,7 +1,9 @@
 import {
   activeLineQuestionIds,
+  activeRandomQuestionIds,
   branchScenarios,
-} from "../data/questions.js?v=nav-3";
+} from "../data/questions.js?v=20261212";
+import { pickReviewIds } from "./review-schedule.js?v=20261212";
 import { RANDOM_PRACTICE_THEME_IDS } from "./random-practice.js?v=rp-20261201";
 
 export function shuffle(a) {
@@ -20,27 +22,11 @@ export function findMistakes(questions, attempts) {
     return history.length > 0 && !history.at(-1).correct;
   });
 }
-export function selectReview(
-  questions,
-  attempts,
-  count = 3,
-  random = Math.random,
-  now = Date.now(),
-) {
-  return questions
-    .map((q) => {
-      const history = attempts.filter((a) => a.id === q.id);
-      let priority = !history.length
-        ? 150
-        : 100 - Math.min(90, history.length * 15);
-      if (history.length && !history.at(-1).correct) {
-        priority = 200 + (now - history.at(-1).time) / 1e10;
-      }
-      return { question: q, priority: priority + random() * 3 };
-    })
-    .sort((a, b) => b.priority - a.priority)
-    .slice(0, count)
-    .map((entry) => entry.question);
+// Spaced review over every open question (LINE, call, shop): see review-schedule.js.
+export function selectReview(questions, attempts, count = 3, now = Date.now()) {
+  return pickReviewIds(activeRandomQuestionIds, attempts, count, now)
+    .map((id) => questions.find((question) => question.id === id))
+    .filter(Boolean);
 }
 export function selectRandomPracticeQuestions(questions, previousIds = [], random = Math.random) {
   const previous = new Set(Array.isArray(previousIds) ? previousIds : []);
@@ -67,7 +53,7 @@ export function selectQuestions(questions, attempts, mode, questionId, previousI
   const scenario = branchScenarios.find((item) => item.mode === mode);
   if (scenario)
     return questions.filter((q) => q.id === scenario.startId).slice(0, 1);
-  if (mode === "review") return selectReview(regularQuestions, attempts);
+  if (mode === "review") return selectReview(questions, attempts);
   if (mode === "random") return selectRandomPracticeQuestions(questions, previousIds);
   if (mode === "all" || mode === "line") return shuffle(regularQuestions);
   return shuffle(regularQuestions.filter((q) => q.type === mode)).slice(0, 3);

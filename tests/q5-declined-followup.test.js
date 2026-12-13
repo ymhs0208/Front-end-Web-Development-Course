@@ -41,9 +41,10 @@ test("拒接後的聊天室逐次保留未接來電訊息，第二通來電時�
   assert.match(bothMissed, /第 2 通模擬視訊來電/);
 });
 
-test("錯答結果只說明受騙原因；安全拒接結果仍保留原指引", () => {
+test("錯答結果同時說明風險和安全做法", () => {
   const risk = renderSupportCallResult(question, { correct: false, ...session });
   assert.match(risk, /為什麼錯/);
+  assert.match(risk, /已接通就立即掛斷，別分享螢幕/);
   assert.match(risk, new RegExp(question.explain));
   assert.doesNotMatch(risk, /安全做法|立即拒接|未接通|帳號異常/);
 

@@ -82,8 +82,8 @@ test("levels unlock one at a time and share one wallet", () => {
     assert.equal(after.cleared, 0);
     assert.equal(after.money, 1000);
     assert.equal(after.best.money, 900, "best result is kept");
-    assert.match(levelsPage("call"), /錢被騙光了/);
-    assert.doesNotMatch(levelsPage("call"), /錢被騙光了/, "the banner shows once");
+    assert.match(levelsPage("call"), /練習金用完了/);
+    assert.doesNotMatch(levelsPage("call"), /練習金用完了/, "the banner shows once");
   });
 });
 

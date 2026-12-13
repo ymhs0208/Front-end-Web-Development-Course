@@ -64,8 +64,9 @@ export function useHint(session) {
   };
 }
 
+// Finding at least one suspicious spot is required: the clue hunt is the lesson, so it cannot be skipped.
 export function goDecide(session) {
-  if (session.stage !== "find") return session;
+  if (session.stage !== "find" || !session.found.length) return session;
   return { ...session, stage: "decide", lastSpot: null, hintSpot: null };
 }
 

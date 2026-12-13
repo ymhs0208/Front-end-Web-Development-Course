@@ -1,4 +1,4 @@
-import { escapeHtml } from "../core/dom.js?v=nav-3";
+import { escapeHtml } from "../core/dom.js?v=20261212";
 import { getPendingBadgeUnlocks } from "../core/store.js?v=nav-3";
 import { badgeIcon } from "../components/badges.js?v=clear-rewards";
 
@@ -92,16 +92,20 @@ export function initBadgeUnlockNotice() {
     attributeFilter: ["inert"],
   });
 
+  // Badges are announced only after a correct answer, so a wrong answer never
+  // shows "答錯了" and a reward on the same screen. Badges earned on a wrong
+  // answer wait for the next correct one.
+  const announcedBadges = new Set();
   window.addEventListener("vault:result-saved", (event) => {
-    const ids = event.detail?.unlockedBadgeIds;
-    if (!ids?.length || !exercisePages.includes(location.hash)) return;
-    const badges = getPendingBadgeUnlocks().filter((badge) => ids.includes(badge.id));
+    if (!event.detail?.correct || !exercisePages.includes(location.hash)) return;
+    const badges = getPendingBadgeUnlocks().filter((badge) => !announcedBadges.has(badge.id));
     if (!badges.length) return;
+    badges.forEach((badge) => announcedBadges.add(badge.id));
 
     hide();
     remaining = NOTICE_DURATION_MS;
-    notice.classList.toggle("is-participation", !event.detail.correct);
-    const title = event.detail.correct ? "解鎖新勳章" : "新練習勳章";
+    notice.classList.remove("is-participation");
+    const title = "解鎖新勳章";
     const names = badges.map((badge) => badge.title).join("、");
     message = `${title}：${names}`;
     notice.innerHTML = `<div class="badge-unlock-panel">

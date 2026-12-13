@@ -3,7 +3,7 @@ import {
   activeLineQuestionIds,
   activeRandomQuestionIds,
   activeShopQuestionIds,
-} from "../data/questions.js?v=nav-3";
+} from "../data/questions.js?v=20261212";
 
 export const RANDOM_PRACTICE_LAST_KEY = "vault-random-practice-last-v1";
 export const RANDOM_PRACTICE_THEME_IDS = [

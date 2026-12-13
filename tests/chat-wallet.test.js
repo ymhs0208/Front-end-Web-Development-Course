@@ -189,6 +189,9 @@ test("during the call the phone shows the call keys while the panel shows subtit
   const session = { qs: [question], index: 0, branchPath: [], branchFlow: true, answered: false, money: 300, callStartedAt: 1, interactionStage: "chat" };
   const html = renderBranchStage(session, { language: "taigi" });
   assert.match(html, /class="call-sim is-active"/);
+  assert.match(html, /data-scene-action="phone-tools" aria-expanded="false"/);
+  const expanded = renderBranchStage(session, { callUi: { ...createCallUi(), toolsOpen: true } });
+  assert.match(expanded, /data-scene-action="phone-tools" aria-expanded="true"/);
   assert.match(html, /data-call-clock/);
   for (const label of ["靜音", "數字鍵盤", "音訊", "新增通話", "FaceTime", "聯絡人"]) assert.match(html, new RegExp(label));
   assert.match(html, /data-scene-action="branch-hangup"/);
@@ -226,8 +229,8 @@ test("the in-call buttons are clickable: toggles, keypad, contacts and banners",
   assert.match(contacts, /<strong>新增通話<\/strong>/);
   assert.match(contacts, /data-scene-action="phone-contacts-close">取消/);
   for (const contact of PHONE_CONTACTS) assert.match(contacts, new RegExp(`data-scene-action="phone-contact-${contact.id}"`));
-  assert.match(contactBanner("azhe", question), /0912-\*\*\*-\*\*\*，和這通來電的號碼不一樣/);
-  assert.match(contactBanner("azhe", { verifiedCaller: true }), /號碼一樣/);
+  assert.match(contactBanner("huahua", question), /0912-\*\*\*-\*\*\*，和這通來電的號碼不一樣/);
+  assert.match(contactBanner("huahua", { verifiedCaller: true }), /號碼一樣/);
   assert.match(contactBanner("165", question), /請在旁邊選擇做法/);
 
   const ended = renderBranchStage({ ...session, answered: true, correct: true, selectedAnswer: 2 }, { callUi: { ...createCallUi(), view: "keypad" } });
@@ -237,11 +240,11 @@ test("the in-call buttons are clickable: toggles, keypad, contacts and banners",
 test("each of the three questions rings from its own number", () => {
   const byId = Object.fromEntries(bank.filter((item) => item.branchScenario).map((item) => [item.id, item]));
   const ring = (question) => renderBranchStage({ qs: [question], index: 0, branchPath: [], branchFlow: true, answered: false, money: 400, interactionStage: "branch-ringing" });
-  assert.match(ring(byId.l5), /<strong>02 6609 4984<\/strong><span>臺北（留意偽冒風險）<\/span>/);
+  assert.match(ring(byId.l5), /<strong>02 6609 4984<\/strong><span>臺北<\/span>/);
   assert.match(ring(byId.l6), /<strong>未顯示號碼<\/strong>/);
   assert.match(ring(byId.l6), /沒有顯示號碼/);
   assert.match(ring(byId.l4), /熟人來電借錢 · 第 1 \/ 3 題/);
-  assert.match(ring({ ...byId.l4, verifiedCaller: true, caller: "阿哲" }), /<strong>阿哲<\/strong>/, "a saved contact shows the name");
+  assert.match(ring({ ...byId.l4, verifiedCaller: true, caller: "花花" }), /<strong>花花<\/strong>/, "a saved contact shows the name");
 });
 
 test("the 即時字幕 switch hides captions and centres the phone; correct answers get a pop-up", () => {
@@ -265,7 +268,7 @@ test("the 即時字幕 switch hides captions and centres the phone; correct answ
   assert.match(renderWrongAnswerModal(100, { title: "答錯了！你的錢被騙走了" }), /答錯了！你的錢被騙走了/);
 });
 
-test("the phone-call practice uses 我上鉤了 for wrong answers and a looping GIF for bankruptcy", () => {
+test("wrong-answer pop-ups keep their original pictures; the phone call keeps its looping GIF for bankruptcy", () => {
   assert.equal(STARTING_MONEY, 1000);
   let money = STARTING_MONEY;
   let last;
@@ -283,30 +286,28 @@ test("the phone-call practice uses 我上鉤了 for wrong answers and a looping 
   const wrong = renderWrongAnswerModal(100, { title: "答錯了！你的錢被騙走了", ...PHONE_CALL_WRONG_IMAGE });
   assert.match(wrong, /src="assets\/hooked-meme\.jpg"/);
   assert.match(wrong, /我上鉤了/);
-  assert.match(renderWrongAnswerModal(100), /src="assets\/wrong-answer-meme\.png"/, "other topics keep their wrong-answer picture");
+  assert.doesNotMatch(wrong, /poster-165/, "the 165 poster is on the explanation page, not in the pop-up");
+  assert.match(renderWrongAnswerModal(100), /src="assets\/wrong-answer-meme\.png"/, "other topics keep the Patrick picture");
   assert.match(phone, /data-bankrupt-dismiss>返回首頁/);
   assert.match(renderBankruptcyModal(), /src="assets\/bankrupt-meme\.png"/, "other topics keep their picture");
 });
 
-test("declining the same call twice counts as a safe, correct choice", () => {
-  const question = bank.find((item) => item.id === "l6");
+test("after one decline the caller rings again and that second call must be answered", () => {
   const calls = ["l4", "l5", "l6"].map((id) => bank.find((item) => item.id === id));
   const ringing = { qs: calls, index: 2, branchPath: [], branchFlow: true, answered: false, money: 300, interactionStage: "branch-ringing" };
+  const first = renderBranchStage({ ...ringing, declineCount: 0 });
+  assert.match(first, /data-scene-action="decline-branch-call"/);
   const again = renderBranchStage({ ...ringing, declineCount: 1 });
   assert.match(again, /對方又打來了！/);
   assert.match(again, /未顯示號碼又打來第 2 次/);
-  assert.match(again, /也可以再按一次「拒絕」/);
+  assert.match(again, /這次請按綠色的「接受」接起來/);
+  assert.doesNotMatch(again, /data-scene-action="decline-branch-call"/, "no decline button on the second ring");
+  assert.match(again, /data-scene-action="answer-branch-call"/);
+  assert.match(again, /這通請接起來/);
   assert.match(again, /來電中… · 第 2 次來電/);
   assert.match(again, /data-stage-key="2:ringing:again"/);
-  assert.match(branchStageSpeech({ ...ringing, declineCount: 1 }), /再按一次拒絕/);
-  const passed = renderBranchStage({ ...ringing, answered: true, correct: true, selectedAnswer: question.answer, nextId: null, declineCount: 2, declinedCall: true });
-  assert.match(passed, /answer-success-badge.*<span>答對了<\/span>/);
-  assert.match(passed, /連續兩次按「拒絕」，不接陌生來電/);
-  assert.match(passed, /<h2>安全的做法<\/h2>/);
-  assert.match(passed, /如果接起來，先掛斷/);
-  assert.match(passed, /未接來電 2 通/);
-  assert.match(passed, /你已拒接兩次/);
-  assert.match(branchStageSpeech({ ...ringing, answered: true, correct: true, selectedAnswer: question.answer, declinedCall: true }), /連續拒接兩次/);
+  assert.match(branchStageSpeech({ ...ringing, declineCount: 1 }), /這次請按手機上綠色的接受/);
+  assert.doesNotMatch(branchStageSpeech({ ...ringing, declineCount: 1 }), /再按一次拒絕/);
 });
 
 test("台語 reading uses Taiwanese wording and reads phone numbers digit by digit", () => {
@@ -340,7 +341,7 @@ test("all 台語 speech is rewritten from Mandarin into Taiwanese wording before
   );
   assert.equal(toTaigiText("答錯扣了新台幣100元，目前還有新台幣300元。"), "答毋著，扣新台幣一百箍，這馬猶有新台幣三百箍。");
   assert.equal(toTaigiText("找到 2 / 5"), "揣著兩个，攏總五个");
-  assert.equal(toTaigiText("收到第 2 通自稱 LINE 官方客服的模擬視訊來電。"), "收著第二通自稱 LINE 官方客服的模擬視訊電話。");
+  assert.equal(toTaigiText("收到第 2 通 LINE 官方客服的模擬視訊來電。"), "收著第二通 LINE 官方客服的模擬視訊電話。");
   assert.equal(toTaigiText("有疑問，打 165。"), "有疑問，敲一六五。");
   assert.equal(toTaigiText("假購物網站找碴練習。"), "假購物網站揣毛病的練習。");
   assert.match(toTaigiText("不要告訴別人，沒有人知道。"), /^毋通/, "fallback word rules for text outside the dictionary");
@@ -362,8 +363,10 @@ test("after answering, the phone shows the call ended and the panel explains the
   const wrong = renderBranchStage({ ...base, correct: false, selectedAnswer: 0, nextId: "l5" });
   assert.match(wrong, /class="call-sim is-ended"/);
   assert.match(wrong, /通話結束/);
+  assert.match(wrong, /class="call-log"/);
+  assert.doesNotMatch(wrong, /iphone-key|phone-tools/);
   assert.match(wrong, /call-sim-panel wrong-answer-explanation/);
-  assert.match(wrong, /answer-verdict-mark" aria-hidden="true">×<\/span><span>答錯了<\/span>/);
+  assert.match(wrong, /answer-verdict-mark" aria-hidden="true">×<\/span><span>答錯了，再想一想<\/span>/);
   assert.ok(wrong.includes(question.branchResponses[0]));
   assert.match(wrong, /先掛斷，用通訊錄裡原本的號碼回撥。/);
   assert.ok(wrong.indexOf("安全的做法") < wrong.indexOf("data-next"));
@@ -408,9 +411,9 @@ test("only LINE questions 1, 5, and 9 are active; question 9 uses chat actions i
     } else if (question.interaction === "vote-link") {
       assert.equal((html.match(/class="line-chat-reply"/g) ?? []).length, 0);
       assert.doesNotMatch(html, /你會怎麼回覆|data-answer=|line-chat-reply-divider/);
-      assert.match(html, /data-chat-compose-form/);
-      assert.match(html, /data-chat-input/);
-      assert.match(html, /type="submit"/);
+      assert.match(html, /data-chat-compose/);
+      assert.match(html, /data-chat-reply="accept"/);
+      assert.match(html, /data-chat-reply="refuse"/);
       assert.match(html, /唸出聊天訊息給我聽/);
     } else {
       assert.equal((html.match(/class="line-chat-reply"/g) ?? []).length, 3);
@@ -429,18 +432,17 @@ test("only LINE questions 1, 5, and 9 are active; question 9 uses chat actions i
   }
 });
 
-test("question 1 uses a local accept/refuse dropdown and renders the selected refusal", () => {
+test("question 1 offers two equal accept/refuse buttons with nothing preselected", () => {
   const question = bank.find((item) => item.id === "line-scam-1");
   const qs = [question];
   const initial = renderLineChatQuestion(question, { index: 0, qs, interactionStage: "chat" });
   assert.match(initial, /data-scene-action="open-fake-site"/);
   assert.match(initial, /pet-vote-gift\.example/);
-  assert.match(initial, /data-chat-compose-form/);
-  assert.match(initial, /<select[^>]*data-chat-input[^>]*>/);
-  assert.match(initial, /<option value="accept"[^>]*>接受<\/option>/);
-  assert.match(initial, /<option value="refuse" selected>拒絕<\/option>/);
-  assert.equal((initial.match(/<option\b/g) ?? []).length, 2);
-  assert.match(initial, /type="submit"/);
+  assert.match(initial, /data-chat-compose/);
+  assert.match(initial, /<button class="line-chat-choice-button" type="button" data-chat-reply="accept">接受<\/button>/);
+  assert.match(initial, /<button class="line-chat-choice-button" type="button" data-chat-reply="refuse">拒絕<\/button>/);
+  assert.doesNotMatch(initial, /<select|<option|selected|aria-pressed="true"/);
+  assert.match(initial, /要幫他投票嗎？/);
   assert.match(initial, /line-chat-message-avatar/);
   assert.doesNotMatch(initial, /line-chat-safety-note|line-chat-segment-label|先看情境/);
   assert.doesNotMatch(initial, /你會怎麼回覆|data-answer=|line-chat-reply-divider|href="https?:|type="text"/);
@@ -506,7 +508,13 @@ test("question 1 controller handles accept/refuse replies after one second, keep
   const localValues = new Map();
   const timers = new Map();
   let nextTimerId = 0;
-  const quizBody = { innerHTML: "" };
+  let onResize;
+  let renderCount = 0;
+  let markup = "";
+  const quizBody = {
+    get innerHTML() { return markup; },
+    set innerHTML(value) { markup = value; renderCount++; },
+  };
   const input = { value: "", focus() {} };
   const conversation = { scrollTop: 0, scrollHeight: 100 };
   const main = { focus() {} };
@@ -533,7 +541,8 @@ test("question 1 controller handles accept/refuse replies after one second, keep
       body: { classList: { toggle() {}, remove() {} } },
       querySelectorAll: () => [],
       querySelector: (selector) => selector === "#quizBody" ? quizBody
-        : selector === "[data-chat-input]" ? input
+        : selector === "#quizBody .wallet-reminder-overlay" && markup.includes("wallet-reminder-overlay") ? {}
+        : selector === "[data-chat-reply]" ? input
           : selector === ".line-chat-conversation" ? conversation
             : selector === "#main" ? main : null,
     },
@@ -550,7 +559,7 @@ test("question 1 controller handles accept/refuse replies after one second, keep
       innerWidth: 390,
       innerHeight: 844,
       visualViewport: null,
-      addEventListener() {},
+      addEventListener(type, callback) { if (type === "resize") onResize = callback; },
       setTimeout: (callback, delay) => {
         const id = ++nextTimerId;
         timers.set(id, { callback, delay });
@@ -570,9 +579,9 @@ test("question 1 controller handles accept/refuse replies after one second, keep
     const questionId = "line-scam-1";
     exercise.start(null, questionId);
     exercise.render();
-    assert.match(quizBody.innerHTML, /data-chat-compose-form/);
-    assert.match(quizBody.innerHTML, /<select[^>]*data-chat-input/);
-    assert.equal((quizBody.innerHTML.match(/<option\b/g) ?? []).length, 2);
+    assert.match(quizBody.innerHTML, /data-chat-compose/);
+    assert.equal((quizBody.innerHTML.match(/data-chat-reply=/g) ?? []).length, 2);
+    assert.doesNotMatch(quizBody.innerHTML, /<select/);
     assert.doesNotMatch(quizBody.innerHTML, /你會怎麼回覆|data-answer=/);
 
     exercise.sendChatMessage("accept");
@@ -595,6 +604,13 @@ test("question 1 controller handles accept/refuse replies after one second, keep
     assert.doesNotMatch(quizBody.innerHTML, new RegExp(bank.find((item) => item.id === questionId).explain));
     assert.match(quizBody.innerHTML, new RegExp(acceptedReply));
     assert.equal(JSON.parse(localValues.get(storageKey)).attempts.some((attempt) => attempt.id === questionId && !attempt.correct), true);
+    location.hash = "#exercise";
+    const beforeResize = renderCount;
+    for (const height of [810, 760, 844]) {
+      window.innerHeight = height;
+      onResize({ type: "resize" });
+    }
+    assert.equal(renderCount, beforeResize, "mobile toolbar changes must not recreate the open wallet");
     exercise.next();
     assert.equal(exercise.getSession().complete, false, "the wrong result cannot be skipped before dismissing its popup");
     exercise.dismissWrongAnswer();
@@ -604,6 +620,10 @@ test("question 1 controller handles accept/refuse replies after one second, keep
     assert.match(quizBody.innerHTML, new RegExp(bank.find((item) => item.id === questionId).explain));
     assert.match(quizBody.innerHTML, /安全的做法/);
     assert.doesNotMatch(quizBody.innerHTML, /data-wrong-answer-modal|line-chat-device/);
+    const afterDismissal = renderCount;
+    window.innerHeight = 760;
+    onResize({ type: "resize" });
+    assert.ok(renderCount > afterDismissal, "the explanation can reflow after dismissal");
 
     exercise.start(null, questionId);
     exercise.render();
@@ -628,7 +648,7 @@ test("question 1 controller handles accept/refuse replies after one second, keep
     updateSettings({ fontLevel: 2, voice: false });
     exercise.start(null, questionId);
     exercise.render();
-    assert.match(quizBody.innerHTML, /<select[^>]*data-chat-input/);
+    assert.match(quizBody.innerHTML, /data-chat-reply="refuse"/);
     exercise.sendChatMessage("refuse");
     const largeQ1TimerEntry = [...timers.entries()].find(([, timer]) => timer.delay === 1000);
     assert.ok(largeQ1TimerEntry);
@@ -783,7 +803,7 @@ test("question 9 reveals the job scam in sequence before the local payment and b
   assert.doesNotMatch(checkout, /<input|<form|href="https?:/);
 
   const warning = renderJobOfferStage("job-payment-warning");
-  assert.match(warning, /你被騙了！！/);
+  assert.match(warning, /這是詐騙演練/);
   assert.match(warning, /拒絕付款，不提供金融資料/);
   assert.doesNotMatch(warning, /LINE Pay/);
   assert.doesNotMatch(warning, /沒有真的扣款/);
@@ -1035,6 +1055,7 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
       exercise.dismissWrongAnswer();
       assert.equal(location.hash, "#explanation");
       assert.match(quizBody.innerHTML, /wrong-answer-explanation/);
+      assert.match(quizBody.innerHTML, /class="answer-poster"><img src="assets\/poster-165\.jpg"/, "the explanation page carries the 165 poster");
       assert.match(quizBody.innerHTML, new RegExp(question.explain));
       assert.doesNotMatch(quizBody.innerHTML, /data-wrong-answer-modal|line-chat-device/);
     }
@@ -1091,7 +1112,8 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
     assert.match(quizBody.innerHTML, /為什麼錯/);
     assert.match(quizBody.innerHTML, /「推薦」不會封鎖對方/);
     assert.match(quizBody.innerHTML, /data-next/);
-    assert.doesNotMatch(quizBody.innerHTML, /data-wrong-answer-modal|data-bankrupt-modal|安全的做法|trap-details/);
+    assert.match(quizBody.innerHTML, /安全的做法/);
+    assert.doesNotMatch(quizBody.innerHTML, /data-wrong-answer-modal|data-bankrupt-modal|trap-details/);
     assert.doesNotMatch(quizBody.innerHTML, /line-chat-device|data-scene-action="open-job-menu"|知道了，回聊天室/);
 
     openMenu(300);
@@ -1194,10 +1216,11 @@ test("question 9 safe block completion is simulated and does not block a real LI
   assert.doesNotMatch(result, /data-answer=/);
 });
 
-test("question 5 wrong answer shows only its reason while the safe answer keeps its result card", () => {
+test("question 5 wrong answer shows the reason and safe action", () => {
   const question = bank.find((item) => item.id === "line-scam-5");
   const risk = renderSupportCallResult(question, { correct: false, index: 0, qs: [question] });
   assert.match(risk, /為什麼錯/);
+  assert.match(risk, /已接通就立即掛斷，別分享螢幕/);
   assert.match(risk, new RegExp(question.explain));
   assert.doesNotMatch(risk, /安全做法|立即拒接|未接通|帳號異常/);
   assert.match(risk, /data-next/);
@@ -1206,7 +1229,7 @@ test("question 5 wrong answer shows only its reason while the safe answer keeps 
   const safe = renderSupportCallResult(question, { correct: true, index: 0, qs: [question] });
   assert.match(safe, /answer-success-badge.*<span>答對了<\/span>/);
   assert.match(safe, /LINE 官方客服不會來電要求你開啟螢幕共享/);
-  assert.match(safe, /<h2>安全的做法<\/h2>/);
+  assert.match(safe, /安全的做法<\/h2>/);
   assert.match(safe, /data-next/);
 
   const incoming = renderSupportCallStage("call-incoming", question, { index: 0, qs: [question] });
@@ -1468,6 +1491,17 @@ test("LINE chat rendering escapes message content and contact names", () => {
   assert.doesNotMatch(html, /<script>|<img src=x/);
 });
 
+test("only a depleted level run tells the player their topic will restart", () => {
+  const level = renderBankruptcyModal({ loss: 100, restartTheme: true });
+  assert.match(level, /補回 NT\$1,000/);
+  assert.match(level, /第 1 關/);
+  assert.match(level, /data-bankrupt-dismiss>返回關卡地圖/);
+  assert.doesNotMatch(renderBankruptcyModal({ loss: 100 }), /第 1 關/);
+  const replay = renderWrongAnswerModal(0, { balance: 0 });
+  assert.match(replay, /沒有扣款/);
+  assert.doesNotMatch(replay, /補回|第 1 關/);
+});
+
 test("bankruptcy reminder displays the supplied meme from the local assets folder", () => {
   assert.ok(existsSync(new URL("../dist/assets/bankrupt-meme.png", import.meta.url)));
   const html = renderBankruptcyModal();
@@ -1481,6 +1515,7 @@ test("bankruptcy reminder displays the supplied meme from the local assets folde
 
 test("wrong-answer prompt shows deduction, balance, and the illustration at once", () => {
   assert.ok(existsSync(new URL("../dist/assets/wrong-answer-meme.png", import.meta.url)));
+  assert.ok(existsSync(new URL("../dist/assets/poster-165.jpg", import.meta.url)));
   const html = renderWrongAnswerModal(100, { balance: 900, reason: "這段解析不應出現在錢包提醒裡" });
   assert.match(html, /data-wrong-answer-modal role="dialog" aria-modal="true"/);
   assert.match(html, /這次答錯了/);
@@ -1488,7 +1523,8 @@ test("wrong-answer prompt shows deduction, balance, and the illustration at once
   assert.match(html, /<picture class="wallet-reminder-illustration">/);
   assert.doesNotMatch(html, /<details/);
   assert.match(html, /<dt>本次扣款<\/dt><dd>−NT\$100/);
-  assert.match(html, /<dt>剩餘練習金<\/dt><dd><span class="visually-hidden">NT\$900<\/span>/);
+  assert.match(html, /<dt>剩餘練習金<\/dt><dd>NT\$900<\/dd>/);
+  assert.equal(html.match(/NT\$900/g)?.length, 1, "one stable balance for both the screen and assistive technology");
   assert.match(html, /data-wallet-before="1000" data-wallet-balance="900"/);
   assert.match(html, /知道了，查看解析/);
   assert.match(html, /data-wrong-answer-dismiss/);
@@ -1542,7 +1578,7 @@ test("large-type question 9 keeps the full interactive chat flow and never shows
 
 test("online voices start with a short first piece and keep the Taiwanese mark on every piece", async () => {
   const { splitSpeech, createRemoteSpeech } = await import("../dist/js/features/remote-speech.js");
-  const text = "喂，你臆看覓我是啥人？著啦，是我阿哲啦！我換新的號碼矣。阮老爸這馬佇急診，愛先納兩萬八，你先借我，今暗就還你。毋通敲我舊的號碼，彼支歹去矣。";
+  const text = "喂，你臆看覓我是啥人？著啦，是我花花啦！我換新的號碼矣。阮老爸這馬佇急診，愛先納兩萬八，你先借我，今暗就還你。毋通敲我舊的號碼，彼支歹去矣。";
   const pieces = splitSpeech(text);
   assert.ok(pieces.length >= 2);
   assert.ok(pieces[0].length <= 40, "first piece is short so the first sound comes quickly");

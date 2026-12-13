@@ -2029,7 +2029,7 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-chat-job-stage .line-c
 .line-chat-menu-toggle.is-shaking {
   position: relative;
   transform-origin: center;
-  animation: line-chat-menu-shake 1.8s ease-in-out infinite;
+  animation: none;
 }
 .line-chat-menu-toggle.is-shaking::before {
   content: "";
@@ -2038,7 +2038,7 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-chat-job-stage .line-c
   border: 3px solid #f5bd35;
   border-radius: 15px;
   pointer-events: none;
-  animation: line-chat-menu-halo 1.8s ease-out infinite;
+  animation: line-chat-menu-halo 1.8s ease-out 2;
 }
 @keyframes line-chat-menu-halo {
   0%, 100% { box-shadow: 0 0 0 3px #f5bd3580; }
@@ -2701,7 +2701,7 @@ body.support-call-screen-open { overflow: hidden; }
 .support-call-embedded-profile strong { font-size:17px; }
 .support-call-embedded-profile small { color:#e4e4e4; font-size:12px; }
 .support-call-wave { display:flex; width:140px; height:34px; align-items:center; justify-content:center; gap:4px; }
-.support-call-wave i { display:block; width:4px; height:var(--wave-height,12px); border-radius:5px; background:linear-gradient(#6ce0be,#50a6cc); animation:support-call-wave 850ms ease-in-out var(--wave-delay,0ms) infinite alternate; }
+.support-call-wave i { display:block; width:4px; height:var(--wave-height,12px); border-radius:5px; background:linear-gradient(#6ce0be,#50a6cc); animation:support-call-wave 850ms ease-in-out var(--wave-delay,0ms) 4 alternate; }
 @keyframes support-call-wave { to { transform:scaleY(.48); opacity:.62; } }
 .support-call-dialogue { width:100%; padding:11px 13px; border-radius:13px; background:#fff; color:#27323d; text-align:left; }
 .support-call-dialogue > span { color:#536474; font-size:12px; font-weight:800; }
@@ -2822,7 +2822,7 @@ body.support-call-chat-open #backBar:not([hidden]) {
   width: clamp(152px, 43vw, 188px);
   height: clamp(152px, 43vw, 188px);
   box-shadow: 0 0 0 10px #ffffff10, 0 0 0 20px #ffffff08, 0 12px 34px #0005;
-  animation: call-avatar-glow 2.4s ease-in-out infinite;
+  animation: call-avatar-glow 2.4s ease-in-out 2;
 }
 .support-call-screen.is-incoming .support-call-main h1 { margin-top: 24px; font-size: clamp(30px, 7vw, 38px); }
 .support-call-screen.is-incoming .support-call-caller-detail { margin: 5px 0 12px; font-size: clamp(19px, 4.7vw, 23px); }
@@ -2831,7 +2831,7 @@ body.support-call-chat-open #backBar:not([hidden]) {
 .support-call-screen.is-incoming .support-call-incoming-actions { width: min(100%, 440px); justify-content: space-evenly; padding: 12px 8px 22px; }
 .support-call-screen.is-incoming .support-call-incoming-action { min-width: 140px; gap: 12px; padding: 8px 14px; }
 .support-call-screen.is-incoming .support-call-incoming-action > span { width: 88px; height: 88px; box-shadow: 0 8px 24px #0005; }
-.support-call-screen.is-incoming .support-call-incoming-action.is-answer > span { animation: answer-call-pulse 1.8s ease-out infinite; }
+.support-call-screen.is-incoming .support-call-incoming-action.is-answer > span { animation: answer-call-pulse 1.8s ease-out 2; }
 .support-call-screen.is-incoming .support-call-incoming-action svg { width: 38px; height: 38px; }
 .support-call-screen.is-incoming .support-call-incoming-action strong { font-size: clamp(23px, 5.5vw, 28px); }
 .support-call-screen.is-incoming .support-call-footer { padding-top: 10px; }
@@ -2998,39 +2998,42 @@ body.support-call-chat-open .line-chat-question .line-chat-segment-label {
   .support-call-screen.is-incoming .support-call-incoming-actions { flex-direction: column; align-items: stretch; }
 }
 
-/* Editable, local-only composer for question 1. */
-.line-chat-composer-editable {
-  min-height: 62px;
-  gap: 9px;
+/* Question 1: two equal reply buttons (no answer is preselected). */
+.line-chat-composer-choice {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px;
 }
-.line-chat-text-input {
-  width: 100%;
-  min-width: 0;
-  min-height: 46px;
-  flex: 1;
-  padding: 9px 14px;
-  border: 1px solid #d6e0e7;
-  border-radius: 24px;
-  outline: none;
-  background: #f7f9fa;
+.line-chat-choice-prompt {
+  margin: 0;
+  color: #18222b;
+  font-size: var(--choice-font, 20px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+.line-chat-choice-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.line-chat-choice-button {
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 3px solid #1c2733;
+  border-radius: 14px;
+  background: #fff;
   color: #18222b;
   font: inherit;
-  font-size: 18px;
+  font-size: var(--choice-font, 22px);
+  font-weight: 900;
+  cursor: pointer;
 }
-.line-chat-text-input::placeholder { color: #687987; opacity: 1; }
-.line-chat-text-input:focus-visible { border-color: #2764a4; outline: 3px solid #9ac7ef; outline-offset: 1px; }
-.line-chat-choice-select { appearance: auto; cursor: pointer; }
-.line-chat-choice-select:disabled { color: #687987; opacity: 1; }
-.line-chat-send:disabled { background: #718079; cursor: default; }
-body[data-text-size] .line-chat-text-input,
-body[data-text-size] .line-chat-composer-editable .line-chat-send {
-  font-size: var(--choice-font);
-}
-body[data-text-size="3"] .line-chat-text-input { min-height: 58px; }
-@media (max-width: 600px) {
-  .line-chat-composer-editable { min-height: 60px; padding: 7px 9px; }
-  .line-chat-text-input { min-height: 48px; padding: 8px 12px; font-size: 17px; }
-  .line-chat-composer-editable .line-chat-send { min-width: 68px; min-height: 48px; padding: 8px 10px; font-size: 16px; }
+.line-chat-choice-button:hover { background: #eef5ff; }
+.line-chat-choice-button:focus-visible { outline: 4px solid #2764a4; outline-offset: 2px; }
+.line-chat-choice-button:disabled { color: #687987; background: #eef1f3; cursor: default; }
+@media (max-width: 360px) {
+  .line-chat-choice-buttons { grid-template-columns: 1fr; }
 }
 
 .line-chat-q1-focus-result {
@@ -3284,9 +3287,9 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-job-explanation-page b
 main:has(.call-sim) {
   max-width: 1440px !important;
 }
-.exercise-page:has(.call-sim),
-.exercise-shell:has(> .call-sim),
-.exercise-page:has(.call-sim) > .exercise-hud {
+.exercise-page:has(.call-sim:not(.is-ended)),
+.exercise-shell:has(> .call-sim:not(.is-ended)),
+.exercise-page:has(.call-sim:not(.is-ended)) > .exercise-hud {
   max-width: none !important;
 }
 .call-sim {
@@ -3592,7 +3595,7 @@ body[data-text-size="3"] .call-sim {
   transform: rotate(135deg);
 }
 .iphone-screen:not(.is-declined) .iphone-round.is-accept > span {
-  animation: iphone-accept-pulse 1.4s ease-out infinite;
+  animation: iphone-accept-pulse 1.4s ease-out 2;
 }
 @keyframes iphone-accept-pulse {
   0% { box-shadow: 0 0 0 0 #4cd96499; }
@@ -4181,7 +4184,7 @@ body[data-text-size="3"] .call-sim {
 }
 .call-panel-pointer-arrow {
   display: inline-block;
-  animation: call-pointer-nudge 1.2s ease-in-out infinite;
+  animation: call-pointer-nudge 1.2s ease-in-out 2;
 }
 @keyframes call-pointer-nudge {
   50% { transform: translateX(-8px); }

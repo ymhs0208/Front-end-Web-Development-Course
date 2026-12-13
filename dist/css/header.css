@@ -14,7 +14,7 @@ body.pixel-theme[data-text-size] header.site-header {
 
 .site-header-inner {
   display: grid;
-  grid-template: "brand read settings" auto / minmax(0, 1fr) auto auto;
+  grid-template: "brand back read settings" auto / minmax(0, 1fr) auto auto auto;
   max-width: 1232px;
   align-items: center;
   gap: 12px;
@@ -93,7 +93,7 @@ body.is-home .site-brand small { display: none; }
 }
 
 body.pixel-theme .site-header .nav-back {
-  grid-area: read;
+  grid-area: back;
   justify-self: end;
   min-width: 72px;
   height: auto;
@@ -248,4 +248,9 @@ body.has-compact-header .site-header-inner {
   body.has-compact-header .site-brand img { width: 29px; height: 29px; }
   body.has-compact-header .site-brand-copy { gap: 2px 5px; }
   body.has-compact-header .site-brand small { padding: 0 5px; }
+}
+
+/* Phones in practice: name, 返回 and the folded 字體與朗讀 menu share one row. */
+body.has-compact-header:is(.is-exercising,.is-shopping) .site-header-inner {
+  grid-template: "brand back read" auto / minmax(0, 1fr) auto auto;
 }

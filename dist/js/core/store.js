@@ -1,6 +1,6 @@
-import { activeLineQuestionIds, bank, branchScenarios } from "../data/questions.js?v=nav-3";
-import { findMistakes } from "./engine.js?v=nav-3";
-import { getRewards } from "./rewards.js?v=clear-rewards";
+import { activeRandomQuestionIds, bank, branchScenarios } from "../data/questions.js?v=20261212";
+import { findMistakes } from "./engine.js?v=20261212";
+import { getRewards } from "./rewards.js?v=20261212";
 import { flagIds, shopScenes } from "../data/shop-scenarios.js?v=nav-3";
 const STORAGE_KEY = "vault-training-v1";
 const SCENARIO_RESULTS_KEY = "vault-scenario-results-v1";
@@ -150,7 +150,7 @@ export function recordResult(payload) {
   const question = bank.find((q) => q.id === payload?.questionId);
   if (!question || typeof payload.correct !== "boolean")
     throw new Error("請提供題庫內的 questionId 與布林值 correct");
-  const canUnlockBadge = activeLineQuestionIds.includes(question.id);
+  const canUnlockBadge = activeRandomQuestionIds.includes(question.id);
   const previouslyEarned = canUnlockBadge ? earnedBadgeIds() : [];
   state.attempts.push({
     id: question.id,

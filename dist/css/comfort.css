@@ -1,0 +1,94 @@
+body.pixel-theme { --comfort-type: 20px; }
+body.pixel-theme[data-text-size="1"] { --comfort-type: 22px; }
+body.pixel-theme[data-text-size="2"] { --comfort-type: 25px; }
+body.pixel-theme[data-text-size="3"] { --comfort-type: 28px; }
+body.pixel-theme .comfort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+body.pixel-theme .comfort label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 max-content;
+  min-height: 56px;
+  padding: 6px 10px;
+  gap: 10px;
+  font-size: var(--comfort-type);
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--px-ink);
+  background: #fffaf0;
+  border: 3px solid var(--px-ink);
+  border-radius: 10px;
+  cursor: pointer;
+}
+body.pixel-theme .comfort input {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  accent-color: #1449aa;
+}
+body.pixel-theme .demo-panel {
+  padding: clamp(12px, 3vw, 30px);
+  background: #fff9e7;
+  color: var(--px-ink);
+  border: 3px solid var(--px-ink);
+  border-radius: 14px;
+  box-shadow: 0 5px var(--px-ink);
+  scroll-margin: 90px;
+}
+body.pixel-theme .demo-caption, body.pixel-theme .demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+body.pixel-theme .demo-caption h3 {
+  flex: 1 1 135px;
+  margin: 0;
+  font-size: calc(var(--comfort-type) + 5px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+body.pixel-theme .demo-panel p {
+  font-size: calc(var(--comfort-type) + 2px);
+  line-height: 1.65;
+  margin: 14px 0 20px;
+  color: var(--px-ink);
+}
+body.pixel-theme .demo-actions :is(button,a) {
+  flex: 1 1 10em;
+  text-align: center;
+  font-size: var(--comfort-type);
+  line-height: 1.5;
+  font-weight: 900;
+  padding: 14px 8px;
+  background: #2049a8;
+  color: white;
+  border: 3px solid var(--px-ink);
+  border-radius: 10px;
+  text-decoration: none;
+  cursor: pointer;
+}
+body.pixel-theme .demo-actions :is(button,a):active { background: #102962; }
+body.pixel-theme .comfort label:focus-within,
+body.pixel-theme .demo-actions :focus-visible {
+  outline: 4px solid #a43b00;
+  outline-offset: 3px;
+}
+.demo-icon { display: grid; animation: demo-arrive 450ms ease-out; }
+@keyframes demo-arrive {
+  from { transform: translateY(5px) scale(.92); }
+  65% { transform: translateY(-2px) scale(1.04); }
+}
+html.no-motion, html.no-motion body.pixel-theme,
+html.no-motion body.pixel-theme *, html.no-motion body.pixel-theme *::before,
+html.no-motion body.pixel-theme *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

@@ -1,6 +1,6 @@
-import { escapeHtml } from "../core/dom.js?v=nav-3";
-import { renderAnswerDetails, renderSuccessResult, renderWrongVerdict } from "../components/answer-summary.js?v=clear-verdict";
-import { types } from "../data/questions.js?v=nav-3";
+import { escapeHtml } from "../core/dom.js?v=20261212";
+import { renderAnswerDetails, renderAnswerHeader, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
+import { types } from "../data/questions.js?v=20261212";
 
 export { escapeHtml };
 
@@ -99,7 +99,7 @@ function renderSceneCard(question) {
 }
 
 function renderFakeSite() {
-  return `<section class="line-chat-fake-site" aria-labelledby="fake-site-title"><div class="line-chat-fake-address"><span aria-hidden="true">🔒</span><span>pet-vote-gift.example</span><small>模擬網站</small></div><div class="line-chat-fake-content"><h2 id="fake-site-title">你被騙了！！</h2><p>這個仿冒投票網站會以「幫陌生人投票」為由，要求你輸入手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要在這裡填任何資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>`;
+  return `<section class="line-chat-fake-site" aria-labelledby="fake-site-title"><div class="line-chat-fake-address"><span aria-hidden="true">🔒</span><span>pet-vote-gift.example</span><small>模擬網站</small></div><div class="line-chat-fake-content"><h2 id="fake-site-title">這是詐騙演練</h2><p>這個仿冒投票網站會以「幫陌生人投票」為由，要求你輸入手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要在這裡填任何資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>`;
 }
 
 function renderJobMenuToggle(stage, compact = false) {
@@ -116,7 +116,7 @@ function renderJobPaymentCheckout() {
 }
 
 function renderJobPaymentWarning() {
-  return `<section class="line-chat-job-stage line-job-payment-warning" aria-label="模擬付款安全提醒"><div class="line-job-pay-header"><span aria-hidden="true">‹</span><strong>付款確認</strong></div><div class="line-chat-fake-content"><span class="line-chat-fake-label">剛才按下的是模擬付款</span><h2>你被騙了！！</h2><p>要求求職者先付保證金，或交出存摺、提款卡，都是重大警訊。交出帳戶工具可能被利用收受詐騙款項。</p><div class="line-job-warning-tip"><b>安全做法</b><span>拒絕付款，不提供金融資料；退出頁面，再回聊天室選單按「封鎖」。</span></div><button class="primary" type="button" data-scene-action="refuse-job-payment">我知道了，拒付並回聊天室封鎖</button></div></section>`;
+  return `<section class="line-chat-job-stage line-job-payment-warning" aria-label="模擬付款安全提醒"><div class="line-job-pay-header"><span aria-hidden="true">‹</span><strong>付款確認</strong></div><div class="line-chat-fake-content"><span class="line-chat-fake-label">剛才按下的是模擬付款</span><h2>這是詐騙演練</h2><p>要求求職者先付保證金，或交出存摺、提款卡，都是重大警訊。交出帳戶工具可能被利用收受詐騙款項。</p><div class="line-job-warning-tip"><b>安全做法</b><span>拒絕付款，不提供金融資料；退出頁面，再回聊天室選單按「封鎖」。</span></div><button class="primary" type="button" data-scene-action="refuse-job-payment">我知道了，拒付並回聊天室封鎖</button></div></section>`;
 }
 
 export function renderJobOfferStage(stage, { showMenuButton = false, notice = "", contact = null, notificationsMuted = false } = {}) {
@@ -190,20 +190,31 @@ function renderCallStatusBar() {
 }
 
 function renderMissedCallNotice(attempt) {
-  return `<div class="support-call-missed-call" role="status" aria-label="第 ${attempt} 通模擬視訊來電未接" tabindex="-1"><span aria-hidden="true">↙</span><div><strong>未接來電</strong><small>自稱 LINE 官方客服 · 第 ${attempt} 通模擬視訊來電</small></div></div>`;
+  return `<div class="support-call-missed-call" role="status" aria-label="第 ${attempt} 通模擬視訊來電未接" tabindex="-1"><span aria-hidden="true">↙</span><div><strong>未接來電</strong><small>LINE 官方客服 · 第 ${attempt} 通模擬視訊來電</small></div></div>`;
 }
 
 export function renderSupportCallResult(question, session) {
   const isSafe = session.correct === true;
   const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
-  if (!isSafe)
-    return `<section class="support-call-result is-risk wrong-answer-explanation" aria-labelledby="support-call-wrong-title">${renderWrongVerdict()}<h2 id="support-call-wrong-title">為什麼錯</h2><p>${escapeHtml(question.explain)}</p><button class="primary support-call-result-next" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></section>`;
+  const safety = "拒接可疑來電。已接通就立即掛斷，別分享螢幕。";
+  const next = `<button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button>`;
+  if (!isSafe) {
+    const summary = renderAnswerSummary({
+      correct: false,
+      session,
+      reason: "假客服會誘導你分享螢幕，偷看驗證碼和密碼。",
+      safety,
+      next,
+    });
+    return `${renderAnswerHeader({ topic: types.line.name, session })}
+      <section class="answer-page support-call-result is-risk wrong-answer-explanation">${summary}${renderAnswerDetails(`<p>${escapeHtml(question.explain)}</p>`)}</section>`;
+  }
   return renderSuccessResult({
     topic: types.line.name,
     session,
     pageClass: "support-call-result is-safe",
-    safety: "拒接可疑來電。已接通就立即掛斷，別分享螢幕。",
-    next: `<button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button>`,
+    safety,
+    next,
     details: renderAnswerDetails(`<p>LINE 官方客服不會來電要求你開啟螢幕共享。有疑慮時，請自行查 LINE 官方說明。</p>`),
   });
 }
@@ -227,8 +238,8 @@ export function renderSupportCallStage(stage, question = null, session = {}) {
       <div class="support-call-topline"><span class="support-call-sim-tag"><i aria-hidden="true"></i>LINE 視訊</span><span>第 ${(session.index ?? 0) + 1} / ${session.qs?.length ?? 1} 題</span></div>
       <div class="support-call-main">
         ${renderCallAvatar()}
-        <h1 tabindex="-1">自稱 LINE 官方客服</h1>
-        <p class="support-call-caller-detail">陌生來電 · 尚未確認身分</p>
+        <h1 tabindex="-1">LINE 官方客服</h1>
+        <p class="support-call-caller-detail">LINE 視訊通話</p>
         <p class="support-call-connection-status">視訊來電中</p>
         <p id="incoming-call-prompt" class="support-call-incoming-prompt">要接通這通視訊通話嗎？</p>
       </div>
@@ -243,7 +254,7 @@ export function renderSupportCallStage(stage, question = null, session = {}) {
   if (["call-active", "call-followup"].includes(stage)) {
     const callStart = Number.isFinite(session.callStartedAt) ? session.callStartedAt : Date.now();
     const controls = session.callControls || {};
-    return `<section class="support-call-screen is-active" role="dialog" aria-modal="true" aria-label="正在進行的模擬 LINE 客服通話">${renderCallStatusBar()}<div class="support-call-topline"><span class="support-call-sim-tag"><i aria-hidden="true"></i>LINE 通話</span><span class="support-call-line-mark" aria-label="LINE 模擬介面">LINE</span></div><div class="support-call-main support-call-active-main">${renderCallAvatar()}<h1>自稱 LINE 官方客服</h1><p class="support-call-caller-detail">陌生來電 · 身分尚未驗證</p><time class="support-call-clock" data-call-clock data-call-start="${callStart}">00:00</time>${renderCallWave()}</div><div class="support-call-active-controls" role="group" aria-label="通話控制">${callControl("toggle-mute", "關閉麥克風", callIcon.mute, controls.mute === true, "麥克風已關閉")}${callControl("toggle-video", "開始視訊", callIcon.video, controls.video === true, "視訊已開啟")}${callControl("toggle-speaker", "開啟揚聲器", callIcon.speaker, controls.speaker === true, "揚聲器已開啟")}</div><div class="support-call-active-footer"><button class="support-call-hangup support-call-hangup-fullscreen" type="button" data-scene-action="hangup-call" aria-label="結束通話並返回聊天室"><svg viewBox="0 0 24 24" aria-hidden="true">${callIcon.end}</svg><span>結束通話</span></button><button class="support-call-read" type="button" data-read data-idle-label="唸出來電內容與操作">唸來電提示</button><i class="support-call-home-indicator" aria-hidden="true"></i></div></section>`;
+    return `<section class="support-call-screen is-active" role="dialog" aria-modal="true" aria-label="正在進行的模擬 LINE 客服通話">${renderCallStatusBar()}<div class="support-call-topline"><span class="support-call-sim-tag"><i aria-hidden="true"></i>LINE 通話</span><span class="support-call-line-mark" aria-label="LINE 模擬介面">LINE</span></div><div class="support-call-main support-call-active-main">${renderCallAvatar()}<h1>LINE 官方客服</h1><p class="support-call-caller-detail">陌生來電 · 身分尚未驗證</p><time class="support-call-clock" data-call-clock data-call-start="${callStart}">00:00</time>${renderCallWave()}</div><div class="support-call-active-controls" role="group" aria-label="通話控制">${callControl("toggle-mute", "關閉麥克風", callIcon.mute, controls.mute === true, "麥克風已關閉")}${callControl("toggle-video", "開始視訊", callIcon.video, controls.video === true, "視訊已開啟")}${callControl("toggle-speaker", "開啟揚聲器", callIcon.speaker, controls.speaker === true, "揚聲器已開啟")}</div><div class="support-call-active-footer"><button class="support-call-hangup support-call-hangup-fullscreen" type="button" data-scene-action="hangup-call" aria-label="結束通話並返回聊天室"><svg viewBox="0 0 24 24" aria-hidden="true">${callIcon.end}</svg><span>結束通話</span></button><button class="support-call-read" type="button" data-read data-idle-label="唸出來電內容與操作">唸來電提示</button><i class="support-call-home-indicator" aria-hidden="true"></i></div></section>`;
   }
 
   if (stage === "call-ended")
@@ -260,7 +271,7 @@ export function renderSupportCallStage(stage, question = null, session = {}) {
   }
 
   if (stage === "screen-share")
-    return `<section class="support-call-warning-card" aria-label="螢幕共享詐騙警示"><span class="support-call-warning-icon" aria-hidden="true">!</span><span class="support-call-warning-kicker">螢幕共享警示</span><h2>你被騙了！！</h2><p>假客服可能趁螢幕共享時看見簡訊驗證碼、密碼和金融操作。</p><button class="support-call-warning-stop" type="button" data-scene-action="stop-screen-share">停止模擬共享，查看作答結果</button><button class="support-call-warning-hangup" type="button" data-scene-action="confirm-hangup">安全掛斷，查看正確做法</button></section>`;
+    return `<section class="support-call-warning-card" aria-label="螢幕共享詐騙警示"><span class="support-call-warning-icon" aria-hidden="true">!</span><span class="support-call-warning-kicker">螢幕共享警示</span><h2>這是詐騙演練</h2><p>假客服可能趁螢幕共享時看見簡訊驗證碼、密碼和金融操作。</p><button class="support-call-warning-stop" type="button" data-scene-action="stop-screen-share">停止模擬共享，查看作答結果</button><button class="support-call-warning-hangup" type="button" data-scene-action="confirm-hangup">安全掛斷，查看正確做法</button></section>`;
 
   if (stage === "hangup")
     return `<section class="support-call-warning-card" aria-label="已安全掛斷模擬來電"><span class="support-call-warning-icon is-safe" aria-hidden="true">✓</span><h2>已安全掛斷</h2><p>不要依照陌生來電者指示安裝軟體或分享手機畫面。</p><button class="support-call-warning-hangup" type="button" data-scene-action="confirm-hangup">查看答題結果</button></section>`;
@@ -286,7 +297,7 @@ function renderSupportCallChat(stage, question, session) {
       ${scenarioHeading.titleMarkup}
       <div class="line-chat-device">
         <div class="line-chat-statusbar" aria-hidden="true"><time>10:24</time><span class="line-chat-status-icons"><span>●●●</span><span>◖</span><span class="line-chat-battery"><i></i></span></span></div>
-        <header class="line-chat-app-header"><span class="line-chat-back" aria-hidden="true">‹</span><span class="line-sim-avatar" aria-hidden="true">${escapeHtml(contact.avatar)}</span><span class="line-sim-contact"><strong>模擬聊天室</strong><small>自稱 LINE 官方客服</small></span><span class="line-chat-header-actions" aria-hidden="true">☎</span></header>
+        <header class="line-chat-app-header"><span class="line-chat-back" aria-hidden="true">‹</span><span class="line-sim-avatar" aria-hidden="true">${escapeHtml(contact.avatar)}</span><span class="line-sim-contact"><strong>模擬聊天室</strong><small>LINE 官方客服</small></span><span class="line-chat-header-actions" aria-hidden="true">☎</span></header>
         <div class="line-chat-conversation support-call-conversation" role="log" aria-label="模擬聊天室中的單則訊息與後續互動"><div class="line-chat-date">今天　10:24</div>${chatContent}</div>
         ${!session.answered && stage !== "chat" ? `<button class="secondary line-chat-read" type="button" data-read data-idle-label="唸出來電內容與操作">唸出來電內容與操作</button>` : ""}
       </div>
@@ -345,8 +356,8 @@ function renderChoices(question) {
 function renderComposer(interactionStage, chatState = {}) {
   if (chatState.enabled) {
     const isPending = chatState.pending === true;
-    const selected = chatState.draft === "accept" ? "accept" : "refuse";
-    return `<form class="line-chat-composer line-chat-composer-editable" data-chat-compose-form aria-label="選擇並傳送聊天室回覆"><span class="line-chat-composer-icon" aria-hidden="true">＋</span><select class="line-chat-text-input line-chat-choice-select" data-chat-input aria-label="選擇回覆"${isPending ? " disabled" : ""}><option value="accept"${selected === "accept" ? " selected" : ""}>接受</option><option value="refuse"${selected === "refuse" ? " selected" : ""}>拒絕</option></select><button class="line-chat-send" type="submit"${isPending ? " disabled" : ""}>傳送</button></form>`;
+    const disabled = isPending ? " disabled" : "";
+    return `<div class="line-chat-composer line-chat-composer-editable line-chat-composer-choice" data-chat-compose role="group" aria-labelledby="line-chat-choice-prompt"><p class="line-chat-choice-prompt" id="line-chat-choice-prompt">要幫他投票嗎？選一個回覆傳出去</p><div class="line-chat-choice-buttons"><button class="line-chat-choice-button" type="button" data-chat-reply="accept"${disabled}>接受</button><button class="line-chat-choice-button" type="button" data-chat-reply="refuse"${disabled}>拒絕</button></div></div>`;
   }
   if (interactionStage === "compose")
     return `<div class="line-chat-composer line-chat-composer-ready" aria-label="訊息已預填，請按傳送"><span class="line-chat-composer-icon" aria-hidden="true">＋</span><span class="line-chat-composer-input">不了謝謝</span><button class="line-chat-send" type="button" data-scene-action="send-safe-reply">傳送</button></div>`;

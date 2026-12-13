@@ -1,5 +1,5 @@
-import { escapeHtml } from "../core/dom.js?v=nav-3";
-import { pixelIcon } from "./pixel-art.js?v=nav-3";
+import { escapeHtml } from "../core/dom.js?v=20261212";
+import { pixelIcon } from "./pixel-art.js?v=20261212";
 
 const badgeArt = {
   step: {
@@ -25,6 +25,7 @@ const badgeArt = {
 };
 
 export function badgeIcon(name) {
+  if (["phone", "magnifier", "award"].includes(name)) return pixelIcon(name, { size: 5 });
   const { rim, face, art } = badgeArt[name] || badgeArt.star;
   return `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#413149" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
     <path d="m18 39-7 20 10-4 5 7 6-15 6 15 5-7 10 4-7-20" fill="${rim}"/>
@@ -39,7 +40,7 @@ export function rewardBadges(badges) {
     <span class="reward-emblem" aria-hidden="true">${badgeIcon(badge.icon)}</span>
     <div class="reward-badge-copy"><h3>${escapeHtml(badge.title)}</h3>
       <span class="badge-state">${pixelIcon(badge.earned ? "check" : "lock", { size: 2 })}${badge.earned ? "已獲得" : "尚未獲得"}</span>
-      ${badge.id === "types" && !badge.earned ? `<p class="badge-requirement">${escapeHtml(badge.description)}</p>` : ""}
+      ${!badge.earned ? `<p class="badge-requirement">${escapeHtml(badge.description)}</p>` : ""}
     </div>
   </li>`).join("")}</ul>`;
 }
