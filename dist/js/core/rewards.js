@@ -1,4 +1,4 @@
-import { activeLineQuestionIds } from "../data/questions.js?v=20261212";
+import { activeCallQuestionIds, activeLineQuestionIds, activeRandomQuestionIds, activeShopQuestionIds } from "../data/questions.js?v=20261212";
 
 // Each saved, valid attempt earns one star, including repeat practice and mistakes.
 export function getRewards(attempts, questions) {
@@ -12,7 +12,8 @@ export function getRewards(attempts, questions) {
   const regularIds = new Set(regularQuestions.map((question) => question.id));
   const lineAttempts = validAttempts.filter(({ id }) => regularIds.has(id));
   const completed = new Set(lineAttempts.map(({ id }) => id));
-  const answeredCorrectly = new Set(lineAttempts.filter(({ correct }) => correct).map(({ id }) => id));
+  const answeredCorrectly = new Set(validAttempts.filter(({ correct }) => correct).map(({ id }) => id));
+  const mastered = (ids) => ids.length > 0 && ids.every((id) => answeredCorrectly.has(id));
   const total = regularQuestions.length;
   const completedCount = completed.size;
   const stars = validAttempts.length;
@@ -35,7 +36,7 @@ export function getRewards(attempts, questions) {
       id: "types",
       title: "生活守護者",
       description: "每個 LINE 詐騙情境都至少答對一次",
-      earned: total > 0 && answeredCorrectly.size === total,
+      earned: mastered(regularQuestions.map((question) => question.id)),
       icon: "shield",
     },
     {
@@ -44,6 +45,27 @@ export function getRewards(attempts, questions) {
       description: "完成全部 LINE 詐騙情境",
       earned: total > 0 && completedCount === total,
       icon: "medal",
+    },
+    {
+      id: "call",
+      title: "查證高手",
+      description: "三種熟人來電都至少答對一次",
+      earned: mastered(activeCallQuestionIds),
+      icon: "phone",
+    },
+    {
+      id: "shop",
+      title: "購物偵探",
+      description: "三種購物陷阱都至少答對一次",
+      earned: mastered(activeShopQuestionIds),
+      icon: "magnifier",
+    },
+    {
+      id: "vault",
+      title: "金庫守護者",
+      description: "三個主題共九題都至少答對一次",
+      earned: mastered(activeRandomQuestionIds),
+      icon: "award",
     },
   ];
   return {

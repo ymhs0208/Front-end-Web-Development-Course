@@ -74,73 +74,25 @@
 }
 .wallet-reminder-debit dd { color: var(--reminder-accent); }
 .wallet-debit-meter {
-  position: relative;
   height: 15px;
+  overflow: hidden;
   border: 2px solid #28304b;
   border-radius: 5px;
   background: #343956;
 }
-.wallet-debit-track {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 3px;
-}
-.wallet-debit-track > span {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-}
+/* Only the bar moves. Keep both amounts readable from the first frame. */
 .wallet-debit-fill {
+  display: block;
+  height: 100%;
+  width: calc(var(--wallet-fill) * 100%);
   background: repeating-linear-gradient(90deg, #8fdf9f 0 11px, #6cc987 11px 14px);
-  transform: scaleX(var(--wallet-fill));
 }
-.wallet-debit-trail {
-  background: #f3b657;
-  opacity: 0;
-  transform: scaleX(var(--wallet-origin));
-}
-.is-counting-debit .wallet-debit-trail {
-  animation: wallet-debit-trail 700ms ease-out both;
-}
-.is-counting-debit .wallet-reminder-debit dd {
-  animation: wallet-debit-impact 360ms ease-out both;
-}
-.wallet-debit-coins {
-  position: absolute;
-  top: 0;
-  left: clamp(18px, calc(var(--wallet-origin) * 100% - 19px), calc(100% - 19px));
-  pointer-events: none;
-}
-.wallet-debit-coins .pixel-sprite {
-  position: absolute;
-  width: 13px;
-  height: 13px;
-  opacity: 0;
-}
-.is-counting-debit .wallet-debit-coins .pixel-sprite {
-  animation: wallet-debit-coin 450ms ease-out var(--coin-delay, 40ms) both;
-}
-.wallet-debit-coins .pixel-sprite:nth-child(1) { --coin-x: -18px; --coin-y: -13px; --coin-delay: 140ms; }
-.wallet-debit-coins .pixel-sprite:nth-child(2) { --coin-x: -6px; --coin-y: -20px; }
-.wallet-debit-coins .pixel-sprite:nth-child(3) { --coin-x: 6px; --coin-y: -11px; --coin-delay: 205ms; }
-
-@keyframes wallet-debit-impact {
-  35% { color: #a12718; text-shadow: 0 1px #fff; }
-}
-@keyframes wallet-debit-trail {
-  0%, 60% { opacity: 1; }
-  100% { opacity: 0; }
-}
-@keyframes wallet-debit-coin {
-  0% { transform: translateY(4px) scale(.65); opacity: 0; }
-  25% { opacity: 1; }
-  100% { transform: translate(var(--coin-x), var(--coin-y)) scale(.7); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .is-counting-debit :is(.wallet-debit-trail, .wallet-reminder-debit dd, .wallet-debit-coins .pixel-sprite) {
-    animation: none;
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.no-motion) .wallet-debit-fill {
+    animation: wallet-balance 480ms ease-out;
+  }
+  @keyframes wallet-balance {
+    from { width: calc(var(--wallet-origin) * 100%); }
   }
 }
 .wallet-reminder-note {

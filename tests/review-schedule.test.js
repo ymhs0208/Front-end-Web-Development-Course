@@ -11,9 +11,28 @@ import {
 } from "../dist/js/core/review-schedule.js";
 import { selectQuestions } from "../dist/js/core/engine.js";
 import { activeRandomQuestionIds, bank } from "../dist/js/data/questions.js";
+import { mistakePage } from "../dist/js/pages/mistakes.js";
 
 const NOW = Date.UTC(2026, 11, 12, 12);
 const at = (days) => NOW + days * DAY_MS;
+
+test("review shows a first round without history and separates due and future questions", () => {
+  const empty = mistakePage(NOW, []);
+  assert.match(empty, /data-start="random"/);
+  assert.doesNotMatch(empty, /data-start="review"/);
+  const attempts = [
+    { id: "line-scam-1", correct: true, time: NOW },
+    { id: "l4", correct: false, time: NOW },
+  ];
+  const mixed = mistakePage(NOW, attempts);
+  assert.match(mixed, /data-start="review"/);
+  assert.match(mixed, /本輪 3 題，先複習 1 題/);
+  assert.match(mixed, /今天要練[\s\S]*已經練過/);
+  assert.equal(mixed.match(/class="review-card-safe"/g)?.length, 1);
+  const complete = mistakePage(NOW, attempts.slice(0, 1));
+  assert.match(complete, /今天的複習都完成了/);
+  assert.doesNotMatch(complete, /今天要練/);
+});
 
 test("a wrong answer is due at once; correct answers wait 1, 3, 7, 14, 30 days", () => {
   const wrong = reviewState([{ id: "a", correct: false, time: at(0) }]);

@@ -112,6 +112,13 @@ export function validateDraft(draft, questions) {
     qs: selected,
     index: draft.index,
     score: draft.score,
+    // A saved round from an older version only knows its most recent result.
+    outcomes: selected.slice(0, answeredCount).map((_, index) => {
+      if (branchFlow) return branchPath[index].correct;
+      if (index === draft.index) return draft.correct;
+      const result = draft.outcomes?.[index];
+      return typeof result === "boolean" ? result : null;
+    }),
     answered: draft.answered,
     complete: draft.complete,
     correct: draft.correct,
@@ -200,6 +207,7 @@ export function saveSession(session) {
           ids: session.qs.map((q) => q.id),
           index: session.index,
           score: session.score,
+          outcomes: session.outcomes,
           answered: session.answered,
           complete: session.complete,
           correct: session.correct,

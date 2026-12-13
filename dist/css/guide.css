@@ -44,14 +44,22 @@
 }
 
 .guide-intro {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 28px;
   padding: clamp(18px, 3vw, 34px);
   background: #fff7df;
   border-color: #d6b975;
+}
+
+.guide-intro:has(.guide-host) {
+  display: grid;
+  grid-template-columns: clamp(72px, 9vw, 106px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.guide-host {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
 }
 
 .guide-intro p,
@@ -184,6 +192,13 @@
 }
 
 @media (max-width: 850px) {
+  .guide-intro:has(.guide-host) {
+    grid-template-columns: clamp(56px, 17vw, 88px) minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .visual-guide .guide-play { grid-column: 1 / -1; }
+
   .visual-guide {
     gap: 16px;
   }

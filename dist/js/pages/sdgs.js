@@ -1,3 +1,5 @@
+import { pixelIcon } from "../components/pixel-art.js?v=20261212";
+
 // SDGs page: why this site exists and how each feature maps to SDG 3 and SDG 4.
 // Opened from the cover's SDG link, so it starts with the SDG content itself.
 export function sdgsPage() {
@@ -5,16 +7,17 @@ export function sdgsPage() {
     <div class="guide-intro">
       <div>
         <h1 id="sdgs-title">我們和 SDGs</h1>
-        <p>SDGs 是聯合國在 2015 年提出的 17 項「永續發展目標」，希望在 2030 年以前，讓每個人都過得更健康、更有保障。金庫防爆特攻隊對應其中兩項：<strong>SDG 3 健康與福祉</strong>、<strong>SDG 4 優質教育</strong>。</p>
+        <p>SDGs 是聯合國的「永續發展目標」。這個遊戲讓長輩在安全的情境中練習查證，支持<strong>健康與福祉</strong>和<strong>優質教育</strong>。</p>
       </div>
+      <img class="sdgs-host" src="assets/home-mascot-bear.webp" width="384" height="384" alt="">
     </div>
 
     <section class="guide-section sdgs-why" aria-labelledby="sdgs-why-title">
       <h2 id="sdgs-why-title">為什麼長輩需要防詐練習？</h2>
       <ul class="sdgs-why-list" role="list">
-        <li><strong>容易被盯上</strong><span>詐騙集團常利用長輩對親友的信任、對手機操作不熟悉，以及怕麻煩家人的心理。</span></li>
-        <li><strong>傷錢也傷心</strong><span>被騙不只失去積蓄，還常帶來自責和焦慮，甚至不敢告訴家人。</span></li>
-        <li><strong>聽過不等於認得</strong><span>宣導聽完容易忘；先在安全的地方「被騙一次」，真的遇到時比較認得出來。</span></li>
+        <li>${pixelIcon("phone")}<strong>辨認假親友</strong><span>有人自稱是家人，急著要錢。遊戲讓你練習先停下來，確認對方是誰。</span></li>
+        <li>${pixelIcon("coin")}<strong>放心練習</strong><span>遊戲用的是練習金。選錯了可以看解說，再試一次。</span></li>
+        <li>${pixelIcon("magnifier")}<strong>記住線索</strong><span>從訊息和購物網頁裡找出破綻，隔幾天再複習一次。</span></li>
       </ul>
     </section>
 

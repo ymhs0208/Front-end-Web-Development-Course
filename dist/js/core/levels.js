@@ -184,7 +184,7 @@ export function recordLevelMiss(themeId, level, moneyAfter) {
 
 // Grade by money kept: every wrong answer costs one penalty.
 export function gradeFor(money, startMoney) {
-  if (money <= 0) return { key: "broke", label: "破產", title: "錢被騙光了", note: "再練一次，把錢守住！" };
+  if (money <= 0) return { key: "broke", label: "破產", title: "練習金用完了", note: "再練一次，把錢守住！" };
   const lost = Math.round((startMoney - money) / WRONG_ANSWER_PENALTY);
   if (lost <= 0) return { key: "gold", label: "金錢包", title: "守財高手", note: "一塊錢都沒被騙走！" };
   if (lost === 1) return { key: "silver", label: "銀錢包", title: "防詐好手", note: "只被騙走一次。" };

@@ -1,0 +1,785 @@
+/* Cards and controls on the map, progress, review and instruction screens. */
+body.pixel-theme :is(.levels-page, .results-dashboard, .visual-guide, .practice-screen) {
+  --panel-edge: #12254d;
+  --panel-shadow: 0 5px 0 #11244b;
+  --sky: #b4deff;
+  --dot: radial-gradient(#fff8 1.5px,transparent 1.9px) 0 0 / 14px 14px;
+}
+body.pixel-theme .results-dashboard,
+body.pixel-theme .visual-guide {
+  gap: clamp(18px, 2vw, 26px);
+  padding-block: 0 14px;
+  grid-template-columns: minmax(0,1fr);
+}
+body.pixel-theme :is(.results-dashboard .results-summary, .visual-guide .guide-intro, .levels-page .levels-head) {
+  background: linear-gradient(100deg, #fffaf0 43%, #fffaf008 90%), var(--dot), var(--sky);
+  border: 3px solid var(--panel-edge);
+  border-radius: 17px;
+  box-shadow: var(--panel-shadow);
+  padding: clamp(13px, 2.2vw, 26px);
+  color: var(--px-ink);
+}
+body.pixel-theme :is(.results-dashboard .results-summary, .visual-guide .guide-intro, .levels-page .levels-head) h1 {
+  margin: 0;
+  color: var(--px-ink);
+  font-size: calc(clamp(29px, 3.6vw, 44px) * var(--fs, 1));
+  line-height: 1.22;
+  text-wrap: balance;
+}
+body.pixel-theme :is(.visual-guide, .results-dashboard, .levels-page) :is(button, a, summary):focus-visible {
+  outline: 4px solid #1748cf;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #fff;
+}
+body.pixel-theme :is(.guide-host, .review-host, .sdgs-host, .levels-theme-illustration) {
+  max-width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 0 #10214435);
+}
+
+/* The topic picker and the level map share a palette and a single path forward. */
+body.pixel-theme .practice-screen .ios-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+body.pixel-theme .practice-screen .practice-wallet {
+  width: auto;
+  place-self: center stretch;
+  gap: 2px 20px;
+  padding: 9px 13px;
+}
+body.pixel-theme .levels-head[data-theme="line"] { --sky: #91dfbf; }
+body.pixel-theme .levels-head[data-theme="shop"] { --sky: #ffd085; }
+body.pixel-theme .levels-head .levels-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  color: #2d466c;
+  margin-bottom: 5px;
+}
+.levels-kicker svg { width: 1.4em; height: 1.4em; }
+body.pixel-theme .levels-head .levels-sub { margin-top: 7px; }
+body.pixel-theme .levels-head .level-start-next {
+  background: linear-gradient(#ffe986, #ffce33);
+  box-shadow: inset 0 -4px #ec9c26, var(--px-shadow-sm);
+  min-height: 62px;
+  margin: 0 0 4px;
+}
+body.pixel-theme .levels-head .level-wallet {
+  border: 2px solid #7c92ad;
+  border-radius: 10px;
+  background: #fffef7;
+  align-items: center;
+}
+body.pixel-theme .level-board .level-node .level-card {
+  width: 100%;
+  text-align: start;
+  margin: 0;
+  padding: 0;
+  border-radius: 12px;
+}
+body.pixel-theme .level-board .level-node.is-open .level-card {
+  background: #fff9e3;
+  box-shadow: inset 0 0 0 2px #f3bf3a, 0 4px #111e41;
+  border: 2px solid #ffd25a;
+  color: var(--px-ink);
+}
+body.pixel-theme .level-node.is-open .level-card-action { box-shadow: 0 3px #855415; }
+body.pixel-theme .level-board .level-node.is-cleared .level-card { background: #e2faed; }
+body.pixel-theme .level-board .level-node.is-locked .level-card { background: #e4ebfa; border-color: #8599c5; }
+body.pixel-theme .level-board .level-title { line-height: 1.35; }
+body.pixel-theme .level-board .level-board-meter { width: 85px; gap: 6px; }
+body.pixel-theme .level-board .level-board-meter span { height: 13px; }
+body.pixel-theme .levels-page :is(.level-banner, .level-result) {
+  border: var(--px-border);
+  border-radius: 14px;
+  box-shadow: var(--px-shadow-sm);
+}
+@media (min-width: 860px) {
+  body.pixel-theme .levels-page .levels-head {
+    grid-template-columns: minmax(0, 1fr) clamp(155px, 16vw, 198px) minmax(235px, 29%);
+    gap: 16px;
+  }
+  .levels-head .levels-copy { grid-column: 1; grid-row: 1 / 3; }
+  body.pixel-theme .levels-head .levels-theme-illustration { grid-area: 1 / 2 / 3 / 3; }
+  body.pixel-theme .levels-head .level-start-next { grid-area: 1 / 3; align-self: end; }
+  body.pixel-theme .levels-head .level-wallet {
+    grid-area: 2 / 3;
+    align-self: start;
+    justify-content: center;
+  }
+  body.pixel-theme .levels-head:not(:has(.level-start-next)) .level-wallet {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+}
+@media (max-width: 760px) {
+  body.pixel-theme .practice-screen .ios-title { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 600px) {
+  body.pixel-theme .levels-page .levels-head {
+    grid-template-columns: minmax(0, 1fr) clamp(64px, 22vw, 104px);
+    padding: 11px;
+    gap: 5px 8px;
+  }
+  body.pixel-theme .levels-page .levels-head h1 {
+    font-size: calc(clamp(23px, 6.55vw, 29px) * var(--fs, 1));
+    margin-bottom: 4px;
+  }
+  body.pixel-theme .levels-page .levels-phrase { white-space: normal; }
+  body.pixel-theme .levels-head .levels-kicker { margin: 0; }
+  body.pixel-theme .level-board .level-title { font-size: var(--ui-copy-size); }
+  body.pixel-theme .levels-head .level-wallet { gap: 5px 8px; }
+  body.pixel-theme .levels-head .level-wallet strong { font-size: calc(21px * var(--fs, 1)); }
+}
+
+/* Show what was practised separately from the number of levels cleared. */
+body.pixel-theme .game-results .results-title .results-practiced {
+  margin-top: 9px;
+  font-size: var(--ui-copy-size);
+  line-height: 1.45;
+}
+body.pixel-theme .game-results .results-meter p {
+  font-size: var(--ui-label-size);
+  gap: 4px;
+  align-items: center;
+}
+body.pixel-theme .game-results .results-meter strong { font-size: 1.35em; white-space: nowrap; }
+body.pixel-theme .game-results .results-quick-actions .score-go {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  text-align: start;
+  background: #fff3d5;
+}
+body.pixel-theme .game-results .results-quick-actions a.score-go { background: #d7f6ec; }
+.results-quick-actions .score-go .pixel-icon { width: 35px; height: 35px; }
+.results-quick-actions .score-go small {
+  font-size: var(--ui-label-size);
+  font-weight: 800;
+  margin-inline-start: 6px;
+  white-space: nowrap;
+  display: inline-block;
+  color: #36496c;
+}
+body.pixel-theme .game-results .results-quick-actions .score-go > span:not([aria-hidden]) {
+  font-size: calc(23px * var(--fs,1));
+  line-height: 1.4;
+}
+@media (max-width: 760px) {
+  body.pixel-theme .game-results .results-quick-actions {
+    grid-template-columns: minmax(0,1fr);
+    gap: 12px;
+  }
+  body.pixel-theme .game-results .results-quick-actions .score-go { gap: 8px; padding: 9px 12px; }
+}
+body.pixel-theme .results-dashboard .results-rules,
+body.pixel-theme .visual-guide .guide-speech {
+  border: 3px solid var(--panel-edge);
+  box-shadow: var(--px-shadow-sm);
+  border-radius: 13px;
+  background: #fffaf0;
+  overflow: visible;
+}
+body.pixel-theme :is(.results-dashboard .results-rules, .visual-guide .guide-speech) > summary {
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: calc(22px * var(--fs, 1));
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--px-ink);
+}
+body.pixel-theme :is(.results-dashboard .results-rules, .visual-guide .guide-speech)[open] > summary {
+  background: #dceaff;
+  border-bottom: 2px solid var(--panel-edge);
+  border-radius: 10px 10px 0 0;
+}
+
+/* Review queue: one action for the round, two clearly labelled groups below. */
+body.pixel-theme .review-page .review-overview {
+  --sky: #99e3ce;
+  grid-template-areas: "title host" "intro host" "play host";
+  grid-template-columns: minmax(0, 1fr) clamp(160px, 21%, 224px);
+  gap: 10px 22px;
+}
+.review-overview h1 { grid-area: title; }
+.review-host { grid-area: host; width: 100%; align-self: center; }
+body.pixel-theme .review-page .review-overview .mistake-count {
+  grid-area: intro;
+  display: block;
+  color: #314264;
+  font-size: var(--ui-copy-size);
+  line-height: 1.5;
+}
+body.pixel-theme .review-page .review-overview .score-go {
+  grid-area: play;
+  width: min(100%, 460px);
+  padding: 10px 18px;
+  background: linear-gradient(#ffe986, #ffce33);
+  box-shadow: inset 0 -4px #ec9c26, var(--px-shadow-sm);
+  border: var(--px-border);
+  border-radius: 12px;
+  font-size: calc(25px * var(--fs,1));
+  line-height: 1.3;
+}
+.review-overview .results-review small { display: block; font-size: var(--ui-label-size); }
+.review-group > h2 { margin: 0 0 14px; color: white; font-size: calc(26px * var(--fs,1)); }
+.review-group > h2 span { font-size: var(--ui-copy-size); color: #ffdf71; margin-left: .45em; }
+.review-intro, .review-group .mistake-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 300px),1fr));
+  align-items: stretch;
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.review-intro li, body.pixel-theme .review-page .review-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  border: var(--px-border);
+  border-radius: 13px;
+  background: #fffaf0;
+  box-shadow: var(--px-shadow-sm);
+  padding: clamp(14px, 2vw, 20px);
+  font-size: var(--ui-copy-size);
+  color: var(--px-ink);
+}
+.review-intro li { grid-template-columns: auto 1fr; align-items: center; }
+.review-intro li .pixel-icon { width: 44px; height: 44px; }
+.review-intro strong { font-size: 1.15em; font-weight: 900; }
+.review-intro p { grid-column: 1 / -1; margin: 0; }
+.review-intro li:nth-child(2) { background: #ffedc3; }
+.review-intro li:nth-child(3) { background: #dff8eb; }
+body.pixel-theme .review-page .review-card.is-due { border-color: #ffc84b; }
+body.pixel-theme .review-page .review-card h3 {
+  margin: 0;
+  color: var(--px-ink);
+  font-size: calc(23px * var(--fs,1));
+  line-height: 1.4;
+}
+body.pixel-theme .review-page .review-card > p:is(.review-card-topic,.review-card-status) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--ui-label-size);
+  line-height: 1.4;
+  color: #263b66;
+}
+.review-card .pixel-icon { width: 28px; height: 28px; flex: none; }
+body.pixel-theme .review-page .review-card > p.review-card-status strong { color: #175735; }
+body.pixel-theme .review-page .review-card.is-due > p.review-card-status strong { color: #754209; }
+body.pixel-theme .review-page .review-card > p.review-card-safe {
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: #e6efff;
+  font-size: var(--ui-copy-size);
+  line-height: 1.5;
+}
+body.pixel-theme .review-page .review-card > p.review-card-safe strong { display: block; color: #173f87; }
+@media (max-width: 650px) {
+  body.pixel-theme .review-page .review-overview {
+    grid-template-areas: "title host" "intro intro" "play play";
+    grid-template-columns: minmax(0,1fr) clamp(68px,21vw,95px);
+    gap: 10px;
+  }
+  body.pixel-theme .review-page .review-overview .score-go { width: 100%; }
+}
+
+
+body.pixel-theme .level-board .level-node.is-open .level-card-action {
+  grid-row: auto;
+  margin-bottom: 13px;
+}
+body.pixel-theme .level-board .level-title { text-wrap: pretty; }
+
+/* The tutorial provides a short, playable rehearsal before the longer reading. */
+body.pixel-theme .visual-guide .guide-intro { --sky: #ffdd8c; }
+body.pixel-theme .visual-guide .guide-play {
+  background: linear-gradient(#ffed96,#ffd24c);
+  border: var(--px-border);
+  border-radius: 12px;
+  box-shadow: inset 0 -4px #eca83c, var(--px-shadow-sm);
+}
+body.pixel-theme .visual-guide .demo-panel {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-areas: "progress progress" "heading read" "message message" "actions actions";
+  align-items: center;
+  gap: 15px;
+  background: #fffaf0;
+  padding: clamp(14px,2.1vw,24px);
+}
+.demo-progress { grid-area: progress; display: flex; gap: 8px; }
+.demo-progress i {
+  flex: 1;
+  height: 14px;
+  border: 2px solid #40557e;
+  background: #e0e8fa;
+  border-radius: 5px;
+}
+.demo-progress .lit { background: #ffd34f; box-shadow: inset 0 -3px #e49419; }
+.demo-progress[data-step="safe"] .lit { background: #54c987; box-shadow: inset 0 -3px #29935c; }
+body.pixel-theme .demo-panel .demo-caption { grid-area: heading; flex-wrap: nowrap; }
+.demo-panel .demo-actions { grid-area: actions; }
+body.pixel-theme .visual-guide .demo-listen {
+  grid-area: read;
+  min-height: 50px;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: var(--ui-copy-size);
+  background: #e7efff;
+  color: #193664;
+  border: 2px solid #45679d;
+  border-radius: 9px;
+}
+body.pixel-theme .demo-panel #demo-copy {
+  grid-area: message;
+  padding: 13px 18px;
+  background: #e5eeff;
+  margin: 0;
+  border-radius: 4px 14px 14px 14px;
+  border-left: 6px solid #4065b8;
+  font-weight: 700;
+  line-height: 1.45;
+  font-size: calc(23px * var(--fs, 1));
+}
+body.pixel-theme .demo-panel:has([data-step="retry"]) #demo-copy {
+  border-color: #b56117;
+  background: #fff0cc;
+}
+body.pixel-theme .demo-panel:has([data-step="safe"]) #demo-copy {
+  border-color: #197853;
+  background: #d9f7e8;
+}
+body.pixel-theme .demo-panel .demo-icon svg { width: 46px; height: auto; }
+body.pixel-theme .demo-panel .demo-icon .vault-art { font-size: 9px; }
+body.pixel-theme .demo-panel .demo-icon .vault-dial svg { width: 82%; }
+body.pixel-theme .demo-panel .demo-actions :is(button,a) {
+  font-size: calc(23px * var(--fs, 1));
+  border-radius: 11px;
+  box-shadow: 0 3px #172b51;
+  min-height: 57px;
+}
+body.pixel-theme .demo-panel .demo-actions :is(button:only-child, a) {
+  background: #ffdb5a;
+  color: var(--px-ink);
+}
+body.pixel-theme .visual-guide .guide-speech-body { padding-top: 16px; }
+body.pixel-theme .visual-guide :is(.guide-step, .guide-sdg-card, .sdgs-why-list li) {
+  border: var(--px-border);
+  border-radius: 13px;
+  box-shadow: var(--px-shadow-sm);
+  background: #fffaf0;
+  color: var(--px-ink);
+  line-height: 1.5;
+}
+body.pixel-theme .guide-step .guide-step-number {
+  background: #173668;
+  color: #ffdc55;
+  border-radius: 10px;
+}
+body.pixel-theme .visual-guide .guide-step-art { width: 76px; }
+body.pixel-theme .visual-guide .guide-step:nth-child(2),
+body.pixel-theme .sdgs-why-list li:nth-child(2) { background: #e3eeff; }
+body.pixel-theme .visual-guide .guide-step:nth-child(3),
+body.pixel-theme .sdgs-why-list li:nth-child(3) { background: #ddf6e9; }
+body.pixel-theme .sdgs-page .guide-intro {
+  --sky: #bbd5ff;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) clamp(104px,14vw,160px);
+  align-items: center;
+  gap: 14px;
+}
+body.pixel-theme .sdgs-why-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,288px),1fr));
+  gap: 14px;
+}
+body.pixel-theme .sdgs-why-list li {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.sdgs-why-list .pixel-icon { width: 40px; height: 40px; }
+.sdgs-why-list span { grid-column: 1 / -1; }
+body.pixel-theme .sdgs-page .sdgs-map {
+  gap: 0;
+  border: var(--px-border);
+  border-radius: 13px;
+  background: #fffaf0;
+  box-shadow: var(--px-shadow-sm);
+}
+body.pixel-theme .sdgs-map li { background: none; border: 0; padding: 14px; }
+body.pixel-theme .sdgs-map li + li { border-top: 2px solid #b9c6dc; border-radius: 0; }
+body.pixel-theme .sdgs-map strong { font-size: var(--ui-label-size); white-space: normal; }
+@media(max-width: 650px) {
+  body.pixel-theme .visual-guide .demo-panel {
+    gap: 11px;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "progress" "heading" "message" "read" "actions";
+  }
+  body.pixel-theme .visual-guide .demo-panel #demo-copy { padding: 10px 12px; }
+  body.pixel-theme .visual-guide .demo-caption h3 { font-size: calc(23px * var(--fs,1)); }
+  body.pixel-theme .sdgs-page .guide-intro { grid-template-columns: minmax(0,1fr) 72px; gap: 7px; }
+  .sdgs-page .guide-intro > div { display: contents; }
+  .sdgs-page .guide-intro p { grid-area: 2 / 1 / 3 / -1; }
+  body.pixel-theme .visual-guide .guide-intro h1 { font-size: calc(28px * var(--fs,1)); }
+}
+
+/* Mobile calling: keep the simulated phone, show its extra keys on demand. */
+body.pixel-theme .iphone-screen .call-tools-toggle { display: none; }
+body.pixel-theme.is-call-fullscreen .call-sim .call-sim-panel {
+  background: #fffaf0;
+  color: var(--px-ink);
+  border: 3px solid #122747;
+  box-shadow: 0 5px #101d37;
+  padding: clamp(14px,2vw,24px);
+}
+body.pixel-theme.is-call-fullscreen .call-sim .call-panel-said {
+  background: #eaf1ff;
+  border: 2px solid #8ca9d8;
+  border-radius: 14px;
+}
+body.pixel-theme.is-call-fullscreen .call-sim .call-panel-said p {
+  color: var(--px-ink);
+  line-height: 1.5;
+  font-size: calc(23px * var(--fs,1));
+}
+body.pixel-theme.is-call-fullscreen .call-panel-step { font-size: var(--ui-label-size); margin: 0 0 10px; }
+body.pixel-theme.is-call-fullscreen .call-sim button.call-choice {
+  border-radius: 12px;
+  border: 3px solid #1a3056;
+  box-shadow: 0 3px #1a3056;
+  padding: 10px 13px;
+  font-size: calc(22px * var(--fs,1));
+  min-height: 58px;
+  line-height: 1.4;
+}
+body.pixel-theme.is-call-fullscreen .call-sim .call-panel-question { margin: 13px 0 8px; font-size: calc(25px * var(--fs,1)); }
+body.pixel-theme.is-call-fullscreen .call-sim .call-voice { gap: 8px; margin-top: 12px; }
+body.pixel-theme.is-call-fullscreen .call-sim button.call-voice-button {
+  min-width: 58px;
+  min-height: 50px;
+  padding: 6px 12px;
+  font-size: var(--ui-label-size);
+  border-radius: 10px;
+}
+body.pixel-theme.is-call-fullscreen .call-sim button.call-panel-read {
+  margin: 6px 0 0;
+  font-size: var(--ui-copy-size);
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+@media (max-width: 860px) {
+  body.pixel-theme.is-call-fullscreen .call-sim .call-sim-panel {
+    padding: 12px 14px 20px;
+    border: 0;
+    box-shadow: none;
+  }
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing .call-sim-panel { padding-bottom: 12px; }
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing {
+    min-height: calc(100dvh - 68px);
+    height: auto;
+  }
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing .call-sim-phone {
+    min-height: clamp(310px,90vw,460px);
+    flex: 1 0 auto;
+    height: auto;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .iphone-caller { margin-top: 4cqw; }
+  body.is-call-fullscreen .call-sim.is-ringing .iphone-screen { gap: 8px; }
+  body.is-call-fullscreen .call-sim.is-ringing .old-iphone-glass { flex: 1 0 auto; }
+  body.is-call-fullscreen .call-sim.is-ringing .iphone-screen { min-height: clamp(310px,90vw,460px); }
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing .call-panel-lead { font-size: var(--ui-copy-size); }
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing .call-panel-note { font-size: var(--ui-label-size); }
+  body.pixel-theme.is-call-fullscreen .call-sim .iphone-screen.is-active:not(.is-keypad) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    align-items: center;
+    padding: 8px 13px 12px;
+  }
+  body.is-call-fullscreen .iphone-screen.is-active > .iphone-statusbar,
+  body.is-call-fullscreen .iphone-screen.is-active .iphone-caller:not(.is-keypad) span { display: none; }
+  body.is-call-fullscreen .iphone-screen.is-active .iphone-caller:not(.is-keypad) {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: center;
+    padding: 0;
+    justify-content: space-between;
+    margin: 0;
+  }
+  body.is-call-fullscreen .iphone-screen.is-active .iphone-caller:not(.is-keypad) strong {
+    font-size: clamp(21px,6.2vw,30px);
+    font-weight: 600;
+  }
+  body.is-call-fullscreen .iphone-screen.is-active .iphone-caller time { font-size: 19px; font-weight: 700; margin: 0; }
+  body.pixel-theme.is-call-fullscreen .iphone-screen .call-tools-toggle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-self: center;
+    width: 100%;
+    min-height: 48px;
+    gap: 8px;
+    border: 2px solid #fff;
+    border-radius: 12px;
+    background: #19263499;
+    color: #fff;
+    font-size: var(--ui-label-size);
+    font-weight: 800;
+    margin: 0;
+    padding: 6px;
+  }
+  .call-tools-toggle span::after { content: "＋"; }
+  .call-tools-toggle[aria-expanded="true"] span::after { content: "−"; }
+  .call-tools-toggle[aria-expanded="false"] + .iphone-keys { display: none; }
+  body.is-call-fullscreen .iphone-screen.is-active > .iphone-hangup {
+    grid-area: 2 / 2;
+    width: 55px;
+    height: 55px;
+    margin: 0;
+  }
+  body.is-call-fullscreen .iphone-screen.is-active > .iphone-hangup svg { width: 29px; height: 29px; }
+  body.is-call-fullscreen .iphone-screen.is-active .call-tools-toggle { grid-area: 2 / 1; }
+  body.is-call-fullscreen .iphone-screen.is-active :is(.iphone-banner,.iphone-caption-toggle,.iphone-keys) { grid-column: 1 / -1; }
+  body.is-call-fullscreen .iphone-screen.is-active .iphone-keys { margin: 7px auto; width: 100%; max-width: 450px; }
+  body.is-call-fullscreen .iphone-screen.is-active .iphone-key > span { width: min(17cqw,73px); height: min(17cqw,73px); }
+  body.is-call-fullscreen .iphone-screen.is-active .iphone-key svg { width: min(8cqw,36px); height: min(8cqw,36px); }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-panel-said { padding: 10px 12px; }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-voice > span:first-child { display: none; }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-voice { display: flex; flex-wrap: wrap; }
+  body.pixel-theme.is-call-fullscreen .call-sim button.call-voice-button { padding: 5px 7px; margin: 0; flex-grow: 1; }
+  body.pixel-theme.is-call-fullscreen .call-sim button.call-choice { padding: 9px 10px; gap: 9px; }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-choices { padding-bottom: 12px; }
+}
+
+
+/* Keep all call controls inside the available viewport, including a second ring. */
+@media (max-width: 860px) {
+  body.is-call-fullscreen .call-sim.is-ringing .old-iphone-glass {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .iphone-screen {
+    flex: 1 0 auto;
+    height: auto;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .iphone-screen .iphone-ring-actions {
+    padding: 3cqw 3cqw max(6cqw, env(safe-area-inset-bottom));
+  }
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing .call-panel-title {
+    font-size: calc(25px * var(--fs,1));
+    line-height: 1.25;
+  }
+}
+@media (max-width: 520px) {
+  body.pixel-theme.is-call-fullscreen .exercise-hud .branch-money {
+    display: flex;
+    width: auto;
+    gap: 6px;
+    padding: 6px 7px;
+  }
+  body.pixel-theme.is-call-fullscreen .exercise-hud .branch-money-icon { display: none; }
+  body.pixel-theme.is-call-fullscreen .exercise-hud .branch-money-value {
+    padding: 4px 6px;
+    font-size: clamp(21px,6vw,26px);
+  }
+  body.pixel-theme.is-call-fullscreen .exercise-hud .branch-money-label { font-size: 18px; }
+  body.pixel-theme.is-call-fullscreen .site-header #navBack { padding: 5px 10px; }
+  body.pixel-theme.is-call-fullscreen .exercise-hud { top: 7px; right: 9px; }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-panel-step { font-size: 18px; }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-voice { gap: 6px; }
+}
+@media (max-width: 370px) {
+  body.pixel-theme.is-call-fullscreen .site-header #navBack { padding-inline: 7px; min-width: 0; }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-voice { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-voice .is-replay { grid-column: 1 / -1; width: 100%; }
+  body.pixel-theme .site-header .site-header-inner { padding-inline: 7px; gap: 5px; }
+}
+
+/* Recap the call without rendering a second, inactive dial pad. */
+body.pixel-theme .exercise-shell .call-sim.is-ended {
+  display: block;
+  padding: 0;
+  margin: 0;
+}
+body.pixel-theme .exercise-shell .call-sim.is-ended .call-sim-panel {
+  width: 100%;
+  padding: clamp(12px,2.5vw,24px);
+  margin: 0;
+}
+body.pixel-theme .exercise-shell .call-log {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 12px;
+  border-top: 2px solid #bdcce6;
+  color: #263e69;
+  background: #eaf1ff;
+  margin: 0;
+  padding: 10px;
+  font-size: var(--ui-label-size);
+  font-weight: 800;
+  line-height: 1.4;
+}
+.call-log .pixel-icon { width: 24px; height: 24px; }
+
+/* The shop's two-step task stays visually separate from the simulated product listing. */
+body.pixel-theme .exercise-shell .shop-task {
+  background: #e7efff;
+  padding: clamp(11px,1.6vw,18px);
+  border: 0;
+  border-bottom: 2px solid #93a9d0;
+  border-radius: 0;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+body.pixel-theme .exercise-shell .shop-steps {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 7px;
+  width: 100%;
+}
+body.pixel-theme .exercise-shell .shop-steps li {
+  justify-content: center;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 2px solid #99a9c6;
+  line-height: 1.35;
+  font-size: var(--ui-label-size);
+  font-weight: 800;
+}
+body.pixel-theme .exercise-shell .shop-steps li[aria-current] {
+  background: #173465;
+  border-color: #173465;
+  color: #fff;
+}
+body.pixel-theme .exercise-shell .shop-steps li[aria-current] span { color: #ffde65; }
+body.pixel-theme .exercise-shell .shop-task [data-shop-speech] p {
+  line-height: 1.4;
+  font-size: var(--ui-copy-size);
+}
+body.pixel-theme .exercise-shell .shop-task-progress { flex-wrap: wrap; }
+body.pixel-theme .exercise-shell .shop-counter-meter i { width: 21px; height: 12px; }
+body.pixel-theme .exercise-shell .shop-task-actions,
+body.pixel-theme .exercise-shell .shop-actions { gap: 10px; }
+body.pixel-theme .exercise-shell :is(.shop-utility,.shop-decide,.shop-read) {
+  min-height: 52px;
+  padding: 7px 10px;
+  line-height: 1.35;
+  font-size: var(--ui-copy-size);
+  border-radius: 10px;
+  border: 2px solid #243b68;
+  box-shadow: 0 3px #243b68;
+}
+body.pixel-theme .exercise-shell .shop-read { font-size: var(--ui-label-size); }
+body.pixel-theme .exercise-shell .shop-decide:disabled {
+  background: #dde3ee;
+  color: #49566d;
+  border-color: #9aa9bf;
+  opacity: 1;
+  box-shadow: none;
+}
+body.pixel-theme .exercise-shell .shop-fiction-note {
+  border: none;
+  border-radius: 0;
+  font-size: var(--ui-label-size);
+  background: #fffaf0;
+  margin: 0;
+  padding: 0 12px 10px;
+}
+body.pixel-theme .exercise-shell .shop-choices { gap: 13px; padding-inline: 10px; }
+body.pixel-theme .exercise-shell .shop-choice {
+  border: var(--px-border);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 68px;
+  line-height: 1.45;
+  box-shadow: 0 3px #1a3056;
+}
+body.pixel-theme .exercise-shell .shop-actions { margin: 13px 10px 18px; }
+body.pixel-theme .exercise-shell .shop-tip-pop {
+  border: var(--px-border);
+  border-radius: 14px;
+  box-shadow: 0 5px #14234a, 0 0 0 4px #fff9;
+}
+@media (min-width: 840px) {
+  body.pixel-theme .exercise-shell .shop-task:has(.shop-task-progress) {
+    grid-template-columns: minmax(0,1fr) minmax(295px, 37%);
+    grid-template-areas: "steps score" "task actions";
+    align-items: center;
+    gap: 12px 22px;
+  }
+  .shop-task .shop-task-progress { grid-area: score; }
+  .shop-task .shop-task-actions { grid-area: actions; }
+  .shop-task:has(.shop-task-progress) .shop-steps { grid-area: steps; }
+  .shop-task:has(.shop-task-progress) [data-shop-speech] { grid-area: task; }
+}
+@media (max-width: 400px) {
+  body.pixel-theme .exercise-shell .shop-task-progress { gap: 6px; }
+  body.pixel-theme .exercise-shell .shop-counter-meter i { width: 17px; }
+  body.pixel-theme .exercise-shell .shop-read { padding-inline: 7px; }
+}
+body.pixel-theme .exercise-shell .line-chat-question .line-chat-app-header { background: #effaf6; }
+body.pixel-theme .exercise-shell .line-chat-question .line-sim-contact :is(strong,small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.pixel-theme .exercise-shell .line-chat-question .line-sim-contact strong { font-size: var(--ui-copy-size); }
+body.pixel-theme .exercise-shell .line-chat-question .line-sim-contact small,
+body.pixel-theme .exercise-shell .line-chat-question .line-chat-link-preview small {
+  font-size: var(--ui-label-size);
+  line-height: 1.4;
+  color: #3a4f68;
+}
+body.pixel-theme .exercise-shell .line-chat-question .line-chat-link-preview small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.pixel-theme .exercise-shell .line-chat-question .line-chat-composer-choice { background: #fffaf0; }
+body.pixel-theme .exercise-shell .line-chat-question .line-chat-read { background: #e0edff; }
+body.pixel-theme .exercise-shell .line-chat-question .line-chat-choice-button { border-radius: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .demo-progress .lit { animation: stage-progress 380ms ease-out; }
+  .call-tools-toggle[aria-expanded=true] + .iphone-keys,
+  .shop-tip-pop .shop-tip-mark { animation: stage-arrival 300ms ease-out; }
+  @keyframes stage-progress {
+    from { transform: scaleX(.35); transform-origin: left; }
+    to { transform: scaleX(1); transform-origin: left; }
+  }
+  @keyframes stage-arrival {
+    from { opacity: .8; translate: 0 -5px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+
+
+body.pixel-theme .guide-sdg .guide-sdg-more {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin-top: 14px;
+  padding: 9px 16px;
+  border: var(--px-border);
+  box-shadow: var(--px-shadow-sm);
+  border-radius: 11px;
+  color: var(--px-ink);
+  background: #ffdf72;
+  text-decoration: none;
+  line-height: 1.4;
+}
+body.pixel-theme .guide-sdg .guide-sdg-more span { font-size: 1.4em; }
+body.pixel-theme .review-page .review-rules { margin-top: 0; }

@@ -2,8 +2,9 @@ import { renderWalletReminder } from "../components/wallet-reminder.js?v=2026121
 import { levelRetryLabel } from "../components/level-retry.js";
 import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
 import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
+import { completionCard } from "../components/completion.js?v=welcome-wallet";
+import { pageNarration } from "./page-narration.js?v=20261212b";
 import { $ } from "../core/dom.js?v=20261212";
-import { formatMoney } from "../core/money.js?v=welcome-wallet";
 import {
   allFlagsFound,
   createShopSession,
@@ -44,7 +45,7 @@ function storeSession(session) {
   }
 }
 const questionFor = (session) => bank.find((q) => q.id === session.ids[session.index]);
-const findInstruction = "點一下你覺得可疑的地方。";
+const findInstruction = "點出下方可疑的地方，找到 1 處就能答題。";
 
 function spotState(session, id, spot) {
   if (session.found.includes(id)) return { cls: "is-flag", badge: "⚠ 可疑" };
@@ -141,7 +142,7 @@ function shopReadButton() {
 function renderFindActions(done, found = 1) {
   const decideButton = found
     ? '<button type="button" class="primary shop-decide" data-shop-action="decide">去答題 <span aria-hidden="true">→</span></button>'
-    : '<button type="button" class="primary shop-decide" data-shop-action="decide" disabled>先找到 1 個可疑處</button>';
+    : '<button type="button" class="primary shop-decide" data-shop-action="decide" disabled>去答題 <span aria-hidden="true">→</span></button>';
   return `${done ? "" : '<button type="button" class="shop-utility" data-shop-action="hint">給我提示</button>'}
     ${decideButton}`;
 }
@@ -168,7 +169,7 @@ function renderFind(session, question, scene) {
     <div class="shop-task-actions">${renderFindActions(done, found)}</div>
   </section>
   ${renderFeedback(session, scene)}
-  <p class="shop-fiction-note">練習畫面：「${escapeHtml(shopPlatforms[scene.platform]?.name || "")}」是虛構的購物平台，網址無法連線，和任何真實購物網站無關。</p>
+  <p class="shop-fiction-note">「${escapeHtml(shopPlatforms[scene.platform]?.name || "")}」是模擬商店，不能下單或付款。</p>
   ${renderScene(scene, session)}
   <div class="shop-actions shop-actions-bottom" role="group" aria-label="找線索操作">${renderFindActions(done, found)}</div>`;
 }
@@ -211,7 +212,8 @@ function renderModal(session, question) {
   return renderWalletReminder({
     type: "shop",
     title: empty ? "練習金用完了" : "這次答錯了",
-    returnLabel: empty ? session.level ? "返回關卡地圖" : "結束本次練習" : undefined,
+    restartTheme: empty && Boolean(session.level),
+    returnLabel: empty ? "結束本次練習" : undefined,
     loss: session.lastMoneyLoss,
     balance: session.money,
     reason: wrongReason(session, question),
@@ -247,10 +249,11 @@ function renderResult(session, question, scene, position = {}) {
     : `<button class="primary" type="button" data-shop-action="next">${nextLabel} <span aria-hidden="true">→</span></button>`;
   const content = {
     correct: session.correct,
+    reason: wrongReason(session, question),
     safety: question.options[question.answer],
     next,
     session,
-    readButton: '<button class="secondary answer-summary-read" type="button" data-shop-action="read">唸解說給我聽</button>',
+    readButton: '<button class="secondary answer-summary-read" type="button" data-read data-idle-label="唸解說給我聽" data-shop-action="read">唸解說給我聽</button>',
   };
   const details = `${renderAnswerDetails(`<p>${escapeHtml(question.explain)}</p>`)}
     ${renderAnswerDetails(renderOptionReview(session, question), "每個選項解析")}
@@ -264,15 +267,18 @@ function renderResult(session, question, scene, position = {}) {
 }
 
 function renderComplete(session) {
-  const rows = session.results.map((result, index) =>
-    `<li><span>第 ${index + 1} 題</span><strong>${result.correct ? "✓ 答對" : "再練練"}</strong></li>`,
-  ).join("");
-  return `<div class="quiz-content center result-page completion-card shop-complete" data-shop-speech><h1 tabindex="-1">完成了，真棒！</h1><p>錢包還有 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></p><ul class="shop-summary">${rows}</ul><div class="answer-actions"><button class="primary" type="button" data-shop-action="finish">看獎勵 <span aria-hidden="true">→</span></button><button class="secondary" type="button" data-shop-action="restart">再玩一次</button></div></div>`;
+  const outcomes = session.results.map(result => result.correct);
+  return completionCard({
+    qs: session.ids.map(id => bank.find(question => question.id === id)),
+    score: outcomes.filter(Boolean).length,
+    outcomes,
+    money: getWalletBalance(),
+  }, { shop: true });
 }
 
 function speechFor(session) {
   if (!session) return "";
-  if (session.complete) return `完成了，真棒！錢包還有新台幣${getWalletBalance()}元。`;
+  if (session.complete) return pageNarration("#shop", $("#shopBody"));
   const question = questionFor(session);
   const scene = currentScene(session);
   if (session.stage === "find") {
@@ -322,7 +328,7 @@ export function createShopController() {
     document.title = "假購物網站找碴｜金庫防爆特攻隊";
     const wallet = renderMoneyBar(session, "quiz-money");
     const header = `${wallet}<div class="quiz-top"><span>${types.shop.name}</span><span>${session.complete ? "練習結果" : session.level ? `第 ${session.level} 關` : `第 ${session.index + 1} / ${session.ids.length} 題`}</span></div>`;
-    if (session.complete) body.innerHTML = `${header}${renderComplete(session)}`;
+    if (session.complete) body.innerHTML = renderComplete(session);
     else {
       const question = questionFor(session);
       const scene = currentScene(session);
@@ -433,7 +439,6 @@ export function createShopController() {
       save();
       render({ speak: false, focus: ".shop-result h1" });
     } else if (name === "next" && session.level && session.stage === "result" && !session.modalOpen && session.correct === false) {
-      toast(`再試一次第 ${session.level} 關，答對才能過關。`);
       startLevel(session.level, { replay: session.replay === true });
     } else if (name === "next" && session.level && session.stage === "result" && !session.modalOpen) {
       if (session.replay) noteLevelReplay("shop", session.level);

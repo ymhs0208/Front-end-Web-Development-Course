@@ -1,5 +1,5 @@
 import { escapeHtml } from "../core/dom.js?v=20261212";
-import { renderAnswerDetails, renderAnswerPoster, renderSuccessResult, renderWrongVerdict } from "../components/answer-summary.js?v=20261212c";
+import { renderAnswerDetails, renderAnswerHeader, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
 import { types } from "../data/questions.js?v=20261212";
 
 export { escapeHtml };
@@ -99,7 +99,7 @@ function renderSceneCard(question) {
 }
 
 function renderFakeSite() {
-  return `<section class="line-chat-fake-site" aria-labelledby="fake-site-title"><div class="line-chat-fake-address"><span aria-hidden="true">🔒</span><span>pet-vote-gift.example</span><small>模擬網站</small></div><div class="line-chat-fake-content"><h2 id="fake-site-title">你被騙了！！</h2><p>這個仿冒投票網站會以「幫陌生人投票」為由，要求你輸入手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要在這裡填任何資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>`;
+  return `<section class="line-chat-fake-site" aria-labelledby="fake-site-title"><div class="line-chat-fake-address"><span aria-hidden="true">🔒</span><span>pet-vote-gift.example</span><small>模擬網站</small></div><div class="line-chat-fake-content"><h2 id="fake-site-title">這是詐騙演練</h2><p>這個仿冒投票網站會以「幫陌生人投票」為由，要求你輸入手機號碼和簡訊驗證碼，藉此盜取 LINE 帳號。</p><strong>不要輸入驗證碼，也不要在這裡填任何資料。</strong><button class="primary" type="button" data-scene-action="submit-phishing">我知道了，查看解析</button></div></section>`;
 }
 
 function renderJobMenuToggle(stage, compact = false) {
@@ -116,7 +116,7 @@ function renderJobPaymentCheckout() {
 }
 
 function renderJobPaymentWarning() {
-  return `<section class="line-chat-job-stage line-job-payment-warning" aria-label="模擬付款安全提醒"><div class="line-job-pay-header"><span aria-hidden="true">‹</span><strong>付款確認</strong></div><div class="line-chat-fake-content"><span class="line-chat-fake-label">剛才按下的是模擬付款</span><h2>你被騙了！！</h2><p>要求求職者先付保證金，或交出存摺、提款卡，都是重大警訊。交出帳戶工具可能被利用收受詐騙款項。</p><div class="line-job-warning-tip"><b>安全做法</b><span>拒絕付款，不提供金融資料；退出頁面，再回聊天室選單按「封鎖」。</span></div><button class="primary" type="button" data-scene-action="refuse-job-payment">我知道了，拒付並回聊天室封鎖</button></div></section>`;
+  return `<section class="line-chat-job-stage line-job-payment-warning" aria-label="模擬付款安全提醒"><div class="line-job-pay-header"><span aria-hidden="true">‹</span><strong>付款確認</strong></div><div class="line-chat-fake-content"><span class="line-chat-fake-label">剛才按下的是模擬付款</span><h2>這是詐騙演練</h2><p>要求求職者先付保證金，或交出存摺、提款卡，都是重大警訊。交出帳戶工具可能被利用收受詐騙款項。</p><div class="line-job-warning-tip"><b>安全做法</b><span>拒絕付款，不提供金融資料；退出頁面，再回聊天室選單按「封鎖」。</span></div><button class="primary" type="button" data-scene-action="refuse-job-payment">我知道了，拒付並回聊天室封鎖</button></div></section>`;
 }
 
 export function renderJobOfferStage(stage, { showMenuButton = false, notice = "", contact = null, notificationsMuted = false } = {}) {
@@ -196,14 +196,25 @@ function renderMissedCallNotice(attempt) {
 export function renderSupportCallResult(question, session) {
   const isSafe = session.correct === true;
   const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
-  if (!isSafe)
-    return `<section class="support-call-result is-risk wrong-answer-explanation" aria-labelledby="support-call-wrong-title">${renderWrongVerdict()}<h2 id="support-call-wrong-title">為什麼錯</h2><p>${escapeHtml(question.explain)}</p>${renderAnswerPoster()}<button class="primary support-call-result-next" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button></section>`;
+  const safety = "拒接可疑來電。已接通就立即掛斷，別分享螢幕。";
+  const next = `<button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button>`;
+  if (!isSafe) {
+    const summary = renderAnswerSummary({
+      correct: false,
+      session,
+      reason: "假客服會誘導你分享螢幕，偷看驗證碼和密碼。",
+      safety,
+      next,
+    });
+    return `${renderAnswerHeader({ topic: types.line.name, session })}
+      <section class="answer-page support-call-result is-risk wrong-answer-explanation">${summary}${renderAnswerDetails(`<p>${escapeHtml(question.explain)}</p>`)}</section>`;
+  }
   return renderSuccessResult({
     topic: types.line.name,
     session,
     pageClass: "support-call-result is-safe",
-    safety: "拒接可疑來電。已接通就立即掛斷，別分享螢幕。",
-    next: `<button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button>`,
+    safety,
+    next,
     details: renderAnswerDetails(`<p>LINE 官方客服不會來電要求你開啟螢幕共享。有疑慮時，請自行查 LINE 官方說明。</p>`),
   });
 }
@@ -260,7 +271,7 @@ export function renderSupportCallStage(stage, question = null, session = {}) {
   }
 
   if (stage === "screen-share")
-    return `<section class="support-call-warning-card" aria-label="螢幕共享詐騙警示"><span class="support-call-warning-icon" aria-hidden="true">!</span><span class="support-call-warning-kicker">螢幕共享警示</span><h2>你被騙了！！</h2><p>假客服可能趁螢幕共享時看見簡訊驗證碼、密碼和金融操作。</p><button class="support-call-warning-stop" type="button" data-scene-action="stop-screen-share">停止模擬共享，查看作答結果</button><button class="support-call-warning-hangup" type="button" data-scene-action="confirm-hangup">安全掛斷，查看正確做法</button></section>`;
+    return `<section class="support-call-warning-card" aria-label="螢幕共享詐騙警示"><span class="support-call-warning-icon" aria-hidden="true">!</span><span class="support-call-warning-kicker">螢幕共享警示</span><h2>這是詐騙演練</h2><p>假客服可能趁螢幕共享時看見簡訊驗證碼、密碼和金融操作。</p><button class="support-call-warning-stop" type="button" data-scene-action="stop-screen-share">停止模擬共享，查看作答結果</button><button class="support-call-warning-hangup" type="button" data-scene-action="confirm-hangup">安全掛斷，查看正確做法</button></section>`;
 
   if (stage === "hangup")
     return `<section class="support-call-warning-card" aria-label="已安全掛斷模擬來電"><span class="support-call-warning-icon is-safe" aria-hidden="true">✓</span><h2>已安全掛斷</h2><p>不要依照陌生來電者指示安裝軟體或分享手機畫面。</p><button class="support-call-warning-hangup" type="button" data-scene-action="confirm-hangup">查看答題結果</button></section>`;

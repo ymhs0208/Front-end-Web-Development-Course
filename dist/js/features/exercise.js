@@ -1,6 +1,7 @@
+import { mutedCalls, reducedMotion } from "./comfort.js";
 import { LEVEL_COUNT, canPlayLevel, canReplayLevel, debitWallet, getWalletBalance, levelThemes, noteLevelReplay, recordLevelMiss, recordLevelResult, refillWalletIfEmpty, resetLevels } from "../core/levels.js?v=shared-wallet";
-import { toast } from "../components/notifications.js?v=nav-3";
-import { completionCard } from "../components/completion.js?v=welcome-wallet";
+import { completionCard, completionMessage } from "../components/completion.js?v=welcome-wallet";
+import { pageNarration } from "./page-narration.js?v=20261212b";
 import { renderFocusExercise } from "./focus-reader.js?v=20261212c";
 import {
   renderBankruptcyModal,
@@ -30,7 +31,7 @@ import { restoreSession, saveSession } from "../core/session.js?v=20261212";
 import { playRecording, say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=20261212b";
 import { createEmbeddedShopController } from "./fake-shop.js?v=20261212c";
 import { levelRetryLabel } from "../components/level-retry.js";
-import { answerSummarySpeech, renderAnswerDetails, renderAnswerPoster, renderAnswerSummary, renderSuccessBadge, renderSuccessResult, renderWrongVerdict } from "../components/answer-summary.js?v=20261212c";
+import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessBadge, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
 import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
 import { recordShopResult } from "../core/store.js?v=nav-3";
 import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=nav-3";
@@ -104,6 +105,7 @@ export function createExerciseController({ refresh }) {
       (session?.interactionStage === "job-menu" && ["job-contact", "job-block-ready"].includes(session.jobMenuReturnStage));
   }
   function playJobIncomingSound() {
+    if (mutedCalls()) return;
     if (session?.qs[session.index]?.id !== "line-scam-9" || session.jobNotificationsMuted === true) return;
     const AudioConstructor = globalThis.window?.Audio || globalThis.Audio;
     if (typeof AudioConstructor !== "function") return;
@@ -112,6 +114,7 @@ export function createExerciseController({ refresh }) {
         jobArrivalAudio = new AudioConstructor(JOB_CHAT_SOUND_URL);
         jobArrivalAudio.src = JOB_CHAT_SOUND_URL;
         jobArrivalAudio.preload = "auto";
+        jobArrivalAudio.volume = 0.35;
       }
       try { jobArrivalAudio.currentTime = 0; } catch {}
       const result = jobArrivalAudio.play();
@@ -224,7 +227,7 @@ export function createExerciseController({ refresh }) {
     return renderBankruptcyModal({
       ...(isCallQuestion() ? PHONE_CALL_BANKRUPT_IMAGE : {}),
       loss: session.lastMoneyLoss,
-      returnLabel: session.level ? "返回關卡地圖" : "返回首頁",
+      restartTheme: Boolean(session.level),
     });
   }
   function wrongAnswerModal() {
@@ -307,7 +310,11 @@ export function createExerciseController({ refresh }) {
     }, duration);
   }
   function phoneAction(action, question) {
-    if (action === "phone-mute") {
+    if (action === "phone-tools") {
+      callUi.toolsOpen = !callUi.toolsOpen;
+      $(".call-tools-toggle")?.setAttribute("aria-expanded", String(callUi.toolsOpen));
+      return;
+    } else if (action === "phone-mute") {
       callUi.muted = !callUi.muted;
       showPhoneBanner(callUi.muted ? "已靜音：對方聽不到你" : "已取消靜音");
     } else if (action === "phone-speaker") {
@@ -357,17 +364,18 @@ export function createExerciseController({ refresh }) {
     const phone = $(".call-sim-phone");
     const panel = $(".call-sim-panel");
     if (!phone || typeof phone.animate !== "function") return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotion()) return;
     const current = phone.getBoundingClientRect();
     const dx = previousPhone.left - current.left;
     const dy = previousPhone.top - current.top;
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    if (Math.hypot(dx, dy) < 1 || Math.hypot(dx, dy) > 40) return;
     const timing = { duration: 320, easing: "cubic-bezier(.22,.72,.26,1)" };
     phone.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }], timing);
     if (!panel) return;
     const panelNow = panel.getBoundingClientRect();
     const px = previousPanel ? previousPanel.left - panelNow.left : 0;
     const py = previousPanel ? previousPanel.top - panelNow.top : 0;
+    if (Math.hypot(px, py) > 40) return;
     panel.animate([{ transform: `translate(${px}px, ${py}px)` }, { transform: "translate(0, 0)" }], timing);
   }
   // Speech for the call practice follows the chosen reading language (台語 has its own wording).
@@ -456,7 +464,7 @@ export function createExerciseController({ refresh }) {
     if (["call-followup", "call-followup-declined", "call-followup-missed"].includes(session.interactionStage))
       return `客服接著說：${secondLine}。${["call-followup-declined", "call-followup-missed"].includes(session.interactionStage) ? "你可以拒絕螢幕共享，或查看其他做法。" : "你可以模擬開啟螢幕共享、查看員工證，或按結束通話返回聊天室。"}`;
     if (session.interactionStage === "screen-share")
-      return "你被騙了！假客服可能看見驗證碼、密碼和金融操作。你可以停止共享查看結果，或安全掛斷。";
+      return "這是詐騙演練。假客服可能看見驗證碼、密碼和金融操作。你可以停止共享查看結果，或安全掛斷。";
     return "你已安全掛斷模擬來電。";
   }
   function syncCallClock() {
@@ -484,7 +492,7 @@ export function createExerciseController({ refresh }) {
     if (session.interactionStage === "job-payment")
       return "付款頁要求先繳一千元保證金。請選擇付款或返回聊天室。";
     if (session.interactionStage === "job-payment-warning")
-      return "你被騙了！要求求職者先繳保證金，或提供存摺、提款卡，是重大警訊。請拒付並回聊天室選單封鎖。";
+      return "這是詐騙演練。要求求職者先繳保證金，或提供存摺、提款卡，是重大警訊。請拒付並回聊天室選單封鎖。";
     if (session.interactionStage === "job-block-ready")
       return "你已拒付並退出模擬付款頁。不要交錢，也不要交出存摺或提款卡。請按聊天室右上角的選單，再從四個操作按鈕中選擇封鎖，完成練習。";
     if (session.interactionStage === "job-menu")
@@ -516,7 +524,6 @@ export function createExerciseController({ refresh }) {
       window.scrollTo(0, 0);
       if (location.hash === "#exercise" && !isCallQuestion())
         $("#main")?.focus({ preventScroll: true });
-      toast(`再試一次第 ${level} 關，答對才能過關。`);
       return;
     }
     if (session.replay) {
@@ -567,12 +574,13 @@ export function createExerciseController({ refresh }) {
     phoneRingtone.stop();
     lastBranchCallSpeech = "";
     resetCallUi();
-    if (mode === "borrow-branch") phoneRingtone.prepare();
+    if (qs[0].branchScenario) phoneRingtone.prepare();
     if (qs.some((question) => question.interaction === "support-call")) callRingtone.prepare();
     session = {
       qs,
       index: 0,
       score: 0,
+      outcomes: [],
       answered: false,
       complete: false,
       branchFlow: mode === "borrow-branch",
@@ -583,7 +591,7 @@ export function createExerciseController({ refresh }) {
       nextId: null,
       selectedAnswer: null,
       branchPath: [],
-      interactionStage: mode === "borrow-branch" ? "branch-ringing" : "chat",
+      interactionStage: qs[0].branchScenario ? "branch-ringing" : "chat",
       declineCount: 0,
       declinedCall: false,
       callStartedAt: null,
@@ -614,8 +622,15 @@ export function createExerciseController({ refresh }) {
     const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
     const top = `<div class="quiz-top"><span>${exerciseTopicName(q)}</span><span>第 ${session.index + 1} / ${session.qs.length} 題</span></div>`;
     if (!correct) {
-      const explanation = session.wrongActionReason || q.explain;
-      return `${top}<section class="quiz-content answer-page wrong-answer-explanation" aria-labelledby="wrong-answer-explanation-title">${renderWrongVerdict()}<h2 id="wrong-answer-explanation-title">為什麼錯</h2><p class="answer-explanation">${escapeHtml(explanation)}</p>${renderAnswerPoster()}<div class="answer-actions"><button class="primary" data-next>${nextLabel} <span aria-hidden="true">→</span></button></div></section>`;
+      const jobPayment = q.interaction === "job-offer" && session.interactionStage === "job-payment-warning";
+      const summary = renderAnswerSummary({
+        correct,
+        session,
+        reason: session.wrongActionReason || (jobPayment ? "對方用高薪引你先付保證金，付了可能拿不回來。" : q.trap),
+        safety: jobPayment ? "別付款，也別交出存摺或提款卡。回到聊天室封鎖對方。" : q.options[q.answer],
+        next: `<button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button>`,
+      });
+      return `${top}<section class="quiz-content answer-page wrong-answer-explanation">${summary}${renderAnswerDetails(`<p>${escapeHtml(q.explain)}</p>`)}</section>`;
     }
     const outcomeText = q.interaction === "vote-link"
       ? ""
@@ -655,6 +670,7 @@ export function createExerciseController({ refresh }) {
     const content = {
       correct: session.correct,
       session,
+      reason: "仿冒投票頁可能騙走你的簡訊驗證碼。",
       safety: "別點陌生人傳來的投票連結，也別給簡訊驗證碼。",
       next: `<button class="primary" type="button" data-next>${nextLabel} <span aria-hidden="true">→</span></button>`,
     };
@@ -751,6 +767,7 @@ export function createExerciseController({ refresh }) {
           if (type === "answer" && result && !session.answered) {
             session.answered = true;
             session.correct = result.correct;
+            session.outcomes[session.index] = result.correct;
             session.selectedAnswer = result.optionIndex;
             if (result.correct) session.score++;
             recordShopResult(result);
@@ -971,6 +988,7 @@ export function createExerciseController({ refresh }) {
     session.selectedAnswer = i;
     session.nextId = session.branchFlow ? q.next[i] ?? null : null;
     session.correct = i === q.answer;
+    session.outcomes[session.index] = session.correct;
     session.lastMoneyLoss = 0;
     session.wrongActionPending = false;
     session.wrongActionReason = wrongReason;
@@ -1001,7 +1019,7 @@ export function createExerciseController({ refresh }) {
     if (modalDismiss) modalDismiss.focus({ preventScroll: true });
     else $("#main").focus({ preventScroll: true });
     if (getState().settings.fontLevel < 2 && isJobPaymentWrongAnswer())
-      say(`錢包提醒，你的錢被騙走了。答錯扣了新台幣${moneyLoss}元。按知道了，查看解析。`);
+      say(`這次扣了${moneyLoss}元練習金。按知道了，查看解析。`);
     else if (isCallQuestion())
       say(branchStageSpeech(session));
     else if (getState().settings.fontLevel < 2 && q.id !== "line-scam-1")
@@ -1122,7 +1140,7 @@ export function createExerciseController({ refresh }) {
         refresh();
         window.scrollTo(0, 0);
         $("#main").focus({ preventScroll: true });
-        say("你完成了，真棒！");
+        say(completionMessage(session));
       }
       return;
     }
@@ -1157,12 +1175,12 @@ export function createExerciseController({ refresh }) {
         refresh();
       window.scrollTo(0, 0);
       $("#main").focus({ preventScroll: true });
-      say("你完成了，真棒！");
+      say(completionMessage(session));
     }
   }
   function renderResults() {
     session.money = getWalletBalance();
-    $("#quizBody").innerHTML = `${renderMoneyBar(session, "branch-result-money")}${completionCard(session)}`;
+    $("#quizBody").innerHTML = completionCard(session);
     playSceneMotion($("#quizBody"), "cleared");
   }
   function dismissBankruptcy() {
@@ -1277,6 +1295,9 @@ export function createExerciseController({ refresh }) {
       session.callStartedAt = Date.now();
       saveSession(session);
       renderQuestion();
+      // The second ring can require scrolling on a short screen.
+      const page = $(".exercise-page");
+      if (page) page.scrollTop = 0;
       const panel = $(".call-sim-panel");
       panel?.setAttribute("tabindex", "-1");
       panel?.focus({ preventScroll: true });
@@ -1483,6 +1504,10 @@ export function createExerciseController({ refresh }) {
       stopSpeech();
       return;
     }
+    if (session?.complete) {
+      say(pageNarration(location.hash, $("#quizBody")), true);
+      return;
+    }
     const question = session?.qs[session.index];
     if (!question) return;
     const summary = answerSummarySpeech($("#quizBody"));
@@ -1516,11 +1541,11 @@ export function createExerciseController({ refresh }) {
       const text = liveChatSpeech || (!session.answered && session.interactionStage === "hangup"
         ? "仍在通話中。按下掛斷電話，結束這通可疑來電。"
         : !session.answered && session.interactionStage === "screen-share"
-          ? "你被騙了！不要讓假客服看到驗證碼或金融操作。"
+          ? "這是詐騙演練。不要讓假客服看到驗證碼或金融操作。"
           : !session.answered && session.interactionStage === "compose"
             ? "訊息框已填入：不了謝謝。按傳送後，請封鎖陌生帳號，並自行向 LINE 官方查證。"
             : !session.answered && session.interactionStage === "fake-site"
-              ? "你被騙了！不要在可疑網站輸入手機號碼或簡訊驗證碼。"
+              ? "這是詐騙演練。不要在可疑網站輸入手機號碼或簡訊驗證碼。"
               : session.questionView === "choose" && !session.answered
           ? compactOptions[question.id]
               .map((o, i) => i + 1 + "，" + o)
@@ -1545,11 +1570,11 @@ export function createExerciseController({ refresh }) {
     else if (session.interactionStage === "hangup")
       say("仍在通話中。按下掛斷電話，結束這通可疑來電。", true);
     else if (session.interactionStage === "screen-share")
-      say("你被騙了！不要讓假客服看到驗證碼或金融操作。", true);
+      say("這是詐騙演練。不要讓假客服看到驗證碼或金融操作。", true);
     else if (session.interactionStage === "compose")
       say("訊息框已填入：不了謝謝。按傳送後，請封鎖陌生帳號，並自行向 LINE 官方查證。", true);
     else if (session.interactionStage === "fake-site")
-      say("你被騙了！不要在可疑網站輸入手機號碼或簡訊驗證碼。", true);
+      say("這是詐騙演練。不要在可疑網站輸入手機號碼或簡訊驗證碼。", true);
     else if (question.interaction === "vote-link")
       say(`${question.title}。${question.text}。看完訊息後，請按下面的「接受」或「拒絕」回覆他。`, true);
     else
@@ -1597,6 +1622,9 @@ export function createExerciseController({ refresh }) {
     if (event?.type !== "vault:text-size-changed" && size === lastViewport)
       return;
     lastViewport = size;
+    // Browser chrome can resize the viewport repeatedly. CSS sizes the open
+    // wallet, so keep its node, focus and scroll position until dismissal.
+    if ($("#quizBody .wallet-reminder-overlay")) return;
     if (["#exercise", "#explanation"].includes(location.hash) && session && !session.complete)
       render();
   }

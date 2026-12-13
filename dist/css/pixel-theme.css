@@ -1442,14 +1442,13 @@ body.pixel-theme .reset-actions .reset-confirm {
 }
 
 /* ── Phone practice: more breathing room between the phone and the panel frame ── */
-body.pixel-theme .exercise-shell:has(> .call-sim) {
+body.pixel-theme .exercise-shell:has(> .call-sim:not(.is-ended)) {
   padding: clamp(20px, 3vw, 40px) !important;
 }
 
 /* Page title + subtitle: subtitle sits under the title with the full width, so big text stays on one line. */
 body.pixel-theme .ios-title,
 body.pixel-theme[data-text-size] .ios-title {
-  display: block !important;
   text-align: left !important;
 }
 body.pixel-theme .ios-title h1 {

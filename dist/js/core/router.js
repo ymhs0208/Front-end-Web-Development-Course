@@ -9,7 +9,8 @@ import { sdgsPage } from "../pages/sdgs.js?v=20261212";
 import { stopSpeech } from "../features/accessibility.js?v=20261212b";
 import { playSceneMotion } from "../features/game-motion.js?v=clear-verdict";
 import { formatMoney } from "./money.js?v=welcome-wallet";
-import { getWalletBalance, WALLET_STORAGE_KEY } from "./levels.js?v=shared-wallet";
+import { getWalletBalance, themeForQuestion, WALLET_STORAGE_KEY } from "./levels.js?v=shared-wallet";
+import { pixelIcon } from "../components/pixel-art.js?v=20261212";
 export function createRouter(exercise, shop) {
   // The screen before the current one (used by 返回 on 使用說明 / 我的成績).
   let currentHash = location.hash || "#home";
@@ -29,8 +30,7 @@ export function createRouter(exercise, shop) {
   }
   function updateNav(key) {
     // Phones keep the reading settings folded in practice too, so the question starts higher up.
-    const narrow = window.matchMedia?.("(max-width: 760px)").matches === true;
-    const useCompactHeader = !PRACTICE_KEYS.includes(key) || narrow;
+    const useCompactHeader = !PRACTICE_KEYS.includes(key) || window.innerWidth < 1060;
     const header = document.querySelector(".site-header-inner");
     const options = header?.querySelector(".site-reading-options");
     const panel = options?.querySelector(".site-reading-panel");
@@ -46,12 +46,12 @@ export function createRouter(exercise, shop) {
     }
     document.body.classList.toggle("has-compact-header", useCompactHeader);
     const toTop = document.querySelector("#toTop");
-    if (toTop) toTop.hidden = !["rewards", "guide", "sdgs"].includes(key);
+    if (toTop) toTop.hidden = !["rewards", "guide", "sdgs", "mistakes"].includes(key);
     const back = document.querySelector("#navBack");
     if (back) {
       const target = backTarget(key);
       const footerNav = document.querySelector(".float-nav");
-      const useHeader = key === "exercise" || key === "explanation";
+      const useHeader = PRACTICE_KEYS.includes(key);
       const holder = useHeader ? header : footerNav;
       if (holder && back.parentElement !== holder) {
         if (useHeader) {
@@ -76,10 +76,25 @@ export function createRouter(exercise, shop) {
   // Move the shared wallet out of the simulated screen.
   function liftWallet(shell, hud) {
     const sync = () => {
+      if (shell.querySelector(".round-result")) {
+        hud.replaceChildren();
+        return;
+      }
       const bars = shell.querySelectorAll(".branch-money");
       if (!bars.length) return;
       syncWalletText(bars[0]);
       hud.replaceChildren(bars[0]);
+      const round = exercise.getSession();
+      if (hud.id === "exerciseHud" && round?.randomPractice && !round.complete) {
+        const path = round.qs.map((question, i) => {
+          const theme = themeForQuestion(question.id);
+          const outcome = round.outcomes[i];
+          const state = outcome === true ? "safe" : outcome === false ? "retry" : i === round.index ? "current" : "upcoming";
+          const label = outcome === true ? "答對" : outcome === false ? "待複習" : i === round.index ? "進行中" : "待練習";
+          return `<li class="is-${state}" aria-label="第 ${i + 1} 題，${theme.title}，${label}">${pixelIcon(outcome === true ? "check" : theme.icon, { size: 2 })}</li>`;
+        }).join("");
+        hud.insertAdjacentHTML("beforeend", `<div class="round-progress"><span>${round.reviewPractice ? "今日複習" : "隨機練習"} ${round.index + 1} / ${round.qs.length}</span><ol aria-label="本輪進度">${path}</ol></div>`);
+      }
       bars.forEach((bar, index) => index && bar.remove());
     };
     sync();
@@ -175,7 +190,7 @@ export function createRouter(exercise, shop) {
       }).observe(siteHeader);
     }
     window.addEventListener("resize", () => {
-      const narrow = window.matchMedia?.("(max-width: 760px)").matches === true;
+      const narrow = window.innerWidth < 1060;
       if (narrow === lastNarrow) return;
       lastNarrow = narrow;
       updateNav(location.hash.slice(1) || "home");

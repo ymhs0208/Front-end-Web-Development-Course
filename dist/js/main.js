@@ -1,3 +1,4 @@
+import { reducedMotion } from "./features/comfort.js";
 import { toast } from "./components/notifications.js?v=nav-3";
 import { toggleStreetMascot } from "./pages/home.js?v=20261212b";
 import { scrollToControl } from "./core/dom.js?v=20261212";
@@ -7,13 +8,14 @@ import { initAccessibility } from "./features/accessibility.js?v=20261212b";
 import { initModalAccessibility } from "./features/modal-accessibility.js?v=clear-verdict";
 import { initRewardClaim } from "./features/reward-claim.js?v=clear-rewards";
 import { initBadgeUnlockNotice } from "./features/badge-unlock-notice.js?v=20261212";
-import { initWalletWelcome } from "./features/wallet-welcome.js?v=20261212";
 import { createExerciseController } from "./features/exercise.js?v=20261212c";
 import { initIntegration } from "./features/integration.js?v=nav-3";
 import { exportProgress } from "./features/export.js?v=nav-3";
 import { STARTING_MONEY, formatMoney } from "./core/money.js?v=welcome-wallet";
 import { resetAllLevels, resetLevels } from "./core/levels.js?v=shared-wallet";
-import { initPointerFx } from "./features/pointer-fx.js?v=nav-3";
+import { initComfort } from "./features/comfort.js";
+import { initDemo } from "./features/demo.js";
+import { initAnswerDetails } from "./features/answer-details.js";
 import { createShopController } from "./features/fake-shop.js?v=20261212c";
 
 loadState(toast);
@@ -22,7 +24,9 @@ const exercise = createExerciseController({ refresh: () => router.render() });
 const shop = createShopController();
 router = createRouter(exercise, shop);
 initAccessibility();
-initPointerFx();
+initComfort();
+initDemo();
+initAnswerDetails();
 const syncModalAccessibility = initModalAccessibility();
 initRewardClaim(syncModalAccessibility);
 initBadgeUnlockNotice();
@@ -35,8 +39,8 @@ document.querySelector(".skip")?.addEventListener("click", (event) => {
 // 返回 / 回首頁 while a practice is open asks first: leaving restarts that level.
 function practiceOpen() {
   const hash = location.hash;
-  if (hash === "#shop") return shop.getSession() ? "shop" : null;
-  if (hash === "#exercise" || hash === "#explanation") return exercise.getSession() ? "exercise" : null;
+  if (hash === "#shop") return shop.getSession()?.complete === false ? "shop" : null;
+  if (hash === "#exercise" || hash === "#explanation") return exercise.getSession()?.complete === false ? "exercise" : null;
   return null;
 }
 let leaveDestination = null;
@@ -109,13 +113,12 @@ function closeResetDialog(restoreFocus) {
 }
 
 document.querySelector("#toTop")?.addEventListener("click", () => {
-  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const reduce = reducedMotion();
   window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   document.querySelector("[data-header-home]")?.focus({ preventScroll: true });
 });
 initIntegration(exercise, shop);
 router.init();
-initWalletWelcome(syncModalAccessibility);
 
 // One application event boundary; each feature owns its implementation.
 document.addEventListener("click", (event) => {

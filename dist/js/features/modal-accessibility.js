@@ -1,10 +1,8 @@
-import { animateWalletDebit } from "../components/wallet-reminder.js?v=20261212c";
 import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
 
 const modalSelector = '[role="dialog"][aria-modal="true"]';
 const tabbableSelector = 'a[href], button, input, select, textarea, summary, [tabindex]';
 const dismissSelector = [
-  '[data-wallet-dismiss]',
   '[data-skip-reward]:not([hidden])',
   '[data-close-reward]:not([hidden])',
   '[data-leave-stay]',
@@ -36,10 +34,7 @@ export function initModalAccessibility() {
       for (const element of background) element.inert = false;
       background.clear();
       activeModal = modal;
-      if (modal) {
-        playSceneMotion(modal, "dialog");
-        animateWalletDebit(modal);
-      }
+      if (modal) playSceneMotion(modal, "dialog");
     }
     if (!modal) return;
 

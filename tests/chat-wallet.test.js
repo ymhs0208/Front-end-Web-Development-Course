@@ -189,6 +189,9 @@ test("during the call the phone shows the call keys while the panel shows subtit
   const session = { qs: [question], index: 0, branchPath: [], branchFlow: true, answered: false, money: 300, callStartedAt: 1, interactionStage: "chat" };
   const html = renderBranchStage(session, { language: "taigi" });
   assert.match(html, /class="call-sim is-active"/);
+  assert.match(html, /data-scene-action="phone-tools" aria-expanded="false"/);
+  const expanded = renderBranchStage(session, { callUi: { ...createCallUi(), toolsOpen: true } });
+  assert.match(expanded, /data-scene-action="phone-tools" aria-expanded="true"/);
   assert.match(html, /data-call-clock/);
   for (const label of ["靜音", "數字鍵盤", "音訊", "新增通話", "FaceTime", "聯絡人"]) assert.match(html, new RegExp(label));
   assert.match(html, /data-scene-action="branch-hangup"/);
@@ -360,8 +363,10 @@ test("after answering, the phone shows the call ended and the panel explains the
   const wrong = renderBranchStage({ ...base, correct: false, selectedAnswer: 0, nextId: "l5" });
   assert.match(wrong, /class="call-sim is-ended"/);
   assert.match(wrong, /通話結束/);
+  assert.match(wrong, /class="call-log"/);
+  assert.doesNotMatch(wrong, /iphone-key|phone-tools/);
   assert.match(wrong, /call-sim-panel wrong-answer-explanation/);
-  assert.match(wrong, /answer-verdict-mark" aria-hidden="true">×<\/span><span>答錯了<\/span>/);
+  assert.match(wrong, /answer-verdict-mark" aria-hidden="true">×<\/span><span>答錯了，再想一想<\/span>/);
   assert.ok(wrong.includes(question.branchResponses[0]));
   assert.match(wrong, /先掛斷，用通訊錄裡原本的號碼回撥。/);
   assert.ok(wrong.indexOf("安全的做法") < wrong.indexOf("data-next"));
@@ -503,7 +508,13 @@ test("question 1 controller handles accept/refuse replies after one second, keep
   const localValues = new Map();
   const timers = new Map();
   let nextTimerId = 0;
-  const quizBody = { innerHTML: "" };
+  let onResize;
+  let renderCount = 0;
+  let markup = "";
+  const quizBody = {
+    get innerHTML() { return markup; },
+    set innerHTML(value) { markup = value; renderCount++; },
+  };
   const input = { value: "", focus() {} };
   const conversation = { scrollTop: 0, scrollHeight: 100 };
   const main = { focus() {} };
@@ -530,6 +541,7 @@ test("question 1 controller handles accept/refuse replies after one second, keep
       body: { classList: { toggle() {}, remove() {} } },
       querySelectorAll: () => [],
       querySelector: (selector) => selector === "#quizBody" ? quizBody
+        : selector === "#quizBody .wallet-reminder-overlay" && markup.includes("wallet-reminder-overlay") ? {}
         : selector === "[data-chat-reply]" ? input
           : selector === ".line-chat-conversation" ? conversation
             : selector === "#main" ? main : null,
@@ -547,7 +559,7 @@ test("question 1 controller handles accept/refuse replies after one second, keep
       innerWidth: 390,
       innerHeight: 844,
       visualViewport: null,
-      addEventListener() {},
+      addEventListener(type, callback) { if (type === "resize") onResize = callback; },
       setTimeout: (callback, delay) => {
         const id = ++nextTimerId;
         timers.set(id, { callback, delay });
@@ -592,6 +604,13 @@ test("question 1 controller handles accept/refuse replies after one second, keep
     assert.doesNotMatch(quizBody.innerHTML, new RegExp(bank.find((item) => item.id === questionId).explain));
     assert.match(quizBody.innerHTML, new RegExp(acceptedReply));
     assert.equal(JSON.parse(localValues.get(storageKey)).attempts.some((attempt) => attempt.id === questionId && !attempt.correct), true);
+    location.hash = "#exercise";
+    const beforeResize = renderCount;
+    for (const height of [810, 760, 844]) {
+      window.innerHeight = height;
+      onResize({ type: "resize" });
+    }
+    assert.equal(renderCount, beforeResize, "mobile toolbar changes must not recreate the open wallet");
     exercise.next();
     assert.equal(exercise.getSession().complete, false, "the wrong result cannot be skipped before dismissing its popup");
     exercise.dismissWrongAnswer();
@@ -601,6 +620,10 @@ test("question 1 controller handles accept/refuse replies after one second, keep
     assert.match(quizBody.innerHTML, new RegExp(bank.find((item) => item.id === questionId).explain));
     assert.match(quizBody.innerHTML, /安全的做法/);
     assert.doesNotMatch(quizBody.innerHTML, /data-wrong-answer-modal|line-chat-device/);
+    const afterDismissal = renderCount;
+    window.innerHeight = 760;
+    onResize({ type: "resize" });
+    assert.ok(renderCount > afterDismissal, "the explanation can reflow after dismissal");
 
     exercise.start(null, questionId);
     exercise.render();
@@ -780,7 +803,7 @@ test("question 9 reveals the job scam in sequence before the local payment and b
   assert.doesNotMatch(checkout, /<input|<form|href="https?:/);
 
   const warning = renderJobOfferStage("job-payment-warning");
-  assert.match(warning, /你被騙了！！/);
+  assert.match(warning, /這是詐騙演練/);
   assert.match(warning, /拒絕付款，不提供金融資料/);
   assert.doesNotMatch(warning, /LINE Pay/);
   assert.doesNotMatch(warning, /沒有真的扣款/);
@@ -1089,7 +1112,8 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
     assert.match(quizBody.innerHTML, /為什麼錯/);
     assert.match(quizBody.innerHTML, /「推薦」不會封鎖對方/);
     assert.match(quizBody.innerHTML, /data-next/);
-    assert.doesNotMatch(quizBody.innerHTML, /data-wrong-answer-modal|data-bankrupt-modal|安全的做法|trap-details/);
+    assert.match(quizBody.innerHTML, /安全的做法/);
+    assert.doesNotMatch(quizBody.innerHTML, /data-wrong-answer-modal|data-bankrupt-modal|trap-details/);
     assert.doesNotMatch(quizBody.innerHTML, /line-chat-device|data-scene-action="open-job-menu"|知道了，回聊天室/);
 
     openMenu(300);
@@ -1192,10 +1216,11 @@ test("question 9 safe block completion is simulated and does not block a real LI
   assert.doesNotMatch(result, /data-answer=/);
 });
 
-test("question 5 wrong answer shows only its reason while the safe answer keeps its result card", () => {
+test("question 5 wrong answer shows the reason and safe action", () => {
   const question = bank.find((item) => item.id === "line-scam-5");
   const risk = renderSupportCallResult(question, { correct: false, index: 0, qs: [question] });
   assert.match(risk, /為什麼錯/);
+  assert.match(risk, /已接通就立即掛斷，別分享螢幕/);
   assert.match(risk, new RegExp(question.explain));
   assert.doesNotMatch(risk, /安全做法|立即拒接|未接通|帳號異常/);
   assert.match(risk, /data-next/);
@@ -1204,7 +1229,7 @@ test("question 5 wrong answer shows only its reason while the safe answer keeps 
   const safe = renderSupportCallResult(question, { correct: true, index: 0, qs: [question] });
   assert.match(safe, /answer-success-badge.*<span>答對了<\/span>/);
   assert.match(safe, /LINE 官方客服不會來電要求你開啟螢幕共享/);
-  assert.match(safe, /<h2>安全的做法<\/h2>/);
+  assert.match(safe, /安全的做法<\/h2>/);
   assert.match(safe, /data-next/);
 
   const incoming = renderSupportCallStage("call-incoming", question, { index: 0, qs: [question] });
@@ -1466,6 +1491,17 @@ test("LINE chat rendering escapes message content and contact names", () => {
   assert.doesNotMatch(html, /<script>|<img src=x/);
 });
 
+test("only a depleted level run tells the player their topic will restart", () => {
+  const level = renderBankruptcyModal({ loss: 100, restartTheme: true });
+  assert.match(level, /補回 NT\$1,000/);
+  assert.match(level, /第 1 關/);
+  assert.match(level, /data-bankrupt-dismiss>返回關卡地圖/);
+  assert.doesNotMatch(renderBankruptcyModal({ loss: 100 }), /第 1 關/);
+  const replay = renderWrongAnswerModal(0, { balance: 0 });
+  assert.match(replay, /沒有扣款/);
+  assert.doesNotMatch(replay, /補回|第 1 關/);
+});
+
 test("bankruptcy reminder displays the supplied meme from the local assets folder", () => {
   assert.ok(existsSync(new URL("../dist/assets/bankrupt-meme.png", import.meta.url)));
   const html = renderBankruptcyModal();
@@ -1487,7 +1523,8 @@ test("wrong-answer prompt shows deduction, balance, and the illustration at once
   assert.match(html, /<picture class="wallet-reminder-illustration">/);
   assert.doesNotMatch(html, /<details/);
   assert.match(html, /<dt>本次扣款<\/dt><dd>−NT\$100/);
-  assert.match(html, /<dt>剩餘練習金<\/dt><dd><span class="visually-hidden">NT\$900<\/span>/);
+  assert.match(html, /<dt>剩餘練習金<\/dt><dd>NT\$900<\/dd>/);
+  assert.equal(html.match(/NT\$900/g)?.length, 1, "one stable balance for both the screen and assistive technology");
   assert.match(html, /data-wallet-before="1000" data-wallet-balance="900"/);
   assert.match(html, /知道了，查看解析/);
   assert.match(html, /data-wrong-answer-dismiss/);

@@ -5,7 +5,7 @@ const drawings = {
   next: `<rect x="27" y="19" width="166" height="148" rx="23" fill="#eaf4ed"/><circle cx="110" cy="68" r="31" fill="#168349"/><path d="m94 67 11 11 23-24" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M73 113h74" stroke="#9dbca7" stroke-width="5" stroke-linecap="round"/><rect x="58" y="129" width="104" height="27" rx="10" fill="#168349"/><path d="M92 142h33m-9-7 9 7-9 7" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 const steps = [
-  { icon: "start", title: "開始練習", description: "首頁按「開始練習」，三種詐騙各抽一題；也可以自己選練習主題。" },
+  { icon: "start", title: "開始練習", description: "按「開始練習」玩三題，有待複習的題目就先練。想闖關，按「選練習主題」。" },
   { icon: "choose", title: "看情境，選做法", description: "看畫面或按朗讀，再選你會怎麼做。" },
   { icon: "next", title: "看結果", description: "先看安全做法，再回關卡地圖或重試。" },
 ];

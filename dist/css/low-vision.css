@@ -64,9 +64,6 @@ body[data-text-size] .header-control select {
   font-size: 25px;
   font-weight: 750;
 }
-body.is-exercising #pageReadBtn {
-  display: none;
-}
 body[data-text-size] .welcome-home .home-shortcuts a {
   border: 2px solid #8c8098;
   color: #111;

@@ -177,8 +177,8 @@ body.pixel-theme .exercise-shell .support-call-result.is-risk {
 }
 
 @keyframes verdict-check-stamp {
-  from { scale: .83; }
-  55% { scale: 1.17; }
+  from { scale: .94; }
+  55% { scale: 1.06; }
 }
 
 @keyframes verdict-gold-sweep {
@@ -194,7 +194,7 @@ body.pixel-theme .exercise-shell .support-call-result.is-risk {
 
 @keyframes answer-stage-clear {
   from { transform: scaleX(.35); }
-  65% { transform: scaleX(1.17); }
+  65% { transform: scaleX(1.04); }
 }
 
 .answer-summary.is-success .answer-summary-safety {
@@ -228,6 +228,7 @@ body.pixel-theme .exercise-shell .support-call-result.is-risk {
   background: #f0f4ff;
 }
 
+.answer-summary-reason,
 .answer-summary-safety {
   width: 100%;
   padding: 8px 12px;
@@ -237,16 +238,34 @@ body.pixel-theme .exercise-shell .support-call-result.is-risk {
   color: #183d2b;
 }
 
-.answer-summary-safety h2,
-.answer-summary-safety p {
+.answer-summary-reason {
+  border-left-color: #ad520e;
+  background: #fff3de;
+  color: #542d11;
+}
+
+.answer-summary-reason :is(h2, p),
+.answer-summary-safety :is(h2, p) {
   margin: 0;
 }
 
+.answer-summary-reason h2,
 .answer-summary-safety h2 {
   font-size: var(--ui-label-size);
   line-height: 1.3;
 }
 
+.answer-summary-safety h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.answer-summary-safety h2 svg {
+  flex: none;
+}
+
+.answer-summary-reason p,
 .answer-summary-safety p {
   margin-top: 3px;
   font-size: calc(23px * var(--fs, 1));
@@ -328,19 +347,6 @@ body.pixel-theme .exercise-shell .answer-success-page {
   width: 100%;
 }
 
-.call-success-recap {
-  --phone-w: min(78vw, 290px);
-  --cs-label: 17px;
-  display: grid;
-  justify-items: center;
-  margin: 0 auto 18px;
-  padding-inline: 12px;
-}
-
-.call-success-recap .call-sim-phone {
-  width: min(100%, var(--phone-w));
-}
-
 body.pixel-theme .exercise-shell :is(.answer-page, .call-sim.is-ended .call-sim-panel) {
   border: 0;
   background: transparent;
@@ -405,20 +411,6 @@ body.pixel-theme .exercise-shell .answer-summary-actions > button.answer-summary
 
   body.pixel-theme .exercise-shell .answer-page:has(> .answer-summary) {
     padding: 14px 12px 16px;
-  }
-
-  body.pixel-theme .exercise-shell:has(.call-sim.is-ended .answer-summary) {
-    padding: 10px !important;
-  }
-
-  .call-sim.is-ended .call-sim-panel:has(.answer-summary) {
-    padding: 8px 4px;
-  }
-
-  .call-sim.is-ended .call-panel-step {
-    margin-bottom: 7px;
-    font-size: calc(17px * var(--fs, 1));
-    line-height: 1.3;
   }
 
 }

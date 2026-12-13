@@ -1,5 +1,5 @@
 import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261212c";
-import { renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
+import { renderAnswerDetails, renderAnswerHeader, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
 import { taigiDigits, taigiPhrases, taigiQuestions } from "../data/taigi-speech.js?v=20261212";
 import { markTaigi } from "./taigi-text.js?v=nav-3";
 import { STARTING_MONEY, WRONG_ANSWER_PENALTY, formatMoney } from "../core/money.js?v=welcome-wallet";
@@ -19,7 +19,7 @@ export function renderMoneyBar(session, variant = "") {
   const money = Number.isInteger(session.money) ? session.money : STARTING_MONEY;
   return `<div class="branch-money ${variant}${session.replay ? " is-replay" : ""}" role="status" aria-live="polite">
     <span class="branch-money-icon" aria-hidden="true">${pixelIcon("coin", { size: 3 })}</span>
-    <span class="branch-money-label">我的金錢</span>
+    <span class="branch-money-label">練習金</span>
     <strong class="branch-money-value" data-shared-wallet>${formatMoney(money)}</strong>
     <small class="branch-money-penalty">${session.replay ? "重玩不扣款" : `答錯扣 ${formatMoney(WRONG_ANSWER_PENALTY)}`}</small>
   </div>`;
@@ -80,7 +80,7 @@ function callerIdentity(question) {
 
 // Interactive in-call controls (local only; they never change the answer or the wallet).
 export function createCallUi() {
-  return { view: "keys", contactsMode: "browse", muted: false, speaker: false, digits: "", facetime: "idle", banner: "" };
+  return { view: "keys", toolsOpen: false, contactsMode: "browse", muted: false, speaker: false, digits: "", facetime: "idle", banner: "" };
 }
 
 // Fictional address book used by 聯絡人 / 新增通話.
@@ -113,15 +113,14 @@ function oldStatusBar() {
   return `<div class="iphone-statusbar" aria-hidden="true"><span class="iphone-carrier"><i>●●●●●</i>${svg(ICONS.wifi)}</span><time>09:41</time><span class="iphone-battery"><b></b></span></div>`;
 }
 
-function callKeys(callUi, dimmed) {
+function callKeys(callUi) {
   const keys = CALL_KEYS.map(([icon, label]) => {
     const action = { mute: "phone-mute", keypad: "phone-keypad", speaker: "phone-speaker", add: "phone-add", video: "phone-facetime", contact: "phone-contacts" }[icon];
     const toggled = icon === "mute" ? callUi.muted : icon === "speaker" ? callUi.speaker : icon === "video" ? callUi.facetime === "requesting" : null;
     const pressed = toggled === null ? "" : ` aria-pressed="${toggled}"`;
-    if (dimmed) return `<span class="iphone-key"><span>${svg(ICONS[icon])}</span>${label}</span>`;
     return `<button class="iphone-key${toggled ? " is-on" : ""}" type="button" data-scene-action="${action}"${pressed}><span>${svg(ICONS[icon])}</span>${label}</button>`;
   }).join("");
-  return `<div class="iphone-keys${dimmed ? " is-dimmed" : ""}"${dimmed ? ' aria-hidden="true"' : ' role="group" aria-label="通話按鈕"'}>${keys}</div>`;
+  return `<div class="iphone-keys" role="group" aria-label="通話按鈕">${keys}</div>`;
 }
 
 function keypadView() {
@@ -155,27 +154,23 @@ function phoneScreen(session, stage, declined, callUi, captions) {
         : `<div class="iphone-ring-actions" role="group" aria-label="手機上的接聽按鈕"><button class="iphone-round is-decline" type="button" data-scene-action="decline-branch-call"><span>${svg(ICONS.phone)}</span>拒絕</button><button class="iphone-round is-accept" type="button" data-scene-action="answer-branch-call"><span>${svg(ICONS.phone)}</span>接受</button></div>`;
     return `<div class="iphone-screen is-ringing${declined ? " is-declined" : ""}">${oldStatusBar()}<div class="iphone-caller"><strong>${escapeHtml(caller.title)}</strong><span>${escapeHtml(detail)}</span></div>${bottom}</div>`;
   }
-  const ended = stage === "ended";
-  const view = ended ? "keys" : callUi.view;
+  const view = callUi.view;
   const callStart = Number.isFinite(session.callStartedAt) ? session.callStartedAt : Date.now();
-  const status = ended
-    ? `<span class="iphone-call-ended">通話結束</span>`
-    : `<time data-call-clock data-call-start="${callStart}">00:00</time>`;
-  const hangup = ended
-    ? `<span class="iphone-hangup is-ended" aria-hidden="true">${svg(ICONS.phone)}</span>`
-    : `<button class="iphone-hangup" type="button" data-scene-action="branch-hangup" aria-label="掛斷（請從選項選擇做法）">${svg(ICONS.phone)}</button>`;
-  const banner = !ended && callUi.banner ? `<p class="iphone-banner" role="status">${escapeHtml(callUi.banner)}</p>` : "";
+  const status = `<time data-call-clock data-call-start="${callStart}">00:00</time>`;
+  const hangup = `<button class="iphone-hangup" type="button" data-scene-action="branch-hangup" aria-label="掛斷（請從選項選擇做法）">${svg(ICONS.phone)}</button>`;
+  const banner = callUi.banner ? `<p class="iphone-banner" role="status">${escapeHtml(callUi.banner)}</p>` : "";
   if (view === "contacts")
     return `<div class="iphone-screen is-contacts">${oldStatusBar()}${contactsView(callUi)}${banner}</div>`;
   const subline = [caller.title === caller.number ? "" : caller.number, caller.location || (caller.title === caller.number && caller.number !== "未顯示號碼" ? "行動電話" : "")].filter(Boolean).join(" · ");
   const header = view === "keypad"
     ? `<div class="iphone-caller is-call is-keypad"><strong class="${callUi.digits ? "is-digits" : ""}">${escapeHtml(callUi.digits || caller.title)}</strong>${status}</div>`
     : `<div class="iphone-caller is-call"><strong>${escapeHtml(caller.title)}</strong><span>${escapeHtml(subline)}</span>${status}</div>`;
-  const body = view === "keypad" ? keypadView() : `${ended ? "" : captionToggle(captions)}${callKeys(callUi, ended)}`;
+  const tools = `<button type="button" class="call-tools-toggle" data-scene-action="phone-tools" aria-expanded="${Boolean(callUi.toolsOpen)}">通話按鍵<span aria-hidden="true"></span></button>`;
+  const body = view === "keypad" ? keypadView() : `${captionToggle(captions)}${tools}${callKeys(callUi)}`;
   const footer = view === "keypad"
     ? `<div class="iphone-keypad-footer"><span></span>${hangup}<button class="iphone-text-button" type="button" data-scene-action="phone-keypad-hide">隱藏</button></div>`
     : hangup;
-  return `<div class="iphone-screen is-${stage}${view === "keypad" ? " is-keypad" : ""}${question.verifiedCaller ? " is-verified" : ""}${callUi.muted && !ended ? " is-muted" : ""}">${oldStatusBar()}${header}${banner}${body}${footer}</div>`;
+  return `<div class="iphone-screen is-${stage}${view === "keypad" ? " is-keypad" : ""}${question.verifiedCaller ? " is-verified" : ""}${callUi.muted ? " is-muted" : ""}">${oldStatusBar()}${header}${banner}${body}${footer}</div>`;
 }
 
 function oldIphone(screen) {
@@ -186,7 +181,8 @@ function oldIphone(screen) {
 const BRANCH_QUESTION_COUNT = 3;
 
 function panelHead(session) {
-  return `<p class="call-panel-step">熟人來電借錢 · 第 ${session.index + 1} / ${BRANCH_QUESTION_COUNT} 題</p>${renderMoneyBar(session, "call-panel-money")}`;
+  const count = session.randomPractice ? session.qs.length : BRANCH_QUESTION_COUNT;
+  return `<p class="call-panel-step">模擬練習 · 熟人來電借錢 · 第 ${session.index + 1} / ${count} 題</p>${renderMoneyBar(session, "call-panel-money")}`;
 }
 
 function ringingPanel(session, declined) {
@@ -195,14 +191,13 @@ function ringingPanel(session, declined) {
     return `${panelHead(session)}<h1 class="call-panel-title">你按了拒絕</h1><p class="call-panel-lead" role="status">對方馬上又打來了，請等一下…</p>`;
   const caller = callerIdentity(question);
   if (session.declineCount === 1) {
-    const who = caller.number === "未顯示號碼" ? "未顯示號碼" : `同一個號碼 ${escapeHtml(caller.number)} `;
-    return `${panelHead(session)}<h1 class="call-panel-title">對方又打來了！</h1><p class="call-panel-lead">${who}又打來第 2 次。<br />這次請按綠色的「接受」接起來，聽聽對方怎麼說，再決定怎麼做。</p><p class="call-panel-note">真實生活中，陌生來電可以不接；但詐騙常會一直打，這裡練習的是「接起來之後怎麼應對」。</p><p class="call-panel-pointer" aria-hidden="true"><span class="call-panel-pointer-arrow">👈</span>接聽按鈕在手機上</p><button class="secondary call-panel-read" type="button" data-read data-idle-label="唸給我聽">唸給我聽</button>`;
+    return `${panelHead(session)}<h1 class="call-panel-title">對方又打來了！</h1><p class="call-panel-lead">${caller.number === "未顯示號碼" ? "未顯示號碼" : "同一個號碼"}又打來第 2 次。這次請按綠色的「接受」接起來。</p><p class="call-panel-note">這是模擬練習。真的遇到陌生來電，可以不接。</p><p class="call-panel-pointer" aria-hidden="true"><span class="call-panel-pointer-arrow">👈</span>接聽按鈕在手機上</p><button class="secondary call-panel-read" type="button" data-read data-idle-label="唸給我聽">唸給我聽</button>`;
   }
   const lead = question.verifiedCaller
     ? `是通訊錄裡的<strong>${escapeHtml(question.caller || "熟人")}</strong>打來的。<br />請按手機畫面上綠色的「接受」接聽。`
-    : caller.number === "未顯示號碼"
-      ? `來電<strong>沒有顯示號碼</strong>，不知道是誰打來的。<br />請按手機畫面上綠色的「接受」，聽聽對方說什麼。`
-      : `來電號碼是 <strong>${escapeHtml(caller.number)}</strong>${caller.location ? `（${escapeHtml(caller.location)}）` : ""}，不在通訊錄裡。<br />請按手機畫面上綠色的「接受」，聽聽對方說什麼。`;
+      : caller.number === "未顯示號碼"
+        ? "這通模擬來電沒有顯示號碼。按綠色的「接受」，聽聽對方怎麼說。"
+        : "這個號碼不在通訊錄裡。按綠色的「接受」，接聽模擬來電。";
   return `${panelHead(session)}<h1 class="call-panel-title">有人打電話來了！</h1><p class="call-panel-lead">${lead}</p><p class="call-panel-pointer" aria-hidden="true"><span class="call-panel-pointer-arrow">👈</span>接聽按鈕在手機上</p><button class="secondary call-panel-read" type="button" data-read data-idle-label="唸給我聽">唸給我聽</button>`;
 }
 
@@ -241,10 +236,11 @@ function endedPanel(session) {
   const summary = renderAnswerSummary({
     correct: session.correct,
     session,
+    reason: "聲音和來電號碼都可能被假冒，先確認身分。",
     safety: callSafety(question),
     next,
   });
-  return `${panelHead(session)}${summary}${details}`;
+  return `${summary}${details}`;
 }
 
 // "split": phone left, panel right. "centered": captions off during a call — phone in the middle, only choices beside it.
@@ -262,10 +258,17 @@ export function renderBranchStage(session, { declined = false, language = "manda
     : stage === "active"
       ? activePanel(session, language)
       : endedPanel(session);
+  if (stage === "ended") {
+    const caller = callerIdentity(session.qs[session.index]);
+    const log = `<p class="call-log">${pixelIcon("phone", { size: 2 })}<span>通話結束</span><strong>${escapeHtml(caller.title)}</strong></p>`;
+    return session.correct ? panel + log : `${renderMoneyBar(session, "call-panel-money")}
+      ${renderAnswerHeader({ topic: "熟人來電借錢", session })}
+      <section class="call-sim is-ended" aria-label="模擬通話結果">
+      <div class="call-sim-panel wrong-answer-explanation">${panel}</div>${log}
+    </section>`;
+  }
   const phone = `<div class="call-sim-phone">${oldIphone(phoneScreen(session, stage, declined, callUi, captions))}</div>`;
-  if (stage === "ended" && session.correct) return `${panel}<section class="call-success-recap" aria-label="模擬通話結果">${phone}</section>`;
-  const wrong = stage === "ended" && session.correct === false ? " wrong-answer-explanation" : "";
-  return `<section class="call-sim is-${stage}${layout === "centered" ? " captions-off" : ""}" data-layout="${layout}" data-stage-key="${session.index}:${stage}${declined ? ":declined" : ""}${session.declineCount === 1 ? ":again" : ""}" aria-label="電話來電模擬">${phone}<div class="call-sim-panel${wrong}">${panel}</div></section>`;
+  return `<section class="call-sim is-${stage}${layout === "centered" ? " captions-off" : ""}" data-layout="${layout}" data-stage-key="${session.index}:${stage}${declined ? ":declined" : ""}${session.declineCount === 1 ? ":again" : ""}" aria-label="電話來電模擬">${phone}<div class="call-sim-panel">${panel}</div></section>`;
 }
 
 // Text spoken by the "唸給我聽" buttons for each stage.
@@ -345,10 +348,11 @@ export function renderBankruptcyModal({
   staticSrc,
   loss,
   returnLabel = "返回首頁",
+  restartTheme = false,
 } = {}) {
   return renderWalletReminder({
     type: "empty", title: "練習金用完了", loss, balance: 0,
-    illustration: { src, alt, staticSrc }, returnLabel,
+    illustration: { src, alt, staticSrc }, returnLabel, restartTheme,
   });
 }
 

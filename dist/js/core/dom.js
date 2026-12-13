@@ -1,3 +1,4 @@
+import { reducedMotion } from "../features/comfort.js";
 export const $ = (selector) => document.querySelector(selector);
 
 export function escapeHtml(value = "") {
@@ -7,6 +8,5 @@ export function escapeHtml(value = "") {
 }
 
 export function scrollToControl(element) {
-  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  element?.scrollIntoView?.({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+  element?.scrollIntoView?.({ block: "center", behavior: reducedMotion() ? "instant" : "smooth" });
 }

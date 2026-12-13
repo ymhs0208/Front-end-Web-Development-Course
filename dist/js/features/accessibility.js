@@ -6,7 +6,7 @@ import { createTaiwaneseSpeech } from "./taiwanese-tts.js?v=nav-3";
 import { createHakkaSpeech } from "./hakka-tts.js?v=nav-3";
 function updateReadButton(state) {
   if (typeof document?.querySelectorAll !== "function") return;
-  document.querySelectorAll("[data-read], #pageReadBtn").forEach((button) => {
+  document.querySelectorAll("[data-read], [data-demo-read], #pageReadBtn").forEach((button) => {
     const pageButton = button.id === "pageReadBtn";
     button.textContent =
       state === "loading"
@@ -219,7 +219,10 @@ function noteExternalSpeech(language) {
 }
 export function initAccessibility() {
   $("#pageReadBtn").onclick = () => {
-    if (isSpeaking()) stopSpeech();
+    if (isSpeaking()) return stopSpeech();
+    // Reuse the current scene's reader, including the shop inside a mixed round.
+    const sceneReader = $(".exercise-shell :is([data-read], [data-shop-action='read'])");
+    if (sceneReader) sceneReader.click();
     else say(pageNarration(location.hash, $("#main")), true);
   };
   $("#fontSizeSelect").onchange = (event) => {
