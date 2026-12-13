@@ -12,16 +12,20 @@ import { formatMoney } from "./money.js?v=welcome-wallet";
 import { getWalletBalance, themeForQuestion, WALLET_STORAGE_KEY } from "./levels.js?v=shared-wallet";
 import { pixelIcon } from "../components/pixel-art.js?v=20261212";
 export function createRouter(exercise, shop) {
-  // The screen before the current one (used by 返回 on 使用說明 / 我的成績).
-  let currentHash = location.hash || "#home";
-  let previousHash = "#home";
+  // Revisiting a page unwinds the path so repeated 返回 always makes progress.
+  const trail = ["#home"];
+  function visit(hash) {
+    const index = trail.indexOf(hash);
+    if (index < 0) trail.push(hash);
+    else trail.length = index + 1;
+  }
   const PRACTICE_KEYS = ["exercise", "explanation", "shop"];
   function backTarget(key) {
     if (key === "home") return null;
     if (key === "practice") return "#home";
     if (key.startsWith("levels-")) return "#practice";
     if (PRACTICE_KEYS.includes(key)) return "leave";
-    const previous = previousHash && previousHash !== `#${key}` ? previousHash : "#home";
+    const previous = trail.at(-2) || "#home";
     // Going back into a practice screen only makes sense while that practice is still open.
     const previousKey = previous.slice(1);
     if (previousKey === "shop" && !shop?.getSession?.()) return "#home";
@@ -115,6 +119,7 @@ export function createRouter(exercise, shop) {
       history.replaceState(null, "", "#practice");
       key = "practice";
     }
+    visit(`#${key}`);
     document.body.classList.toggle(
       "is-exercising",
       key === "exercise" || key === "explanation",
@@ -127,7 +132,7 @@ export function createRouter(exercise, shop) {
     // Leaving a practice screen: silence its ringtones and timers (progress is kept).
     if (key !== "exercise" && key !== "explanation") exercise.pause?.();
     const pages = {
-      home,
+      home: () => home(session),
       practice,
       mistakes: mistakePage,
       rewards: rewardsPage,
@@ -196,11 +201,9 @@ export function createRouter(exercise, shop) {
       updateNav(location.hash.slice(1) || "home");
     });
     window.addEventListener("hashchange", () => {
-      if (location.hash !== currentHash) {
+      if (location.hash !== trail.at(-1)) {
         const options = document.querySelector(".site-reading-options");
         if (options) options.open = false;
-        if (currentHash !== "#guide") previousHash = currentHash;
-        currentHash = location.hash || "#home";
       }
       stopSpeech();
       render();

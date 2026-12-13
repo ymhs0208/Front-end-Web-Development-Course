@@ -500,8 +500,8 @@ test("question 1 recognizes the requested refusal phrases and common punctuation
   ]) assert.equal(isSafeRefusalMessage(message), false, message);
 });
 
-test("question 1 controller handles accept/refuse replies after one second, keeps the fake link local, and retains large-text results", () => {
-  const globalNames = ["window", "document", "location", "sessionStorage", "localStorage", "CustomEvent"];
+test("question 1 controller handles accept/refuse replies after one second, keeps the fake link local, and retains large-text results", async (t) => {
+  const globalNames = ["window", "document", "location", "sessionStorage", "localStorage", "CustomEvent", "NodeFilter"];
   const descriptors = Object.fromEntries(globalNames.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   const previousSettings = getState().settings;
   const sessionValues = new Map();
@@ -696,6 +696,30 @@ test("question 1 controller handles accept/refuse replies after one second, keep
     assert.equal(location.hash, "home");
     assert.equal(JSON.parse(localValues.get(storageKey)).attempts
       .filter((attempt) => attempt.id === questionId && !attempt.correct).length, wrongAttemptsAfterDebit);
+
+    await t.test("leaving during a reply resolves it once and a correct level survives going home", () => {
+      Object.defineProperty(globalThis, "NodeFilter", { configurable: true, value: { SHOW_TEXT: 4 } });
+      document.createTreeWalker = () => ({ nextNode: () => null });
+      quizBody.querySelectorAll = () => [];
+      const wallet = () => JSON.parse(localValues.get("vault-levels-v1"));
+      exercise.startLevel("line", 1);
+      exercise.sendChatMessage("accept");
+      const pending = [...timers.values()].find(timer => timer.delay === 1000);
+      assert.ok(pending);
+      exercise.settleReply();
+      pending.callback();
+      assert.equal(wallet().sharedMoney, 900);
+      assert.equal(wallet().line.misses[1], 1);
+      assert.equal(wallet().line.cleared, 0);
+      exercise.dismissWrongAnswer();
+      exercise.next();
+      exercise.sendChatMessage("refuse");
+      exercise.settleReply();
+      assert.equal(wallet().line.cleared, 1, "saved before tapping Next");
+      exercise.leaveLevel("#home");
+      assert.equal(wallet().line.results.length, 1);
+      assert.equal(exercise.getSession(), null);
+    });
 
     persisted = JSON.stringify([...sessionValues.values(), ...localValues.values()]);
     assert.equal(persisted.includes(refusal), false);
@@ -1340,6 +1364,9 @@ test("question 5 preserves the one-second first call, rings again after 1.5 seco
     assert.equal(ringAudio.loop, true);
     assert.match(declineAudio.src, /lineapp_end_16k\.wav$/);
     assert.equal(declineAudio.loop, false);
+    exercise.suspendTimers();
+    assert.equal([...timers.values()].some(timer => timer.delay === 1000), false, "no incoming call behind the pause dialog");
+    exercise.render();
     runTimer(1000);
     assert.equal(exercise.getSession().interactionStage, "call-incoming");
     assert.match(quizBody.innerHTML, /support-call-screen is-incoming/);

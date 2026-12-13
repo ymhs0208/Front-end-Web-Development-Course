@@ -36,7 +36,7 @@ document.querySelector(".skip")?.addEventListener("click", (event) => {
   main.focus({ preventScroll: true });
   main.scrollIntoView({ block: "start" });
 });
-// 返回 / 回首頁 while a practice is open asks first: leaving restarts that level.
+// A solved level is saved already. Ongoing rounds can also be paused in this tab.
 function practiceOpen() {
   const hash = location.hash;
   if (hash === "#shop") return shop.getSession()?.complete === false ? "shop" : null;
@@ -48,27 +48,47 @@ let leaveReturnFocus = null;
 function openLeaveDialog(destination, trigger) {
   if (document.querySelector("[data-leave-dialog]")) return;
   const kind = practiceOpen();
-  const level = kind === "shop" ? shop.getSession()?.level : exercise.getSession()?.level;
+  if (kind === "exercise") {
+    exercise.settleReply();
+    if (document.querySelector("#quizBody .wallet-reminder-overlay")) return;
+  }
+  const session = kind === "shop" ? shop.getSession() : exercise.getSession();
+  const { level, correct, randomPractice } = session;
+  if (level && correct === true) {
+    leavePractice(destination);
+    return;
+  }
+  if (kind === "exercise") exercise.suspendTimers();
   leaveDestination = destination;
   leaveReturnFocus = trigger;
-  const title = level ? `要離開第 ${level} 關嗎？` : "要離開練習嗎？";
-  const text = level
-    ? "離開後，這一關下次要從頭開始。答錯已經扣掉的錢不會退回。"
-    : "離開後，這次的作答不會保留，之後可以再練習。";
-  document.body.insertAdjacentHTML("beforeend", `<div class="bankrupt-overlay reset-overlay" data-leave-dialog role="dialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-desc"><section class="bankrupt-dialog reset-dialog"><p class="bankrupt-kicker">即將離開${level ? "關卡" : "練習"}</p><h2 id="leave-title">${title}</h2><p id="leave-desc">${text}</p><div class="reset-actions"><button type="button" class="primary" data-leave-stay>繼續作答</button><button type="button" class="secondary leave-confirm" data-leave-go>離開${level ? "關卡" : "練習"}</button></div></section></div>`);
+  const title = level ? `要離開第 ${level} 關嗎？` : "要先休息嗎？";
+  const text = randomPractice
+    ? `現在是第 ${session.index + 1} 題。先休息請保留這個分頁，回首頁按「繼續練習」。結束這輪仍會保留作答紀錄。`
+    : level ? "離開後，下次要從這一關的開頭再玩。已扣的練習金不會退回。"
+    : "已作答的紀錄會保留，下次再玩會從頭開始。";
+  document.body.insertAdjacentHTML("beforeend", `<div class="bankrupt-overlay reset-overlay" data-leave-dialog role="dialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-desc">
+    <section class="bankrupt-dialog reset-dialog">
+      <h2 id="leave-title">${title}</h2><p id="leave-desc">${text}</p>
+      <div class="reset-actions">
+        <button type="button" class="primary" data-leave-stay>繼續作答</button>
+        ${randomPractice ? '<button type="button" class="secondary" data-leave-pause>先休息，回首頁</button>' : ""}
+        <button type="button" class="secondary leave-confirm" data-leave-go>${level ? "離開關卡" : "結束這輪"}</button>
+      </div>
+    </section></div>`);
   document.querySelector("[data-leave-stay]")?.focus();
 }
 function closeLeaveDialog(restoreFocus) {
   document.querySelector("[data-leave-dialog]")?.remove();
+  if (restoreFocus && practiceOpen() === "exercise") exercise.render();
   syncModalAccessibility();
   if (restoreFocus) leaveReturnFocus?.focus({ preventScroll: true });
   leaveReturnFocus = null;
 }
 function leavePractice(destination) {
   const kind = practiceOpen();
-  if (kind === "shop") shop.leaveLevel();
-  else if (kind === "exercise") exercise.leaveLevel();
-  if (destination && destination !== "leave") location.hash = destination;
+  const target = destination === "leave" ? undefined : destination;
+  if (kind === "shop") shop.leaveLevel(target);
+  else if (kind === "exercise") exercise.leaveLevel(target);
 }
 function goBack(event) {
   const target = router.backTarget();
@@ -90,6 +110,10 @@ for (const link of document.querySelectorAll("[data-header-home], .footer-brand"
 }
 document.addEventListener("click", (event) => {
   if (event.target.closest("[data-leave-stay]")) closeLeaveDialog(true);
+  else if (event.target.closest("[data-leave-pause]")) {
+    closeLeaveDialog(false);
+    location.hash = "#home";
+  }
   else if (event.target.closest("[data-leave-go]")) {
     const destination = leaveDestination;
     closeLeaveDialog(false);
@@ -116,6 +140,10 @@ document.querySelector("#toTop")?.addEventListener("click", () => {
   const reduce = reducedMotion();
   window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   document.querySelector("[data-header-home]")?.focus({ preventScroll: true });
+});
+window.addEventListener("hashchange", () => {
+  if (document.querySelector("[data-leave-dialog]")) closeLeaveDialog(false);
+  if (document.querySelector("[data-reset-dialog]")) closeResetDialog(false);
 });
 initIntegration(exercise, shop);
 router.init();
@@ -160,12 +188,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (button.hasAttribute("data-reset-confirm")) {
+    exercise.discard();
+    shop.discard();
     resetProgress();
     resetAllLevels();
-    try {
-      sessionStorage.removeItem("vault-exercise-v1");
-      sessionStorage.removeItem("vault-shop-session-v1");
-    } catch {}
     closeResetDialog(false);
     router.render();
     document.querySelector("#results-progress-settings")?.focus({ preventScroll: true });
@@ -177,7 +203,9 @@ document.addEventListener("click", (event) => {
     document.querySelector(".level-start-next")?.focus();
     return;
   }
-  if (button.hasAttribute("data-home")) {
+  if (button.hasAttribute("data-resume")) {
+    location.hash = exercise.canShowExplanation() ? "#explanation" : "#exercise";
+  } else if (button.hasAttribute("data-home")) {
     exercise.close();
     location.hash = "home";
   } else if (button.dataset.shopAction)

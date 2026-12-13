@@ -53,11 +53,14 @@ export function rewardsPage() {
   const themes = Object.values(levelThemes).map((theme) => ({ theme, progress: getLevelProgress(theme.id) }));
   const cleared = themes.reduce((total, { progress }) => total + progress.cleared, 0);
   const total = themes.length * LEVEL_COUNT;
+  const finished = cleared === total;
   return `<section class="results-dashboard game-results" aria-labelledby="results-title">
-    <div class="results-summary">
+    <div class="results-summary${finished ? " all-cleared" : ""}">
       <div class="results-title">
         <h1 id="results-title">我的成績</h1>
-        <p class="results-practiced">${practiced ? `已練習 ${practiced} / ${activeRandomQuestionIds.length} 題，包含闖關和三題練習。` : "選一個主題，開始你的第一關。"}</p>
+        ${finished
+          ? `<p class="results-victory">${pixelIcon("award", {size: 3})}九關全過！</p>`
+          : `<p class="results-practiced">${practiced ? `已練習 ${practiced} / ${activeRandomQuestionIds.length} 題，包含闖關和三題練習。` : "選一個主題，開始你的第一關。"}</p>`}
       </div>
       <div class="results-mascot" aria-hidden="true">
         <span class="results-sparkle"></span>
@@ -76,6 +79,11 @@ export function rewardsPage() {
         </div>
       </div>
     </div>
+    ${finished ? `<ul class="results-takeaways" aria-label="記住這三招">
+      <li>${pixelIcon("line")}陌生連結不要點</li>
+      <li>${pixelIcon("phone")}有人借錢，掛斷再查證</li>
+      <li>${pixelIcon("shop")}購物自己開官方 App</li>
+    </ul>` : ""}
     <div class="results-quick-actions" role="group" aria-label="成績捷徑">
       <button type="button" class="score-go" data-show-badges>${pixelIcon("award")}<span>查看勳章 <small>${reward.earned} / ${reward.badges.length} 枚</small></span><span aria-hidden="true">↓</span></button>
       <a class="score-go" href="#mistakes">${pixelIcon("flag")}<span>今日複習 ${practiced ? `<small>${due ? `待複習 ${due} 題` : "已完成"}</small>` : ""}</span><span aria-hidden="true">›</span></a>

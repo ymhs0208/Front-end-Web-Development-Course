@@ -8,7 +8,7 @@ export function pageNarration(hash, main) {
   if (round) {
     const recap = [...round.querySelectorAll("h1, :scope > p, li")].map(spokenText).join("。");
     return recap.replace(/([！？])。/g, "$1").replaceAll("・", "，")
-      .replace(/NT\$([\d,]+)/g, (_, amount) => amount.replaceAll(",", "") + " 元") + "。";
+      .replace(/NT\$([\d,]+)/g, (_, amount) => amount.replaceAll(",", "") + " 元").replace(/([^。！？])$/, "$1。");
   }
   switch (hash.replace(/^#/, "")) {
     case "practice":
@@ -17,7 +17,7 @@ export function pageNarration(hash, main) {
       return main.querySelector("[data-shop-speech]")?.innerText || "假購物網站找碴練習。";
     case "rewards":
     case "review":
-      return `我的成績。${[...main.querySelectorAll(".results-summary p, .score-card h3, .score-card .score-progress, .score-card .score-grade, .results-badges-heading p")].map(spokenText).join("。")}。每個主題都有按鈕，可以開始或繼續闖關。也可以按今日複習。`;
+      return `我的成績。${[...main.querySelectorAll(".results-summary p, .results-takeaways li, .score-card h3, .score-card .score-progress, .score-card .score-grade, .results-badges-heading p")].map(spokenText).join("。").replaceAll("！。", "！")}。可以按主題按鈕查看關卡，也可以按今日複習。`;
     case "guide":
       return [
         ...[...main.querySelectorAll(".guide-intro h1, .guide-intro p, .demo h2, .demo h3, .demo p, .demo-actions button, .guide-step h3, .guide-step p, .guide-sdg h2, .guide-sdg-lead, .guide-sdg-card h3, .guide-speech[open] summary, .guide-speech[open] p")]
@@ -32,6 +32,9 @@ export function pageNarration(hash, main) {
         .filter((node) => !node.closest("details:not([open])"))
         .map(spokenText).join("。") + "。";
     default:
+      if (main.querySelector("[data-resume]")) {
+        return `上次的練習還沒結束。按「繼續練習」，回到${spokenText(main.querySelector("[data-resume] .start-copy > span")).replace(/(\d+)\s*\/\s*(\d+) 題/, "$1 題，共 $2 題")}。`;
+      }
       if (hash.startsWith("#levels-"))
         return [...main.querySelectorAll(".levels-head h1, .level-start-next, .level-banner, .level-wallet, .level-result-badge, .level-result h2, .level-result-copy p, .level-board-progress-label, .level-number, .level-status, .level-title, .level-card-note, .level-card-prerequisite")].map((node) => node.innerText.replace(/[→]/g, "").replace(/\s+/g, "")).join("。");
       return "這裡可以練習辨認詐騙，保護自己的錢。按開始練習，有待複習的題目就先複習，沒有的話就從三種詐騙各抽一題。想闖關，請按選練習主題。也可以看我的成績，或按試玩與說明，試玩不扣練習金。";

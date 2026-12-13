@@ -37,13 +37,17 @@ export function toggleStreetMascot(button) {
   dialogue.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
-export function home() {
+export function home(session) {
+  const resume = session?.randomPractice && !session.complete;
   const review = reviewShortcut();
   const due = Boolean(review?.dueCount);
-  const reviewStatus = review && !due
+  const reviewStatus = !resume && review && !due
     ? `<span>${review.label}${review.detail ? ` ・ ${review.detail}` : ""}</span>`
     : "";
-  const practiceDescription = due ? `本輪 3 題，先複習 ${Math.min(3, review.dueCount)} 題` : "三種詐騙各抽一題";
+  const practiceDescription = resume
+    ? `${session.reviewPractice ? "今日複習" : "隨機練習"} 第 ${session.index + 1} / ${session.qs.length} 題${session.answered ? "解析" : ""}`
+    : due ? `本輪 3 題，先複習 ${Math.min(3, review.dueCount)} 題` : "三種詐騙各抽一題";
+  const action = resume ? "data-resume" : `data-start="${due ? "review" : "random"}"`;
   return `<section class="welcome-home senior-home pixel-home" aria-labelledby="welcome-title">
     <div class="city-cover">
       <div class="pixel-sky" aria-hidden="true"><span class="cloud cloud-1">${pixelCloud(8)}</span><span class="cloud cloud-2">${pixelCloud(5)}</span><span class="cloud cloud-3">${pixelCloud(6)}</span></div>
@@ -53,8 +57,8 @@ export function home() {
           <p class="home-direction">用生活情境練習防詐，不用付錢。</p>
         </div>
         <div class="home-start">
-          <button type="button" class="primary home-start-button" data-start="${due ? "review" : "random"}">
-            <span class="start-copy"><strong>開始練習</strong><span>${practiceDescription}</span>${reviewStatus}</span>
+          <button type="button" class="primary home-start-button" ${action}>
+            <span class="start-copy"><strong>${resume ? "繼續練習" : "開始練習"}</strong><span>${practiceDescription}</span>${reviewStatus}</span>
             <span class="start-arrow" aria-hidden="true">→</span>
           </button>
         </div>

@@ -50,6 +50,16 @@ test("round recap restores each result and offers targeted practice after a miss
   assert.match(completionCard(perfect), /round-scene is-perfect/);
 });
 
+test("a perfect round still offers the remaining due questions before another random round", () => {
+  const round = { qs: bank.slice(0, 3), score: 3, outcomes: [true,true,true], randomPractice: true, reviewPractice: true, money: 1000 };
+  const pending = completionCard(round, { dueCount: 4 });
+  assert.match(pending, /今天還有 4 題待複習/);
+  assert.match(pending, /data-start="review".*先複習 3 題/);
+  const done = completionCard(round, { dueCount: 0 });
+  assert.match(done, /今天的複習都完成了/);
+  assert.match(done, /data-start="random"/);
+});
+
 test("reading the recap speaks the balance and advice without repeating punctuation", () => {
   const lines = ["練習完成！\n共 3 題，答對 2 題。", "剩餘練習金 NT$1,000", "熟人借錢？\n待複習\n安全的做法・先掛斷"];
   const round = { querySelectorAll: () => lines.map(innerText => ({innerText})) };

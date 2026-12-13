@@ -37,6 +37,7 @@ const scenes = {
   ],
   rewards: [
     [".results-summary, .score-card", "enter", 36],
+    [".results-victory .pixel-icon", "confirm", 0, 140],
     [".results-mascot img", "settle", 0, 100],
     [".results-progress-track .is-filled", "charge", 34, 80, 9],
     [".results-badges", "enter", 0, 104],

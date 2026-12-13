@@ -20,6 +20,13 @@ export function guide() {
     <section class="guide-section" aria-labelledby="guide-steps-title">
       <h2 id="guide-steps-title">怎麼玩？</h2>
       ${guideSteps()}
+      <details class="guide-speech">
+        <summary>玩到一半可以先休息嗎？</summary>
+        <div class="guide-speech-body">
+          <p>玩三題練習時按「返回」，再按「先休息，回首頁」。保留這個分頁，稍後按「繼續練習」就能接著玩。另開一輪會取代原來的練習。</p>
+          <p>主題闖關答對就過關。還沒答對時離開，下次從這一關的開頭再玩。</p>
+        </div>
+      </details>
     </section>
 
 

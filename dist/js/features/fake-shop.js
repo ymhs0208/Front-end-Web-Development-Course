@@ -424,6 +424,10 @@ export function createShopController() {
       const outcome = decide(current, questionFor(current), Number(data.option), charge);
       if (!outcome.result) return;
       session = outcome.session;
+      if (session.level && session.correct) {
+        if (session.replay) noteLevelReplay("shop", session.level);
+        else recordLevelResult("shop", session.level, { correct: true, moneyAfter: session.money, optionIndex: session.choice });
+      }
       save();
       saveResult(outcome.result);
       render({ focus: session.modalOpen ? "[data-shop-action='dismiss']" : ".shop-result h1" });
@@ -441,12 +445,7 @@ export function createShopController() {
     } else if (name === "next" && session.level && session.stage === "result" && !session.modalOpen && session.correct === false) {
       startLevel(session.level, { replay: session.replay === true });
     } else if (name === "next" && session.level && session.stage === "result" && !session.modalOpen) {
-      if (session.replay) noteLevelReplay("shop", session.level);
-      else recordLevelResult("shop", session.level, { correct: session.correct, moneyAfter: session.money, optionIndex: session.choice });
-      stopSpeech();
-      session = null;
-      save();
-      location.hash = "levels-shop";
+      leaveLevel();
     } else if (name === "next") {
       session = nextScene(session);
       save();
@@ -455,18 +454,22 @@ export function createShopController() {
     }
   }
   // Leave the level from the 返回 button / header (after the confirmation).
-  function leaveLevel() {
-    if (!session) return;
-    const destination = session.level ? "levels-shop" : "practice";
+  function discard() {
     stopSpeech();
     session = null;
     save();
-    location.hash = destination;
+  }
+  function leaveLevel(destination) {
+    if (!session) return;
+    const target = destination || (session.level ? "levels-shop" : "practice");
+    discard();
+    location.hash = target;
   }
   return {
     start,
     startLevel,
     leaveLevel,
+    discard,
     render,
     action,
     pageSpeech: () => speechFor(session),

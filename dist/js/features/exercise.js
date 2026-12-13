@@ -19,7 +19,8 @@ import {
 import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=20261212c";
 import { compactOptions } from "../data/compact-options.js?v=nav-3";
 import { $, scrollToControl } from "../core/dom.js?v=20261212";
-import { bank, types } from "../data/questions.js?v=20261212";
+import { activeRandomQuestionIds, bank, types } from "../data/questions.js?v=20261212";
+import { dueReviewIds } from "../core/review-schedule.js?v=20261212";
 import {
   getState,
   recordResult,
@@ -509,10 +510,9 @@ export function createExerciseController({ refresh }) {
     start(theme.mode, null, { questions: [question], level, theme: themeId, replay });
   }
   // Leave the level from the 返回 button / header (after the confirmation).
-  function leaveLevel() {
+  function leaveLevel(destination) {
     if (!session) return;
-    const destination = session.level ? `levels-${session.levelTheme}` : "practice";
-    closeQuiz(destination);
+    closeQuiz(destination || (session.level ? `levels-${session.levelTheme}` : "practice"));
   }
   function finishLevel() {
     const themeId = session.levelTheme;
@@ -526,11 +526,16 @@ export function createExerciseController({ refresh }) {
         $("#main")?.focus({ preventScroll: true });
       return;
     }
+    closeQuiz(`levels-${themeId}`);
+  }
+  // Save before the explanation is shown, even if the player never taps Next.
+  function saveClearedLevel() {
+    const { levelTheme: themeId, level } = session;
     if (session.replay) {
       noteLevelReplay(themeId, level);
-      closeQuiz(`levels-${themeId}`);
       return;
     }
+    if (!canPlayLevel(themeId, level)) return;
     const progress = recordLevelResult(themeId, level, {
       correct: session.correct,
       moneyAfter: session.money,
@@ -555,7 +560,6 @@ export function createExerciseController({ refresh }) {
         });
       } catch {}
     }
-    closeQuiz(`levels-${themeId}`);
   }
   function start(mode, id, options = {}) {
     clearJobBlockExplanationTimer();
@@ -1010,6 +1014,7 @@ export function createExerciseController({ refresh }) {
         optionText: q.options[i],
         correct: session.correct,
       });
+    if (session.level && session.correct) saveClearedLevel();
     recordResult({ questionId: q.id, correct: session.correct });
     saveSession(session);
     renderQuestion();
@@ -1169,10 +1174,10 @@ export function createExerciseController({ refresh }) {
       renderQuestion();
       window.scrollTo(0, 0);
       $("#main").focus({ preventScroll: true });
-      } else {
-        session.complete = true;
-        saveSession(session);
-        refresh();
+    } else {
+      session.complete = true;
+      saveSession(session);
+      refresh();
       window.scrollTo(0, 0);
       $("#main").focus({ preventScroll: true });
       say(completionMessage(session));
@@ -1180,7 +1185,8 @@ export function createExerciseController({ refresh }) {
   }
   function renderResults() {
     session.money = getWalletBalance();
-    $("#quizBody").innerHTML = completionCard(session);
+    const dueCount = dueReviewIds(activeRandomQuestionIds, getState().attempts).length;
+    $("#quizBody").innerHTML = completionCard(session, { dueCount });
     playSceneMotion($("#quizBody"), "cleared");
   }
   function dismissBankruptcy() {
@@ -1428,16 +1434,21 @@ export function createExerciseController({ refresh }) {
       answer(1);
     }
   }
-  // Stop sounds and timers when another page is shown; the session stays so the user can come back.
-  function pause() {
-    document.body.classList.remove("is-call-fullscreen");
-    if (embeddedShop) { embeddedShop.destroy(); embeddedShop = null; }
+  // A submitted chat reply normally waits one second for the bubble to appear.
+  // Resolve it before navigation, so its wallet prompt cannot open behind another dialog.
+  function settleReply() {
+    if (chatReplyPending && !session?.answered && Number.isInteger(chatPendingAnswerIndex))
+      answer(chatPendingAnswerIndex, { fromChatReply: true });
+  }
+  function suspendTimers() {
     stopSpeech();
+    resetCallUi();
     clearJobReminderFollowupTimer();
     clearJobReplyFollowupTimer();
     clearBranchRedialTimer();
     phoneRingtone.stop();
     callRingtone.stop();
+    callRingtone.stopDecline();
     clearJobBlockExplanationTimer();
     clearCallIncomingTimer();
     clearCallResultTimer();
@@ -1445,28 +1456,25 @@ export function createExerciseController({ refresh }) {
       window.clearInterval(callClockTimer);
       callClockTimer = null;
     }
+  }
+  // Stop sounds and timers when another page is shown; the session stays so the user can come back.
+  function pause() {
+    if (chatReplyPending) resetChatComposer();
+    if (embeddedShop) { embeddedShop.destroy(); embeddedShop = null; }
+    suspendTimers();
+    document.body.classList.remove("is-call-fullscreen");
     document.body.classList.remove("support-call-screen-open");
     document.body.classList.remove("support-call-chat-open");
     document.body.classList.remove("line-job-menu-open");
   }
-  function closeQuiz(destination = "practice") {
-    if (embeddedShop) { embeddedShop.destroy(); embeddedShop = null; }
-    stopSpeech();
-    clearJobReminderFollowupTimer();
-    clearJobReplyFollowupTimer();
-    clearBranchRedialTimer();
-    resetCallUi();
-    phoneRingtone.stop();
-    clearJobBlockExplanationTimer();
-    clearCallIncomingTimer();
-    clearCallResultTimer();
-    callRingtone.stop();
+  function discard() {
+    pause();
     resetChatComposer();
-    document.body.classList.remove("support-call-screen-open");
-    document.body.classList.remove("support-call-chat-open");
-    document.body.classList.remove("line-job-menu-open");
     session = null;
     saveSession(null);
+  }
+  function closeQuiz(destination = "practice") {
+    discard();
     location.hash = destination;
   }
   function canShowJobBlockExplanation() {
@@ -1624,7 +1632,7 @@ export function createExerciseController({ refresh }) {
     lastViewport = size;
     // Browser chrome can resize the viewport repeatedly. CSS sizes the open
     // wallet, so keep its node, focus and scroll position until dismissal.
-    if ($("#quizBody .wallet-reminder-overlay")) return;
+    if ($("#quizBody .wallet-reminder-overlay") || $("[data-leave-dialog]")) return;
     if (["#exercise", "#explanation"].includes(location.hash) && session && !session.complete)
       render();
   }
@@ -1651,6 +1659,9 @@ export function createExerciseController({ refresh }) {
     sceneAction,
     startLevel,
     leaveLevel,
+    discard,
+    settleReply,
+    suspendTimers,
     pause,
     next,
     dismissWrongAnswer,

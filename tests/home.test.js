@@ -2,6 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { home } from "../dist/js/pages/home.js";
 import { sdgsPage } from "../dist/js/pages/sdgs.js";
+import { pageNarration } from "../dist/js/features/page-narration.js";
+
+test("a paused round reuses the one home action, including its spoken directions", () => {
+  const round = { randomPractice: true, reviewPractice: true, index: 1, qs: [{}, {}, {}], complete: false };
+  const paused = home(round);
+  assert.match(paused, /data-resume>/);
+  assert.match(paused, /繼續練習.*今日複習 第 2 \/ 3 題/);
+  assert.doesNotMatch(paused, /data-start=/);
+  const speech = pageNarration("#home", { querySelector: s => s.startsWith("[data-resume]") ? { innerText: "今日複習 第 2 / 3 題" } : null });
+  assert.match(speech, /繼續練習.*第 2 題，共 3 題/);
+  assert.doesNotMatch(home({ ...round, complete: true }), /data-resume/);
+  assert.doesNotMatch(home({ ...round, randomPractice: false, level: 1 }), /data-resume/);
+});
 
 test("homepage starts random practice by default and keeps the topic picker", () => {
   const markup = home();

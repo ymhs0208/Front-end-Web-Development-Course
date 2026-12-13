@@ -53,6 +53,22 @@ test("the single recovery comic is only on the familiar-call level map", () => {
   });
 });
 
+test("the final reminders appear only when all three routes are cleared", () => {
+  withStorage(() => {
+    for (const theme of Object.values(levelThemes)) {
+      for (let n = 1; n <= LEVEL_COUNT; n++) {
+        assert.doesNotMatch(rewardsPage(), /九關全過/);
+        recordLevelResult(theme.id, n, { correct: true });
+      }
+    }
+    const results = rewardsPage();
+    assert.match(results, /九關全過/);
+    assert.match(results, /陌生連結不要點.*掛斷再查證.*購物自己開官方 App/s);
+    resetLevels("line", "restart");
+    assert.doesNotMatch(rewardsPage(), /九關全過/);
+  });
+});
+
 test("levels unlock one at a time and share one wallet", () => {
   withStorage(() => {
     assert.equal(levelState("call", 1), "open");

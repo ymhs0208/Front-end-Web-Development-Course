@@ -1,4 +1,19 @@
 /* Results share one layout across LINE, calls and simulated shops. */
+body.pixel-theme [data-leave-dialog] .reset-actions {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.pixel-theme [data-leave-dialog] .reset-dialog {
+  padding: clamp(15px, 3vw, 24px);
+}
+body.pixel-theme [data-leave-dialog] .reset-actions button {
+  min-height: 58px;
+  padding: 8px;
+}
+body.pixel-theme [data-leave-dialog] .reset-dialog p {
+  font-size: var(--ui-copy-size);
+  line-height: 1.45;
+  text-align: left;
+}
 body.pixel-theme .exercise-page:has(.answer-summary, .round-result) {
   max-width: 1050px;
   margin-inline: auto;
@@ -589,6 +604,64 @@ body.pixel-theme .exercise-shell .round-list strong {
 }
 body.pixel-theme .exercise-shell .round-list .secured strong { background: #bdeacb; }
 body.pixel-theme .exercise-shell .round-list p { margin: 0; font-weight: 700; line-height: 1.5; }
+body.pixel-theme .exercise-shell .round-result .round-review-note {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-content: start;
+  align-items: center;
+  gap: 10px;
+  color: #143d68;
+  font-size: var(--ui-copy-size);
+  font-weight: 800;
+  line-height: 1.5;
+}
+body.pixel-theme .game-results .results-summary.all-cleared {
+  background:
+    linear-gradient(110deg,#fff9df 17%, transparent 90%),
+    radial-gradient(#ffeeb6 2px,transparent 2.2px) 0 0 / 14px 14px, #ffdb79;
+}
+.game-results .all-cleared .results-mascot::before {
+  background: #ffedb9;
+  box-shadow: inset 0 0 0 3px #f4bf47;
+}
+body.pixel-theme .all-cleared .results-victory {
+  margin-top: 10px;
+  align-items: center;
+  font-size: calc(clamp(21px,3vw,32px) * var(--fs,1));
+  font-weight: 900;
+  color: #743d0e;
+}
+.all-cleared .results-victory .pixel-icon { width: 1.25em; height: auto; }
+.game-results .results-takeaways {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  list-style: none;
+  margin: 0;
+  padding: 14px 18px;
+  gap: 13px;
+  font-size: var(--ui-copy-size);
+  font-weight: 800;
+  line-height: 1.4;
+  border: var(--px-border);
+  border-radius: 12px;
+  box-shadow: var(--px-shadow-sm);
+  background: #fffbec;
+  color: var(--px-ink);
+}
+.results-takeaways li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-wrap: pretty;
+}
+.results-takeaways .pixel-icon { flex: none; width: 1.55em; height: auto; }
+@media (min-width: 940px) {
+  .game-results .results-takeaways {
+    grid-template-columns: 1fr 1.27fr 1.13fr;
+    font-size: min(var(--ui-copy-size), 2.14vw);
+  }
+}
 @media (max-width: 560px) {
   body.pixel-theme .exercise-shell .round-result { grid-template-columns: minmax(0,1fr); gap: 12px; }
   body.pixel-theme .exercise-shell .round-result > p { justify-content: center; }
