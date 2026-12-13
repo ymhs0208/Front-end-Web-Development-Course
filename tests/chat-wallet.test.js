@@ -895,6 +895,8 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
   const delayedCallbacks = [];
   let nextTimerId = 0;
   let audioPlays = 0;
+  const savedResults = [];
+  let onResize;
   const audioUrls = [];
   const quizBody = { innerHTML: "" };
   const main = { focus() {} };
@@ -924,10 +926,11 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
   Object.defineProperty(globalThis, "window", {
     configurable: true,
     value: {
+      history: { replaceState(_state, _title, hash) { location.hash = hash; } },
       innerWidth: 390,
       innerHeight: 844,
       visualViewport: null,
-      addEventListener() {},
+      addEventListener(type, handler) { if (type === "resize") onResize = handler; },
       setTimeout: (callback, delay) => {
         if (delay === 1000) {
           const id = ++nextTimerId;
@@ -943,7 +946,9 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
       },
       setInterval: () => 1,
       clearInterval() {},
-      dispatchEvent() {},
+      dispatchEvent(event) {
+        if (event.type === "vault:result-saved") savedResults.push(event.detail.questionId);
+      },
       scrollTo() {},
       Audio: class {
         constructor(url) { this.src = url; this.currentTime = 0; audioUrls.push(url); }
@@ -1022,17 +1027,29 @@ test("question 9 menu mistakes show wrong-answer results while the block path ke
     exercise.sceneAction("open-job-menu");
     assert.match(quizBody.innerHTML, /class="line-job-menu-action is-block-highlighted"[^>]*data-scene-action="confirm-job-block"/);
     exercise.sceneAction("confirm-job-block");
+    exercise.sceneAction("confirm-job-block");
     assert.equal(exercise.getSession().interactionStage, "job-blocked");
     assert.equal(exercise.getSession().answered, true);
     assert.equal(exercise.getSession().correct, true);
     assert.equal(exercise.getSession().money, 1000);
     assert.match(quizBody.innerHTML, /line-job-explanation-pending/);
     assert.match(quizBody.innerHTML, /已封鎖/);
+    assert.doesNotMatch(quizBody.innerHTML, /答對了|answer-success-banner/);
+    assert.equal(exercise.canShowJobBlockExplanation(), false);
     assert.doesNotMatch(quizBody.innerHTML, /line-chat-device|line-job-explanation-page|line-job-explanation-overlay/);
     assert.equal(delayedCallbacks.length, 1);
     delayedCallbacks.shift().callback();
     assert.equal(location.hash, "#explanation");
     assert.match(quizBody.innerHTML, /line-job-explanation-page/);
+    assert.equal((quizBody.innerHTML.match(/答對了/g) || []).length, 1);
+    assert.doesNotMatch(quizBody.innerHTML, /line-job-explanation-pending/);
+    assert.equal(exercise.canShowJobBlockExplanation(), true);
+    assert.deepEqual(savedResults, ["line-scam-9"]);
+    assert.equal(exercise.getSession().score, 1);
+    quizBody.innerHTML = quizBody.innerHTML.replace("<details ", "<details open ");
+    window.innerHeight -= 60;
+    onResize();
+    assert.match(quizBody.innerHTML, /<details open /, "resizing keeps the existing verdict and expanded explanation");
     assert.doesNotMatch(quizBody.innerHTML, /line-chat-device|line-job-explanation-overlay|role="dialog"/);
     assert.match(quizBody.innerHTML, /為什麼要小心？/);
     assert.ok(quizBody.innerHTML.includes(question.explain));

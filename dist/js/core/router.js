@@ -2,8 +2,8 @@ import { $ } from "./dom.js?v=20261212";
 import { home } from "../pages/home.js?v=20261212b";
 import { practice } from "../pages/practice.js?v=20261212";
 import { mistakePage } from "../pages/mistakes.js?v=20261212b";
-import { rewardsPage } from "../pages/rewards.js?v=20261212";
-import { levelsPage } from "../pages/levels.js?v=anti-scam-comic";
+import { rewardsPage } from "../pages/rewards.js?v=20261213-rewards";
+import { levelsPage } from "../pages/levels.js?v=20261213-rewards";
 import { guide } from "../pages/guide.js?v=20261212b";
 import { sdgsPage } from "../pages/sdgs.js?v=20261212";
 import { stopSpeech } from "../features/accessibility.js?v=20261212b";
@@ -157,7 +157,10 @@ export function createRouter(exercise, shop) {
     const main = $("#main");
     const isMap = key.startsWith("levels-");
     const unlockedLevel = isMap && main.querySelector("[data-just-unlocked]") ? main.querySelector(".level-start-next")?.dataset.level : null;
-    playSceneMotion(main, isMap ? "map" : key, unlockedLevel ? `${key}:unlock:${unlockedLevel}` : key);
+    const playPageMotion = () => playSceneMotion(main, isMap ? "map" : key, unlockedLevel ? `${key}:unlock:${unlockedLevel}` : key);
+    const claim = main.querySelector("[data-reward-claim]");
+    if (claim) claim.addEventListener("vault:reward-closed", playPageMotion, { once: true });
+    else playPageMotion();
     updateNav(key);
     document.querySelectorAll("nav a").forEach((a) => {
       const active =

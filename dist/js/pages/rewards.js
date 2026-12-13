@@ -6,7 +6,7 @@ import { getRewards } from "../core/rewards.js?v=20261212";
 import { LEVEL_COUNT, getLevelProgress, getWalletBalance, gradeFor, levelThemes } from "../core/levels.js?v=shared-wallet";
 import { badgeIcon, rewardBadges } from "../components/badges.js?v=clear-rewards";
 import { pixelIcon } from "../components/pixel-art.js?v=20261212";
-import { renderRewardClaim } from "../features/reward-claim.js?v=clear-rewards";
+import { renderRewardClaim } from "../features/reward-claim.js?v=20261213-rewards";
 
 function levelSteps(cleared) {
   return `<ol class="score-steps" role="list" aria-label="各關狀態">${Array.from({ length: LEVEL_COUNT }, (_, index) => {

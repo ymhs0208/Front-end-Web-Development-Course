@@ -3,7 +3,7 @@ import { bank } from "../data/questions.js?v=20261212";
 import { LEVEL_COUNT, clearLevelEvent, getLevelProgress, gradeFor, levelState, levelThemes } from "../core/levels.js?v=shared-wallet";
 import { pixelIcon } from "../components/pixel-art.js?v=20261212";
 import { getPendingBadgeUnlocks } from "../core/store.js?v=nav-3";
-import { renderRewardClaim } from "../features/reward-claim.js?v=clear-rewards";
+import { renderRewardClaim } from "../features/reward-claim.js?v=20261213-rewards";
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);

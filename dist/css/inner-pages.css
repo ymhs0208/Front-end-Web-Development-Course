@@ -161,12 +161,15 @@ body.pixel-theme .game-results .results-quick-actions a.score-go { background: #
 .results-quick-actions .score-go small {
   font-size: var(--ui-label-size);
   font-weight: 800;
-  margin-inline-start: 6px;
   white-space: nowrap;
   display: inline-block;
   color: #36496c;
 }
 body.pixel-theme .game-results .results-quick-actions .score-go > span:not([aria-hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
   font-size: calc(23px * var(--fs,1));
   line-height: 1.4;
 }
@@ -191,6 +194,7 @@ body.pixel-theme :is(.results-dashboard .results-rules, .visual-guide .guide-spe
   font-size: calc(22px * var(--fs, 1));
   font-weight: 900;
   line-height: 1.45;
+  text-wrap: balance;
   color: var(--px-ink);
 }
 body.pixel-theme :is(.results-dashboard .results-rules, .visual-guide .guide-speech)[open] > summary {
@@ -217,8 +221,10 @@ body.pixel-theme .review-page .review-overview .mistake-count {
 }
 body.pixel-theme .review-page .review-overview .score-go {
   grid-area: play;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   width: min(100%, 460px);
-  padding: 10px 18px;
+  padding: 10px clamp(10px, 3vw, 18px);
   background: linear-gradient(#ffe986, #ffce33);
   box-shadow: inset 0 -4px #ec9c26, var(--px-shadow-sm);
   border: var(--px-border);
@@ -226,7 +232,12 @@ body.pixel-theme .review-page .review-overview .score-go {
   font-size: calc(25px * var(--fs,1));
   line-height: 1.3;
 }
-.review-overview .results-review small { display: block; font-size: var(--ui-label-size); }
+.review-overview .results-review small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--ui-label-size);
+  text-wrap: balance;
+}
 .review-group > h2 { margin: 0 0 14px; color: white; font-size: calc(26px * var(--fs,1)); }
 .review-group > h2 span { font-size: var(--ui-copy-size); color: #ffdf71; margin-left: .45em; }
 .review-intro, .review-group .mistake-list {
@@ -292,10 +303,6 @@ body.pixel-theme .review-page .review-card > p.review-card-safe strong { display
 }
 
 
-body.pixel-theme .level-board .level-node.is-open .level-card-action {
-  grid-row: auto;
-  margin-bottom: 13px;
-}
 body.pixel-theme .level-board .level-title { text-wrap: pretty; }
 
 /* The tutorial provides a short, playable rehearsal before the longer reading. */
@@ -433,6 +440,10 @@ body.pixel-theme .sdgs-map strong { font-size: var(--ui-label-size); white-space
 
 /* Mobile calling: keep the simulated phone, show its extra keys on demand. */
 body.pixel-theme .iphone-screen .call-tools-toggle { display: none; }
+body.is-call-fullscreen .iphone-screen :is(.iphone-caption-toggle, .iphone-text-button, .iphone-contacts-head button) {
+  min-height: 44px;
+  min-width: 44px;
+}
 body.pixel-theme.is-call-fullscreen .call-sim .call-sim-panel {
   background: #fffaf0;
   color: var(--px-ink);
@@ -459,6 +470,7 @@ body.pixel-theme.is-call-fullscreen .call-sim button.call-choice {
   font-size: calc(22px * var(--fs,1));
   min-height: 58px;
   line-height: 1.4;
+  text-wrap: balance;
 }
 body.pixel-theme.is-call-fullscreen .call-sim .call-panel-question { margin: 13px 0 8px; font-size: calc(25px * var(--fs,1)); }
 body.pixel-theme.is-call-fullscreen .call-sim .call-voice { gap: 8px; margin-top: 12px; }
@@ -476,7 +488,15 @@ body.pixel-theme.is-call-fullscreen .call-sim button.call-panel-read {
   padding: 8px 14px;
   border-radius: 10px;
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 640px) {
+  /* The dial pad and contact list use cqw. Limit their sizing area on tablets. */
+  body.is-call-fullscreen .iphone-screen:is(.is-ringing, .is-keypad, .is-contacts) {
+    container-type: inline-size;
+    padding-inline: max(0px, (100% - 420px) / 2);
+  }
+  body.is-call-fullscreen .iphone-screen.is-keypad {
+    padding-inline: max(0px, (100% - min(420px, 58dvh)) / 2);
+  }
   body.pixel-theme.is-call-fullscreen .call-sim .call-sim-panel {
     padding: 12px 14px 20px;
     border: 0;
@@ -552,19 +572,26 @@ body.pixel-theme.is-call-fullscreen .call-sim button.call-panel-read {
   body.is-call-fullscreen .iphone-screen.is-active .call-tools-toggle { grid-area: 2 / 1; }
   body.is-call-fullscreen .iphone-screen.is-active :is(.iphone-banner,.iphone-caption-toggle,.iphone-keys) { grid-column: 1 / -1; }
   body.is-call-fullscreen .iphone-screen.is-active .iphone-keys { margin: 7px auto; width: 100%; max-width: 450px; }
+  body.is-call-fullscreen .iphone-screen.is-active .iphone-key {
+    font-size: clamp(16px, 4.6cqw, 22px);
+    gap: 6px;
+  }
   body.is-call-fullscreen .iphone-screen.is-active .iphone-key > span { width: min(17cqw,73px); height: min(17cqw,73px); }
   body.is-call-fullscreen .iphone-screen.is-active .iphone-key svg { width: min(8cqw,36px); height: min(8cqw,36px); }
   body.pixel-theme.is-call-fullscreen .call-sim .call-panel-said { padding: 10px 12px; }
   body.pixel-theme.is-call-fullscreen .call-sim .call-voice > span:first-child { display: none; }
-  body.pixel-theme.is-call-fullscreen .call-sim .call-voice { display: flex; flex-wrap: wrap; }
-  body.pixel-theme.is-call-fullscreen .call-sim button.call-voice-button { padding: 5px 7px; margin: 0; flex-grow: 1; }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-voice {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1.5fr);
+  }
+  body.pixel-theme.is-call-fullscreen .call-sim button.call-voice-button { padding: 5px 7px; margin: 0; }
   body.pixel-theme.is-call-fullscreen .call-sim button.call-choice { padding: 9px 10px; gap: 9px; }
   body.pixel-theme.is-call-fullscreen .call-sim .call-choices { padding-bottom: 12px; }
 }
 
 
 /* Keep all call controls inside the available viewport, including a second ring. */
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 640px) {
   body.is-call-fullscreen .call-sim.is-ringing .old-iphone-glass {
     display: flex;
     flex-direction: column;
@@ -581,6 +608,86 @@ body.pixel-theme.is-call-fullscreen .call-sim button.call-panel-read {
     font-size: calc(25px * var(--fs,1));
     line-height: 1.25;
   }
+}
+/* A short screen still needs room for the accept button on a second call. */
+@media (max-width: 860px) and (max-height: 800px), (max-height: 640px) {
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing :is(.call-sim-phone, .iphone-screen) {
+    min-height: 0;
+  }
+  body.is-call-fullscreen .iphone-screen.is-ringing {
+    padding-bottom: 0;
+  }
+  body.is-call-fullscreen .iphone-screen.is-ringing .iphone-statusbar { display: none; }
+  body.is-call-fullscreen .call-sim.is-ringing .iphone-caller { margin-top: 10px; }
+  body.is-call-fullscreen .call-sim.is-ringing .iphone-screen .iphone-ring-actions {
+    padding-block: 0 max(10px, env(safe-area-inset-bottom));
+  }
+  body.is-call-fullscreen .iphone-ring-actions.is-forced {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+@media (max-height: 620px) {
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing .call-sim-panel {
+    padding-block: 6px;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing :is(.call-panel-lead, .call-panel-note) {
+    margin-bottom: 4px;
+    line-height: 1.25;
+  }
+  body.is-call-fullscreen .call-sim.is-ringing .call-panel-note { padding: 4px 8px; }
+  body.pixel-theme.is-call-fullscreen .call-sim button.call-panel-read {
+    min-height: 44px;
+    margin-top: 0;
+    padding-block: 4px;
+    line-height: 1.25;
+  }
+  body.is-call-fullscreen .iphone-round > span {
+    width: min(26cqw, max(62px, 12dvh));
+    height: min(26cqw, max(62px, 12dvh));
+  }
+}
+/* Landscape phones: keep the controls beside the instructions or caller. */
+@media (min-width: 540px) and (max-height: 640px) {
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing {
+    display: grid;
+    grid-template-areas: "panel phone";
+    grid-template-columns: minmax(0, 1fr) min(42%, 480px);
+    gap: 0;
+    align-items: stretch;
+  }
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing .call-sim-phone {
+    align-self: start;
+    height: calc(100dvh - 68px);
+  }
+  body.pixel-theme.is-call-fullscreen .call-sim.is-ringing .call-sim-panel {
+    display: grid;
+    align-content: center;
+    padding-block: clamp(3px, 100dvh - 320px, 14px);
+  }
+  body.is-call-fullscreen .call-sim.is-active .iphone-screen.is-keypad {
+    --dial-size: clamp(46px, (100dvh - 112px) / 4, min(14cqw, 84px));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    padding: 10px max(10px, (100% - 760px) / 2);
+  }
+  .iphone-screen.is-keypad .iphone-keypad {
+    grid-area: 1 / 2 / 4;
+    grid-template-columns: repeat(3, var(--dial-size));
+    margin: 0;
+    gap: 6px 14px;
+  }
+  .iphone-screen.is-keypad button.iphone-dial {
+    width: var(--dial-size);
+    height: var(--dial-size);
+  }
+  .iphone-dial strong { font-size: calc(var(--dial-size) * 0.48); }
+  .iphone-dial small { font-size: max(8px, var(--dial-size) * 0.14); margin-top: 1px; }
+  .iphone-screen.is-keypad .iphone-caller strong { font-size: clamp(23px, 4cqw, 32px); }
+  .iphone-screen.is-keypad .iphone-hangup { width: 60px; height: 60px; }
+  .iphone-screen.is-keypad .iphone-hangup svg { width: 30px; height: 30px; }
+  .iphone-screen.is-keypad button.iphone-text-button { font-size: 20px; }
 }
 @media (max-width: 520px) {
   body.pixel-theme.is-call-fullscreen .exercise-hud .branch-money {
@@ -600,10 +707,12 @@ body.pixel-theme.is-call-fullscreen .call-sim button.call-panel-read {
   body.pixel-theme.is-call-fullscreen .call-sim .call-panel-step { font-size: 18px; }
   body.pixel-theme.is-call-fullscreen .call-sim .call-voice { gap: 6px; }
 }
+@media (max-width: 380px) {
+  body.pixel-theme.is-call-fullscreen .call-sim .call-voice { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  body.pixel-theme.is-call-fullscreen .call-sim .call-voice .is-replay { grid-column: 1 / -1; width: 100%; }
+}
 @media (max-width: 370px) {
   body.pixel-theme.is-call-fullscreen .site-header #navBack { padding-inline: 7px; min-width: 0; }
-  body.pixel-theme.is-call-fullscreen .call-sim .call-voice { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
-  body.pixel-theme.is-call-fullscreen .call-sim .call-voice .is-replay { grid-column: 1 / -1; width: 100%; }
   body.pixel-theme .site-header .site-header-inner { padding-inline: 7px; gap: 5px; }
 }
 
@@ -698,6 +807,7 @@ body.pixel-theme .exercise-shell .shop-fiction-note {
   background: #fffaf0;
   margin: 0;
   padding: 0 12px 10px;
+  text-wrap: balance;
 }
 body.pixel-theme .exercise-shell .shop-choices { gap: 13px; padding-inline: 10px; }
 body.pixel-theme .exercise-shell .shop-choice {
@@ -705,10 +815,18 @@ body.pixel-theme .exercise-shell .shop-choice {
   border-radius: 12px;
   padding: 12px;
   min-height: 68px;
+  text-wrap: balance;
   line-height: 1.45;
   box-shadow: 0 3px #1a3056;
 }
 body.pixel-theme .exercise-shell .shop-actions { margin: 13px 10px 18px; }
+/* The second step has a longer label than the pair of clue controls. */
+body.pixel-theme .exercise-shell .shop-actions:has([data-shop-action="back-to-find"]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10em), 1fr));
+  font-size: var(--ui-copy-size);
+}
+body.pixel-theme .exercise-shell .shop-actions .shop-read { font-size: var(--ui-copy-size); }
 body.pixel-theme .exercise-shell .shop-tip-pop {
   border: var(--px-border);
   border-radius: 14px;
@@ -735,6 +853,7 @@ body.pixel-theme .exercise-shell .line-chat-question .line-chat-app-header { bac
 body.pixel-theme .exercise-shell .line-chat-question .line-sim-contact :is(strong,small) {
   white-space: normal;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 body.pixel-theme .exercise-shell .line-chat-question .line-sim-contact strong { font-size: var(--ui-copy-size); }
 body.pixel-theme .exercise-shell .line-chat-question .line-sim-contact small,
@@ -749,6 +868,13 @@ body.pixel-theme .exercise-shell .line-chat-question .line-chat-link-preview sma
 }
 body.pixel-theme .exercise-shell .line-chat-question .line-chat-composer-choice { background: #fffaf0; }
 body.pixel-theme .exercise-shell .line-chat-question .line-chat-read { background: #e0edff; }
+@media (max-width: 360px) {
+  body.pixel-theme .exercise-shell .line-chat-question .line-chat-read {
+    padding-inline: 6px;
+    font-size: var(--ui-copy-size);
+    text-wrap: balance;
+  }
+}
 body.pixel-theme .exercise-shell .line-chat-question .line-chat-choice-button { border-radius: 12px; }
 @media (prefers-reduced-motion: no-preference) {
   .demo-progress .lit { animation: stage-progress 380ms ease-out; }
@@ -782,4 +908,20 @@ body.pixel-theme .guide-sdg .guide-sdg-more {
   line-height: 1.4;
 }
 body.pixel-theme .guide-sdg .guide-sdg-more span { font-size: 1.4em; }
+@media (max-width: 650px) {
+  body.pixel-theme .guide-sdg .guide-sdg-more {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: var(--ui-copy-size);
+    text-wrap: balance;
+  }
+  .guide-speech-links a {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
 body.pixel-theme .review-page .review-rules { margin-top: 0; }

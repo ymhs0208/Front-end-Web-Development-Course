@@ -88,10 +88,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .badge-unlock-notice:not(.is-participation) .badge-unlock-panel {
+  .badge-unlock-notice.is-visible:not(.is-participation) .badge-unlock-panel {
     animation: badge-notice-arrive 420ms cubic-bezier(.2,.72,.27,1) both;
   }
-  .badge-unlock-notice:not(.is-participation) .badge-unlock-icon {
+  .badge-unlock-notice.is-visible:not(.is-participation) .badge-unlock-icon {
     animation: badge-notice-medal 470ms ease-out 130ms both;
   }
 }
@@ -107,137 +107,195 @@
   100% { transform: none; }
 }
 
+body:has(.reward-claim) { overflow: hidden; }
 .reward-claim {
   position: fixed;
   z-index: 120;
   inset: 0;
   display: grid;
-  place-items: center;
-  padding: 12px;
-  background: #111b3bd9;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  padding: 16px 12px;
+  background: #111b3bdb;
+  overscroll-behavior: contain;
 }
-
 .reward-claim-card {
-  width: min(100%, 510px);
-  max-height: calc(100dvh - 24px);
+  display: grid;
+  grid-template-areas: "heading" "stage" "details" "actions";
+  grid-template-rows: auto auto minmax(52px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: min(100%, 526px);
+  max-height: calc(100dvh - 32px);
   overflow: auto;
   overscroll-behavior: contain;
   padding: clamp(14px, 4vw, 24px);
   border: 3px solid #141e40;
-  border-radius: 14px;
+  border-radius: 16px;
   background: #fffbef;
-  box-shadow: 0 0 0 3px #ffe28c, 0 12px 0 #0d1530;
+  box-shadow: 0 0 0 3px #ffe28c, 0 10px 0 #0d1530;
   color: #182346;
   text-align: center;
 }
-
 .reward-claim-card [hidden] { display: none !important; }
 .reward-claim-card :is(h2, p, ul) { margin: 0; }
+.reward-claim-heading {
+  grid-area: heading;
+  display: grid;
+  justify-items: center;
+}
 .reward-claim-card h2 {
+  margin-top: 5px;
   font-size: calc(30px * var(--fs, 1));
   font-weight: 900;
   line-height: 1.25;
 }
-.reward-claim-card h2:focus {
+.reward-claim-card h2:focus { outline: none; }
+.reward-claim-card h2:focus-visible {
+  text-decoration: underline 3px #c78511;
+  text-underline-offset: .14em;
+}
+.reward-claim-result:focus-visible {
   outline: 3px solid #415dad;
   outline-offset: 2px;
   border-radius: 4px;
 }
 .reward-claim-kicker {
   display: inline-block;
-  padding: 2px 11px;
-  border-radius: 5px;
-  background: #e4eafe;
-  color: #2d438b;
+  padding: 3px 13px;
+  border-radius: 6px;
   font-size: calc(16px * var(--fs, 1));
-  font-weight: 900;
   line-height: 1.4;
 }
 
+/* The chest, lid, flight paths and resting slots use the same stage dimensions. */
 .reward-claim-stage {
   position: relative;
-  display: grid;
-  container-type: inline-size;
-  height: clamp(108px, 21dvh, 170px);
-  place-items: center;
+  grid-area: stage;
+  container-type: size;
+  height: clamp(150px, 26dvh, 218px);
   isolation: isolate;
   overflow: hidden;
-  margin: 9px 0;
-  border: 2px solid #1e2b59;
-  border-radius: 8px;
+  border: 3px solid #172651;
+  border-radius: 12px;
   background:
-    radial-gradient(ellipse at 50% 74%, #586ab5, transparent 67%),
-    radial-gradient(circle, #b6c4fb66 1px, transparent 1.5px) 0 0 / 14px 14px,
-    #232f68;
+    radial-gradient(ellipse at 50% 70%, #7386e2, transparent 67%),
+    radial-gradient(circle, #c2cdff50 1px, transparent 1.5px) 0 0 / 14px 14px,
+    linear-gradient(#1b285e, #324891 80%, #2a3d7d 80%);
+  box-shadow: inset 0 -5px #1d2f68;
 }
-.reward-claim-rays,
-.reward-claim-treasure,
-.reward-claim-lock {
+.reward-claim-stage::before,
+.reward-claim-stage::after {
   position: absolute;
-  grid-area: 1 / 1;
+  content: "";
+  pointer-events: none;
+}
+.reward-claim-stage::before {
+  left: 12%;
+  top: 24%;
+  width: 4px;
+  height: 4px;
+  background: #fff5c5;
+  box-shadow: 12cqw 17cqh #ffe593, 6cqw 48cqh #b8d3ff,
+    57cqw -12cqh #b8d3ff, 69cqw 14cqh #ffe593, 78cqw 39cqh #fff5c5,
+    72cqw 53cqh #b8d3ff, 19cqw -8cqh #fff5c5;
+}
+.reward-claim-stage::after {
+  bottom: 6%;
+  left: 50%;
+  width: min(90cqh, 70cqw);
+  height: 9%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: #14194188;
+  z-index: -1;
 }
 .reward-claim-rays {
-  width: 270px;
-  height: 270px;
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(190cqh, 140cqw);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: repeating-conic-gradient(#ffdb65aa 0 12deg, transparent 12deg 31deg);
-  mask-image: radial-gradient(#000 28%, transparent 71%);
+  background: radial-gradient(circle, #fffbc8, transparent 46%),
+    repeating-conic-gradient(#ffd45dbf 0 11deg, transparent 11deg 30deg);
+  mask-image: radial-gradient(#000 19%, transparent 68%);
   opacity: 0;
 }
 .reward-claim-treasure {
-  width: 120px;
-  height: 46px;
-  transform: translateY(23px);
+  --straps: linear-gradient(90deg, transparent 11%, #703e2b 11% 13%, #ffde70 13% 21%, #703e2b 21% 23%,
+    transparent 23% 77%, #703e2b 77% 79%, #ffde70 79% 87%, #703e2b 87% 89%, transparent 89%);
+  position: absolute;
+  width: min(78cqh, 62cqw, 164px);
+  height: 27%;
+  left: 50%;
+  bottom: 12%;
+  translate: -50% 0;
+  transform-origin: bottom;
   border: 4px solid #151c3a;
-  border-radius: 5px;
-  background:
-    linear-gradient(90deg, transparent 12%, #ffdd76 12% 21%, transparent 21% 79%, #ffdd76 79% 88%, transparent 88%),
-    #935336;
-  box-shadow: inset 0 -8px #5c3540, 0 6px #151c3aa6;
+  border-radius: 4px 4px 8px 8px;
+  background: var(--straps), linear-gradient(#d37738 46%, #803729 46% 53%, #ae5332 53%);
+  box-shadow: inset 0 -6px #623242, 0 4px #161f46;
+}
+.reward-claim-lid {
+  position: absolute;
+  inset: auto -4px 100%;
+  height: 23cqh;
+  border: 4px solid #151c3a;
+  border-radius: 13px 13px 3px 3px;
+  background: var(--straps), linear-gradient(#ef9c50 60%, #cb6533 60%);
+  box-shadow: inset 0 5px #ffcb7c;
+  transform-origin: center bottom;
+}
+.reward-claim:not(.is-opening, .is-claimed) .reward-claim-treasure {
+  transform: translateY(-9cqh);
 }
 .reward-claim-treasure::before {
   position: absolute;
-  inset: -27px -4px auto;
-  height: 32px;
-  border: 4px solid #151c3a;
-  border-radius: 12px 12px 3px 3px;
-  background:
-    linear-gradient(90deg, transparent 12%, #ffdd76 12% 21%, transparent 21% 79%, #ffdd76 79% 88%, transparent 88%),
-    #c57945;
-  box-shadow: inset 0 5px #f2b369;
-  transform-origin: center bottom;
   content: "";
+  inset: auto -3px 100%;
+  height: 9cqh;
+  background: #fff7a3;
+  border: 3px solid #ab6024;
+  border-radius: 6px;
+  box-shadow: 0 -7px 19px 5px #ffdd52, inset 0 2px white;
+  opacity: 0;
 }
-.reward-claim-lock svg { display: block; width: 47px; height: 47px; }
-.reward-claim-prizes {
-  --prize-gap: clamp(4px, 1.4vmin, 10px);
-  --prize-width: clamp(62px, 10dvh, 82px);
+.reward-claim-lock {
+  display: grid;
   position: absolute;
-  inset: 0;
+  width: 37%;
+  left: 50%;
+  top: 0;
+  translate: -50% -55%;
+}
+.reward-claim-lock svg { width: 100%; height: auto; }
+.reward-claim-prizes {
+  --gap: clamp(5px, 4cqh, 10px);
+  --size: min(90px, (52cqh - var(--gap)) / var(--rows),
+    (100cqw - 20px - (var(--columns) - 1) * var(--gap)) / var(--columns));
+  --step: calc(var(--size) + var(--gap));
   display: flex;
+  position: absolute;
+  inset: 0 0 34%;
   align-items: center;
   justify-content: center;
-  gap: var(--prize-gap);
-  pointer-events: none;
+  flex-direction: column;
+  gap: var(--gap);
 }
-.has-medals .reward-claim-prizes {
-  --prize-width: min(
-    clamp(38px, 22vmin, 80px),
-    13dvh,
-    calc((100cqi - 12px - (var(--prize-count) - 1) * var(--prize-gap)) / var(--prize-count))
-  );
-}
+.reward-claim-row { display: flex; gap: var(--gap); }
 .reward-claim-prize {
   display: grid;
-  flex: 0 1 var(--prize-width);
-  min-width: 0;
-  aspect-ratio: 1;
+  width: var(--size);
+  height: var(--size);
   place-items: center;
   border: 3px solid #a16b22;
-  border-radius: 18px;
+  border-radius: 20%;
   background: #ffe28a;
   color: #6a3f10;
-  box-shadow: 0 5px #744c29, inset 0 4px #fff0ba, 0 0 25px #ffdb747d;
+  box-shadow: 0 4px #744c29, inset 0 4px #fff0ba, 0 0 20px #ffdb747d;
   opacity: 0;
 }
 .reward-claim-prize svg { width: 72%; height: 72%; }
@@ -245,55 +303,74 @@
   border-color: transparent;
   background: transparent;
   box-shadow: none;
-  filter: drop-shadow(0 3px 0 #1a1748) drop-shadow(0 0 7px #fff4aeb0);
+  filter: drop-shadow(0 3px 0 #1a1748) drop-shadow(0 0 6px #fff4ae9e);
 }
 .reward-claim-prize.prize-medal svg { width: 100%; height: 100%; }
+.prize-medal:has(.pixel-icon) {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9d6 55%, #f1b951 56% 65%, #703d29 66%);
+}
+.reward-claim-prize.prize-medal .pixel-icon { width: 63%; height: 63%; }
 .reward-claim-card.grade-silver .prize-wallet,
 .reward-claim-card.grade-silver .reward-claim-grade { background: #e7edfa; border-color: #8193b4; }
 .reward-claim-card.grade-bronze .prize-wallet,
 .reward-claim-card.grade-bronze .reward-claim-grade { background: #ffe1c1; border-color: #ad744c; }
 .reward-claim-card.grade-iron .prize-wallet,
 .reward-claim-card.grade-iron .reward-claim-grade { background: #e3e6f1; border-color: #78829f; }
-.is-claimed .reward-claim-rays { opacity: .75; }
-.is-claimed .reward-claim-prize { opacity: 1; translate: 0 -18px; }
-.is-claimed .reward-claim-lock { opacity: 0; }
-.is-claimed .reward-claim-treasure::before { transform: perspective(160px) rotateX(65deg); }
 
 .reward-claim-sparks {
   position: absolute;
-  inset: 50%;
+  top: 58%;
+  left: 50%;
   pointer-events: none;
 }
 .reward-claim-sparks i {
   position: absolute;
-  width: 8px;
-  height: 8px;
-  background: #ffdf71;
-  box-shadow: 2px 2px #f4933e;
+  width: 10px;
+  height: 10px;
+  background: #fff29b;
+  clip-path: polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);
   opacity: 0;
-  --spark-y: -40px;
+  rotate: calc(var(--spark) * 30deg + 15deg);
+  --distance: min(41cqw, 55cqh);
 }
-.reward-claim-sparks i:nth-child(1) { --spark-x: -106px; --spark-y: -20px; }
-.reward-claim-sparks i:nth-child(2) { --spark-x: -73px; }
-.reward-claim-sparks i:nth-child(3) { --spark-x: -95px; --spark-y: 34px; }
-.reward-claim-sparks i:nth-child(4) { --spark-x: 76px; }
-.reward-claim-sparks i:nth-child(5) { --spark-x: 104px; --spark-y: 8px; }
-.reward-claim-sparks i:nth-child(6) { --spark-x: 68px; --spark-y: 46px; }
-.reward-claim-sparks i:nth-child(7) { --spark-x: -28px; --spark-y: -60px; }
-.reward-claim-sparks i:nth-child(8) { --spark-x: 37px; --spark-y: -58px; }
-.reward-claim-sparks i:nth-child(even) {
-  border-radius: 50%;
-  background: #f9e9ff;
-  box-shadow: 2px 2px #b59cf2;
-}
+.reward-claim-sparks i:nth-child(even) { background: #f9e9ff; --distance: min(34cqw, 42cqh); }
+.reward-claim-sparks i:nth-child(3n) { background: #ffd34e; width: 14px; height: 14px; }
 
-.reward-claim-result { display: grid; gap: 8px; }
+/* The resting pose is shared by normal completion, skip and reduced motion. */
+.reward-claim:is(.is-opening, .is-claimed) .reward-claim-lid { transform: perspective(180px) rotateX(112deg); }
+.reward-claim:is(.is-opening, .is-claimed) .reward-claim-lock { opacity: 0; }
+.reward-claim:is(.is-opening, .is-claimed) .reward-claim-rays { opacity: .85; }
+.reward-claim:is(.is-opening, .is-claimed) .reward-claim-prize,
+.reward-claim:is(.is-opening, .is-claimed) .reward-claim-treasure::before { opacity: 1; }
+
+#reward-claim-description {
+  grid-area: details;
+  align-self: center;
+  text-wrap: balance;
+}
+.reward-claim-result {
+  grid-area: details;
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  scrollbar-color: #6577b3 #f5ecd5;
+  background:
+    linear-gradient(#fffbef 40%, transparent) top / 100% 24px local,
+    linear-gradient(transparent, #fffbef 60%) bottom / 100% 24px local,
+    linear-gradient(#14245242, transparent) top / 100% 10px scroll,
+    linear-gradient(transparent, #14245242) bottom / 100% 10px scroll;
+  background-repeat: no-repeat;
+}
 .reward-claim-grade {
   padding: 4px 8px;
   border: 1px solid #c29b46;
   border-radius: 7px;
   background: #fff3c8;
   line-height: 1.35;
+  text-wrap: balance;
 }
 .reward-claim-grade strong { font-size: calc(24px * var(--fs, 1)); }
 .reward-claim-grade p,
@@ -320,7 +397,7 @@
 }
 .reward-claim-medals li span { display: grid; flex: 0 0 38px; place-items: center; }
 .reward-claim-medals svg { width: 36px; height: 36px; }
-.reward-claim-actions { display: grid; gap: 6px; margin-top: 10px; }
+.reward-claim-actions { grid-area: actions; display: grid; }
 body.pixel-theme .reward-claim-actions .primary,
 .reward-claim-skip {
   width: 100%;
@@ -346,82 +423,129 @@ body.pixel-theme .reward-claim-actions .primary,
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .is-claimed:not(.is-instant) .reward-claim-lock { animation: prize-lock-open 310ms ease-out both; }
-  .is-claimed:not(.is-instant) .reward-claim-treasure::before { animation: prize-chest-open 370ms 170ms ease-out both; }
-  .is-claimed:not(.is-instant) .reward-claim-prize { animation: prize-arrive 490ms cubic-bezier(.2,.7,.36,1) 310ms both; }
-  .is-claimed:not(.is-instant) .reward-claim-rays { animation: prize-rays 690ms ease-out 310ms both; }
-  .is-claimed:not(.is-instant) .reward-claim-sparks i { animation: prize-spark 540ms ease-out 350ms both; }
-  .is-claimed:not(.is-instant) .reward-claim-grade,
-  .is-claimed:not(.is-instant) .reward-claim-medals li {
-    animation: prize-text 260ms ease-out calc(330ms + 65ms * var(--reward-order, 0));
+.reward-claim-actions [data-open-reward]:disabled {
+  position: relative;
+  overflow: hidden;
+  opacity: 1;
+  cursor: progress;
+}
+.reward-claim-actions [data-open-reward]:disabled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 34%, #fff8 48%, transparent 62%);
+}
+@media (max-height: 660px), (max-width: 380px) {
+  .reward-claim-card { padding: 12px; gap: 8px; grid-template-rows: auto auto minmax(50px, 1fr) auto; }
+  .reward-claim-card h2 { font-size: calc(25px * var(--fs, 1)); }
+  .reward-claim-stage { height: clamp(130px, 24dvh, 178px); }
+  .reward-claim-medals li { padding-block: 3px; }
+}
+@media (min-width: 470px) and (max-height: 530px) {
+  .reward-claim-card {
+    width: min(100%, 820px);
+    grid-template-areas: "heading details" "stage details" "stage actions";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 10px 16px;
+    padding: 12px;
+    height: min(100dvh - 32px, 354px);
   }
-  .is-claimed:not(.is-instant) .has-medals .reward-claim-lock {
-    animation-duration: 440ms;
-  }
-  .is-claimed:not(.is-instant) .has-medals .reward-claim-treasure::before {
-    animation-delay: 285ms;
-  }
-  .is-claimed:not(.is-instant) .has-medals .reward-claim-rays {
-    animation-delay: 460ms;
-    animation-duration: 880ms;
-  }
-  .is-claimed:not(.is-instant) .has-medals .reward-claim-prize {
-    animation: medal-from-chest 760ms cubic-bezier(.2,.7,.36,1) calc(480ms + 125ms * var(--reward-order, 0)) both;
-  }
-  .is-claimed:not(.is-instant) .has-medals .reward-claim-sparks i {
-    animation-delay: 540ms;
-  }
-  .is-claimed:not(.is-instant) .has-medals .reward-claim-sparks i:nth-child(even) {
-    animation-delay: 755ms;
-  }
-  .is-claimed:not(.is-instant):has(.has-medals) .reward-claim-medals li {
-    animation: medal-received 390ms ease-out calc(1080ms + 125ms * var(--reward-order, 0));
-  }
+  .reward-claim-heading { align-self: center; }
+  .reward-claim-stage { height: 100%; min-height: 115px; }
+  .reward-claim-result { align-content: safe center; }
+  .reward-claim-result .reward-claim-grade strong { font-size: var(--ui-copy-size); }
+}
+@media (max-height: 440px) and (max-width: 469px) {
+  .reward-claim-card { gap: 6px; padding: 8px; }
+  .reward-claim-kicker { display: none; }
+  .reward-claim-stage { height: 116px; }
+  .reward-claim-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px), 1fr)); }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .reward-claim:not(.is-instant, .is-closing) .reward-claim-card {
+    animation: claim-enter 300ms cubic-bezier(.2,.72,.27,1) backwards;
+  }
+  .reward-claim:not(.is-instant).is-closing { animation: claim-exit 190ms ease-in forwards; }
+  .reward-claim:not(.is-instant).is-closing .reward-claim-card { animation: claim-away 190ms ease-in forwards; }
+  .is-opening .reward-claim-treasure { animation: chest-bounce 810ms ease-out backwards; }
+  .is-opening .reward-claim-lock { animation: prize-unlock 460ms 90ms ease-in backwards; }
+  .is-opening .reward-claim-lid { animation: prize-open 540ms 430ms ease-out backwards; }
+  .is-opening .reward-claim-treasure::before { animation: prize-light 420ms 510ms ease-out backwards; }
+  .is-opening .reward-claim-rays { animation: prize-rays 1040ms 540ms ease-out backwards; }
+  .is-opening .reward-claim-sparks i { animation: prize-spark 720ms 680ms ease-out backwards; }
+  .is-opening .reward-claim-sparks i:nth-child(even) { animation-delay: 920ms; }
+  .is-opening .reward-claim-prize {
+    animation: medal-from-chest 920ms cubic-bezier(.22,.66,.32,1) calc(690ms + 180ms * var(--reward-order)) backwards;
+  }
+  .is-opening [data-open-reward]::after { animation: prize-sheen 1100ms linear infinite; }
+  .is-opening .reward-claim-stage.is-paused *,
+  .is-opening .reward-claim-stage.is-paused *::before { animation-play-state: paused; }
+  .is-claimed:not(.is-instant) :is(.reward-claim-grade, .reward-claim-medals li) {
+    animation: prize-receipt 300ms ease-out calc(50ms * var(--reward-order, 0)) backwards;
+  }
+  .reward-badge.just-collected .reward-emblem { animation: badge-notice-medal 560ms ease-out 100ms backwards; }
+
+  /* The next checkpoint should light up only once the reward is out of the way. */
+  main:has(> .reward-claim) .level-node.is-cleared::before,
+  main:has(> .reward-claim) .level-node[data-just-unlocked] :is(.level-number, .level-status) {
+    animation-play-state: paused;
+  }
+}
+@keyframes claim-enter {
+  from { opacity: 0; transform: translateY(14px) scale(.96); }
+  70% { transform: translateY(-2px) scale(1.006); }
+}
+@keyframes claim-exit { to { opacity: 0; } }
+@keyframes claim-away { to { transform: translateY(9px) scale(.97); } }
+@keyframes chest-bounce {
+  0% { transform: translateY(-9cqh); }
+  12% { transform: translateY(-8cqh) scale(1.04,.92) rotate(-3deg); }
+  25% { transform: translateY(-9cqh) rotate(3deg); }
+  41% { transform: translateY(-6cqh) scale(1.04,.94) rotate(-2deg); }
+  63% { transform: translateY(-4cqh) scale(.97,1.05); }
+  83% { transform: scale(1.03,.96); }
+}
+@keyframes prize-unlock {
+  0% { opacity: 1; transform: none; }
+  28% { opacity: 1; transform: rotate(-12deg); }
+  52% { opacity: 1; transform: translateY(-6px) rotate(12deg) scale(1.1); }
+  100% { opacity: 0; transform: translate(15px,-28cqh) rotate(32deg) scale(.58); }
+}
+@keyframes prize-open {
+  from { transform: perspective(180px) rotateX(0); }
+  66% { transform: perspective(180px) rotateX(125deg); }
+}
+@keyframes prize-light {
+  from { opacity: 0; transform: scaleX(.2); }
+  55% { opacity: 1; transform: scaleX(1.05); }
+}
+@keyframes prize-rays {
+  from { opacity: 0; transform: scale(.25) rotate(-37deg); }
+  43% { opacity: 1; }
+  to { opacity: .85; transform: none; }
+}
+@keyframes prize-spark {
+  from { opacity: 0; transform: scale(.45); }
+  24% { opacity: 1; }
+  to { opacity: 0; transform: translateY(calc(-1 * var(--distance))) rotate(100deg); }
+}
 @keyframes medal-from-chest {
   from {
     opacity: 0;
-    transform: translate(calc(var(--reward-from) * (var(--prize-width) + var(--prize-gap))), 38px) scale(.3) rotate(-12deg);
+    transform: translate(calc(var(--from-col) * var(--step)), calc(27cqh + var(--from-row) * var(--step))) scale(.18) rotate(-18deg);
   }
-  27% { opacity: 1; }
-  62% { opacity: 1; transform: translateY(-9px) scale(1.13) rotate(5deg); }
-  82% { transform: translateY(3px) scale(.97) rotate(-2deg); }
+  25% { opacity: 1; }
+  62% { transform: translateY(-2cqh) scale(1.06) rotate(3deg); }
+  82% { transform: translateY(1cqh) scale(.97) rotate(-2deg); }
   to { opacity: 1; transform: none; }
 }
-@keyframes medal-received {
-  36% {
-    border-color: #bf8825;
-    background: #fff1c1;
-    box-shadow: 0 0 0 3px #f3ce69;
-  }
+@keyframes prize-sheen {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
 }
-
-@keyframes prize-lock-open {
-  0% { opacity: 1; }
-  17% { opacity: 1; transform: rotate(-12deg); }
-  40% { opacity: 1; transform: rotate(11deg); }
-  100% { opacity: 0; transform: translate(17px, -43px) rotate(36deg) scale(.7); }
-}
-@keyframes prize-chest-open {
-  from { transform: perspective(160px) rotateX(0); }
-  66% { transform: perspective(160px) rotateX(78deg); }
-}
-@keyframes prize-arrive {
-  0% { opacity: 0; transform: translateY(34px) scale(.43); }
-  62% { opacity: 1; transform: translateY(-5px) scale(1.1); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes prize-rays {
-  0% { opacity: 0; transform: scale(.5) rotate(-24deg); }
-  100% { opacity: .75; transform: none; }
-}
-@keyframes prize-spark {
-  0% { opacity: 0; transform: scale(.45); }
-  20% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) rotate(80deg); }
-}
-@keyframes prize-text {
-  45% { box-shadow: 0 0 0 3px #f3ce69; }
+@keyframes prize-receipt {
+  from { opacity: 0; transform: translateY(6px); }
+  60% { box-shadow: 0 0 0 3px #f3ce69; }
 }

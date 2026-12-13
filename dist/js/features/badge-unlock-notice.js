@@ -35,6 +35,7 @@ export function initBadgeUnlockNotice() {
     pauseTimer();
     visibility.unobserve(notice);
     visible = false;
+    notice.classList.remove("is-visible");
     notice.hidden = true;
     notice.remove();
     message = "";
@@ -52,6 +53,7 @@ export function initBadgeUnlockNotice() {
       return;
     }
     if (!announced) {
+      notice.classList.add("is-visible");
       announcement.textContent = message;
       announced = true;
     }

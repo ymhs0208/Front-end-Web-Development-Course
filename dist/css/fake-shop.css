@@ -180,6 +180,13 @@ button.shop-spot:hover {
   background: #e4e7e7;
   border-radius: 14px;
   font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: var(--ui-copy-size);
+}
+.shop-url-text {
+  flex: 1 1 5em;
+  min-width: 0;
+  word-break: break-all;
+  text-wrap: balance;
 }
 .shop-part-price {
   color: #b42318;
@@ -546,8 +553,9 @@ body.pixel-theme .exercise-shell .shop-choice {
 }
 .shop-buy-buttons {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7em), 1fr));
   gap: 10px;
+  font-size: var(--ui-copy-size);
 }
 .shop-buy-buttons span {
   display: grid;
@@ -555,7 +563,6 @@ body.pixel-theme .exercise-shell .shop-choice {
   min-height: 60px;
   padding: 6px;
   border-radius: 10px;
-  font-size: var(--read-font, 26px);
   font-weight: 800;
   text-align: center;
 }

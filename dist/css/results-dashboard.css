@@ -290,16 +290,22 @@ body.pixel-theme .game-results .score-theme-shop { --score-tint: #ffe7af; }
   margin-top: auto;
   padding: 6px 12px;
   border-width: 3px;
-  font-size: calc(20px * var(--fs, 1)) !important;
+  font-size: calc(23px * var(--fs, 1));
   line-height: 1.3;
   text-align: left;
   white-space: normal;
+  text-wrap: balance;
 }
 .results-dashboard a.score-go { background: var(--px-white); }
-.results-dashboard .score-go span { flex-shrink: 0; font-size: 1.3em; }
+.results-dashboard .score-go > span[aria-hidden] {
+  flex: none;
+  width: 1em;
+  font-size: 1.2em;
+  text-align: center;
+}
 .results-dashboard .results-review {
   justify-self: start;
-  gap: 18px;
+  gap: 8px;
 }
 
 .mistakes-page .results-summary {
@@ -517,6 +523,7 @@ body.pixel-theme .game-results :is(.results-review, .reset-progress-button):focu
   body.pixel-theme .game-results .reward-emblem svg { width: 62px; height: 62px; }
   .results-dashboard .results-review { justify-self: stretch; }
   .mistake-card > .secondary { width: 100%; }
+  .results-dashboard .score-body .score-go { font-size: var(--ui-copy-size); }
 }
 
 .results-quick-actions {

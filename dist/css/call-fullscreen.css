@@ -47,16 +47,23 @@ body.pixel-theme.is-call-fullscreen #navBack {
   box-shadow: none;
 }
 
-/* The call itself: a fixed layer that covers the page. */
+/* Scroll below the fixed controls, preserving the page scroll reset on pickup. */
 body.is-call-fullscreen .exercise-page {
   position: fixed;
-  inset: 0;
+  inset: 72px 0 0;
   z-index: 60;
   max-width: none;
   margin: 0;
-  padding: 72px clamp(10px, 3vw, 36px) 16px;
+  padding: 0 clamp(10px, 3vw, 36px) 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+body.is-call-fullscreen .exercise-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(circle at 20% 15%, #24453c 0, transparent 45%),
     radial-gradient(circle at 85% 90%, #2c3346 0, transparent 50%),
@@ -109,10 +116,10 @@ body.pixel-theme.is-call-fullscreen .exercise-shell:has(> .call-sim) {
 }
 
 /* Computer: phone sized to the window height, panel beside it. */
-@media (min-width: 861px) {
+@media (min-width: 861px) and (min-height: 641px) {
   body.is-call-fullscreen .call-sim,
   body.is-call-fullscreen[data-text-size] .call-sim {
-    --phone-w: min(440px, calc((100dvh - 120px) / 2.12));
+    --phone-w: clamp(264px, calc((100dvh - 120px) / 2.12), 440px);
     min-height: calc(100dvh - 92px);
     margin: 0 auto;
     align-items: center;
@@ -124,9 +131,10 @@ body.pixel-theme.is-call-fullscreen .exercise-shell:has(> .call-sim) {
 }
 
 /* Phone-sized screens: no frame, the call screen is the screen. */
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 640px) {
   body.is-call-fullscreen .exercise-page {
-    padding: 68px 0 0;
+    top: 68px;
+    padding: 0;
   }
   body.is-call-fullscreen .call-sim,
   body.is-call-fullscreen[data-text-size] .call-sim {

@@ -14,12 +14,12 @@ body.pixel-theme [data-leave-dialog] .reset-dialog p {
   line-height: 1.45;
   text-align: left;
 }
-body.pixel-theme .exercise-page:has(.answer-summary, .round-result) {
+body.pixel-theme .exercise-page:has(.answer-summary, .round-result, .line-job-explanation-pending) {
   max-width: 1050px;
   margin-inline: auto;
 }
-body.pixel-theme .exercise-page:has(.answer-summary) .branch-money:not(.is-replay) .branch-money-penalty { display: none; }
-body.pixel-theme .exercise-page:has(.answer-summary) .branch-money:not(.is-replay) {
+body.pixel-theme .exercise-page:has(.answer-summary, .line-job-explanation-pending) .branch-money:not(.is-replay) .branch-money-penalty { display: none; }
+body.pixel-theme .exercise-page:has(.answer-summary, .line-job-explanation-pending) .branch-money:not(.is-replay) {
   grid-template-columns: auto minmax(0,1fr) auto;
 }
 body.pixel-theme .exercise-shell:has(.answer-summary) > .quiz-top {
@@ -408,6 +408,7 @@ body.pixel-theme .exercise-shell .answer-details [data-zoom-poster] {
 body.pixel-theme .exercise-shell .answer-details .answer-fold {
   margin: 2px auto 16px;
   width: calc(100% - 28px);
+  text-wrap: balance;
 }
 body:has(dialog.poster-viewer[open]) { overflow: hidden; }
 dialog.poster-viewer {

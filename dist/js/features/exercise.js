@@ -32,7 +32,7 @@ import { restoreSession, saveSession } from "../core/session.js?v=20261212";
 import { playRecording, say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=20261212b";
 import { createEmbeddedShopController } from "./fake-shop.js?v=20261212c";
 import { levelRetryLabel } from "../components/level-retry.js";
-import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessBadge, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
+import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
 import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
 import { recordShopResult } from "../core/store.js?v=nav-3";
 import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=nav-3";
@@ -203,6 +203,15 @@ export function createExerciseController({ refresh }) {
       session.interactionStage === "job-payment-warning",
     );
   }
+  function showJobBlockExplanation() {
+    // The one-second confirmation is transient. Replace it without also
+    // triggering a hashchange render that would restart the result animation.
+    window.history.replaceState(null, "", "#explanation");
+    refresh();
+    window.scrollTo(0, 0);
+    $("#main")?.focus({ preventScroll: true });
+    if (getState().settings.voice) say(answerSummarySpeech($("#quizBody")));
+  }
   function syncJobBlockExplanationTimer() {
     if (!session?.blockExplanationPending || jobBlockExplanationTimer !== null) return;
     const pendingSession = session;
@@ -210,12 +219,7 @@ export function createExerciseController({ refresh }) {
       jobBlockExplanationTimer = null;
       if (session !== pendingSession || !session?.blockExplanationPending || !isJobBlockAnswer()) return;
       session.blockExplanationPending = false;
-      session.blockExplanationVisible = true;
-      saveSession(session);
-      location.hash = "#explanation";
-      refresh();
-      window.scrollTo(0, 0);
-      $("#main")?.focus({ preventScroll: true });
+      showJobBlockExplanation();
     }, 1000);
   }
   function chatViewState(question = session?.qs[session.index]) {
@@ -654,7 +658,7 @@ export function createExerciseController({ refresh }) {
     });
   }
   function renderJobBlockPendingPage() {
-    return `<section class="line-job-explanation-pending" role="status" aria-live="polite"><p class="answer-success-banner">${renderSuccessBadge()}<span>答對了</span></p>${renderJobBlockResult()}<p>安全解析即將開啟。</p></section>`;
+    return `<section class="line-job-explanation-pending">${renderJobBlockResult()}<p>安全解析即將開啟。</p></section>`;
   }
   function renderJobBlockExplanationPage(q) {
     const nextLabel = session.index + 1 === session.qs.length ? "看練習結果" : "下一題";
@@ -835,16 +839,10 @@ export function createExerciseController({ refresh }) {
     );
     syncJobBlockExplanationTimer();
     if (isJobBlockAnswer()) {
-      if (!session.blockExplanationPending && !session.blockExplanationVisible) {
-        session.blockExplanationVisible = true;
-        session.blockExplanationDismissed = false;
-        saveSession(session);
-      }
       if (session.blockExplanationPending) {
         $("#quizBody").innerHTML = `${renderMoneyBar(session, "quiz-money")}${renderJobBlockPendingPage()}`;
       } else if (location.hash !== "#explanation") {
-        location.hash = "#explanation";
-        refresh();
+        showJobBlockExplanation();
       } else {
         $("#quizBody").innerHTML = `${renderMoneyBar(session, "quiz-money")}${renderJobBlockExplanationPage(q)}`;
       }
@@ -904,8 +902,6 @@ export function createExerciseController({ refresh }) {
         bankruptcyMarkup: renderMoneyModal(),
         chatViewState: chatViewState(q),
       });
-      if (isJobBlockAnswer() && session.blockExplanationVisible)
-        $("#quizBody").innerHTML += renderJobBlockExplanationDialog(q);
       syncCallClock();
       if (callOverlayOpen)
         $(session.interactionStage === "call-incoming" ? ".support-call-screen.is-incoming h1" : '[data-scene-action="hangup-call"]')?.focus({ preventScroll: true });
@@ -1023,6 +1019,7 @@ export function createExerciseController({ refresh }) {
     const modalDismiss = $("[data-wrong-answer-dismiss], [data-bankrupt-dismiss]");
     if (modalDismiss) modalDismiss.focus({ preventScroll: true });
     else $("#main").focus({ preventScroll: true });
+    if (isJobBlockAnswer()) return; // Narrate once, when the explanation is visible.
     if (getState().settings.fontLevel < 2 && isJobPaymentWrongAnswer())
       say(`這次扣了${moneyLoss}元練習金。按知道了，查看解析。`);
     else if (isCallQuestion())
@@ -1229,22 +1226,6 @@ export function createExerciseController({ refresh }) {
   function sceneAction(action) {
     if (!session || session.complete) return;
     const question = session.qs[session.index];
-    if (isJobBlockAnswer() && action === "dismiss-job-block-explanation" && session.blockExplanationVisible) {
-      session.blockExplanationVisible = false;
-      session.blockExplanationDismissed = true;
-      saveSession(session);
-      renderQuestion();
-      $("[data-scene-action='reopen-job-block-explanation']")?.focus({ preventScroll: true });
-      return;
-    }
-    if (isJobBlockAnswer() && action === "reopen-job-block-explanation" && session.blockExplanationDismissed) {
-      session.blockExplanationVisible = true;
-      session.blockExplanationDismissed = false;
-      saveSession(session);
-      renderQuestion();
-      $("[data-job-block-explanation]")?.focus({ preventScroll: true });
-      return;
-    }
     if (session.answered) return;
     if (action === "toggle-captions" && isBranchInCall()) {
       captionsOn = !captionsOn;
@@ -1429,8 +1410,6 @@ export function createExerciseController({ refresh }) {
       session.interactionStage = "job-blocked";
       session.sentMessage = "";
       session.blockExplanationPending = true;
-      session.blockExplanationVisible = false;
-      session.blockExplanationDismissed = false;
       answer(1);
     }
   }
@@ -1478,7 +1457,7 @@ export function createExerciseController({ refresh }) {
     location.hash = destination;
   }
   function canShowJobBlockExplanation() {
-    return isJobBlockAnswer() && session.blockExplanationVisible === true;
+    return isJobBlockAnswer() && !session.blockExplanationPending;
   }
   function canShowQ1WrongExplanation() {
     return isQ1WrongAnswer() && session.wrongAnswerAcknowledged === true;
@@ -1630,9 +1609,9 @@ export function createExerciseController({ refresh }) {
     if (event?.type !== "vault:text-size-changed" && size === lastViewport)
       return;
     lastViewport = size;
-    // Browser chrome can resize the viewport repeatedly. CSS sizes the open
-    // wallet, so keep its node, focus and scroll position until dismissal.
-    if ($("#quizBody .wallet-reminder-overlay") || $("[data-leave-dialog]")) return;
+    // These views resize with CSS. Replacing them when the browser toolbar
+    // moves would replay the verdict and reset focus or expanded details.
+    if (isJobBlockAnswer() || $("#quizBody .wallet-reminder-overlay") || $("[data-leave-dialog]")) return;
     if (["#exercise", "#explanation"].includes(location.hash) && session && !session.complete)
       render();
   }

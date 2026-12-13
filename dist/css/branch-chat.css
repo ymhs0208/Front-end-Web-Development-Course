@@ -1614,6 +1614,7 @@ body[data-text-size] .line-chat-call-transcript {
   .line-chat-send {
     min-height: 44px;
   }
+  .line-chat-link-preview button { flex: 1 0 100%; }
   .line-chat-fake-site {
     min-height: 320px;
     padding: 0 10px 14px;
@@ -2164,20 +2165,20 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-job-menu-stage { borde
   background: #eef3f5;
 }
 .line-job-pay-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
   min-height: 58px;
-  padding: 10px 16px;
+  padding: 7px 10px;
   border-radius: 13px 13px 0 0;
   background: #087743;
   color: #fff;
 }
 .line-job-pay-back {
   display: grid;
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   padding: 0;
   border: 0;
@@ -2195,7 +2196,6 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-job-menu-stage { borde
   line-height: 1;
 }
 .line-job-pay-header > strong {
-  flex: 1;
   font-size: 21px;
   text-align: center;
 }
@@ -2258,6 +2258,7 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-job-menu-stage { borde
 }
 .line-job-merchant strong {
   font-size: 18px;
+  text-wrap: balance;
 }
 .line-job-merchant small {
   color: #53636a;
@@ -2265,6 +2266,7 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-job-menu-stage { borde
 }
 .line-job-total {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
@@ -2355,9 +2357,14 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-job-payment-warning .l
 body:is([data-text-size="2"], [data-text-size="3"]) .line-job-warning-tip {
   font-size: var(--read-font);
 }
-body:is([data-text-size="2"], [data-text-size="3"]) .line-job-checkout button,
+body:is([data-text-size="2"], [data-text-size="3"]) .line-job-pay-content :is(.line-chat-payment-button, .line-chat-job-back),
 body:is([data-text-size="2"], [data-text-size="3"]) .line-job-payment-warning .line-chat-fake-content button {
-  font-size: var(--choice-font);
+  min-height: 60px;
+  padding: 8px;
+  font-size: min(var(--choice-font), 7.5vw);
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 
@@ -2626,7 +2633,7 @@ body:is([data-text-size="2"], [data-text-size="3"]) .line-job-menu-overlay-actio
 }
 body:is([data-text-size="2"], [data-text-size="3"]) .line-job-menu-overlay .line-job-menu-action {
   min-height: 142px;
-  font-size: var(--choice-font, 28px);
+  font-size: min(var(--choice-font, 28px), 9vw);
 }
 @media (max-width: 360px) {
   .line-job-menu-overlay-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3350,7 +3357,7 @@ body[data-text-size="3"] .call-sim {
   box-shadow: 0 10px 30px #3a2d5a14;
 }
 /* Captions off (computer only): phone + choices move to the middle together as one group. */
-@media (min-width: 861px) {
+@media (min-width: 861px) and (min-height: 641px) {
   .call-sim.captions-off {
     grid-template-areas: "phone panel";
     grid-template-columns: var(--phone-w) minmax(0, 560px);
@@ -3363,7 +3370,7 @@ body[data-text-size="3"] .call-sim {
     margin-top: 0;
   }
 }
-@media (min-width: 861px) and (max-width: 1150px) {
+@media (min-width: 861px) and (min-height: 641px) and (max-width: 1150px) {
   .call-sim.captions-off {
     grid-template-areas: "phone" "panel";
     grid-template-columns: minmax(0, 1fr);
@@ -4095,7 +4102,7 @@ body[data-text-size="3"] .call-sim {
 }
 
 /* Phone-sized screens: stacked, captions always on (no 即時字幕 switch). */
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 640px) {
   .call-sim,
   body[data-text-size] .call-sim {
     --phone-w: min(78vw, 290px);
@@ -4123,7 +4130,7 @@ body[data-text-size="3"] .call-sim {
     gap: 12px;
   }
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 640px) {
   body[data-text-size="0"] .call-sim { --cs-said: 21px; --cs-choice: 20px; }
   body[data-text-size="1"] .call-sim { --cs-said: 23px; --cs-choice: 22px; }
   body[data-text-size="2"] .call-sim { --cs-said: 26px; --cs-choice: 25px; --cs-title: 34px; --cs-lead: 24px; }
@@ -4189,7 +4196,7 @@ body[data-text-size="3"] .call-sim {
 @keyframes call-pointer-nudge {
   50% { transform: translateX(-8px); }
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 640px) {
   .call-panel-pointer-arrow { transform: rotate(90deg); animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {

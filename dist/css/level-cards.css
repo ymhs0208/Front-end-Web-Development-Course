@@ -46,17 +46,9 @@
   line-height: 1.45;
 }
 
-body.pixel-theme .level-result .primary {
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 14px;
-  font-size: calc(22px * var(--fs, 1));
-  line-height: 1.25;
-}
-
 .unlock-medallion { display: grid; place-items: center; }
 
-@media (max-width: 600px) {
+@media (max-width: 860px) {
   .level-result {
     gap: 13px;
     padding: 13px;
@@ -76,11 +68,6 @@ body.pixel-theme .level-result .primary {
     width: 38px;
     height: 38px;
   }
-  .level-result .primary {
-    width: 100%;
-    white-space: normal;
-  }
-  .level-result-copy { width: 100%; }
 }
 
 .level-board {
@@ -221,7 +208,8 @@ body.pixel-theme .level-result .primary {
   display: grid;
   width: 100%;
   height: 100%;
-  grid-template-rows: auto 1fr auto;
+  /* Let the description take up the spare space, keeping each action at the bottom. */
+  grid-template-rows: 1fr auto;
   align-content: start;
   padding: 0;
   border: 2px solid var(--card-edge);
@@ -391,17 +379,6 @@ body.pixel-theme .level-card-replay:focus-visible {
   }
 }
 
-@media (max-width: 420px) {
-  button.level-card {
-    grid-template-rows: auto auto;
-    padding-top: 10px;
-  }
-  button.level-card .level-card-action {
-    grid-row: 1;
-    margin-bottom: 0;
-  }
-}
-
 @media (min-width: 900px) {
   .level-board {
     --checkpoint-size: 54px;
@@ -455,6 +432,7 @@ body.pixel-theme .level-card-replay:focus-visible {
 /* Put the next playable level before the route overview. */
 body.pixel-theme .levels-head .level-start-next {
   grid-column: 1 / -1;
+  gap: 8px;
   min-height: 56px;
   padding: 7px 14px;
   background: var(--px-yellow);
@@ -462,7 +440,6 @@ body.pixel-theme .levels-head .level-start-next {
   font-size: calc(25px * var(--fs, 1));
   line-height: 1.2;
 }
-.level-start-next span { margin-inline-start: 8px; }
 .levels-other-topics {
   display: inline-flex;
   grid-area: topics;
