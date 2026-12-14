@@ -347,39 +347,44 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
 .sdg-body .big { font-size: 64px; font-weight: 900; line-height: 1.2; }
 .row { display: flex; align-items: center; gap: 24px; font-size: 40px; font-weight: 700; }
 .chip {
-  flex: none; padding: 8px 18px; border: 4px solid var(--ink); background: var(--yellow);
+  flex: none; min-width: 96px; text-align: center; padding: 8px 18px; border: 4px solid var(--ink); background: var(--yellow);
   font-size: 34px; font-weight: 900;
 }
 .sdg-3 .chip { background: #c8efc9; }
 .sdg-4 .chip { background: #ffd0d3; }
 
 /* ===========================================
-   09 · IF IT HAPPENS
+   STAT (pain point) — real 165 dashboard figures
    =========================================== */
-.rules { position: absolute; left: 96px; right: 520px; top: 400px; display: flex; flex-direction: column; gap: 40px; }
-.rule { display: flex; align-items: center; gap: 40px; padding: 26px 44px; }
-.rule .x {
-  width: 100px; height: 100px; flex: none; display: grid; place-items: center;
-  background: var(--red); color: var(--white); border: 5px solid var(--ink);
-  font-family: var(--num); font-size: 60px; line-height: 1;
+.stat-main { position: absolute; left: 96px; top: 360px; width: 1060px; height: 470px; padding: 40px 56px; }
+.stat-main .big { display: flex; align-items: baseline; gap: 18px; color: var(--red); line-height: 1; }
+.stat-main .big b { font-family: var(--num); font-weight: 900; font-size: 280px; letter-spacing: -.02em; }
+.stat-main .big span { font-size: 120px; font-weight: 900; }
+.stat-main p { margin-top: 34px; font-size: 44px; font-weight: 900; }
+.stat-main p em { font-style: normal; color: var(--red); }
+.stat-side {
+  position: absolute; left: 1220px; top: 360px; width: 604px; height: 470px; padding: 44px 48px;
+  background: var(--ink); color: var(--white); border: var(--border); box-shadow: var(--shadow);
 }
-.rule .x.ok { background: var(--green); }
-.rule b { font-size: 80px; font-weight: 900; }
-.rule .hot {
-  font-family: var(--num); font-size: 120px; line-height: 1; color: var(--red);
-  -webkit-text-stroke: 0; margin-left: 10px;
+.stat-side .lead { font-size: 40px; font-weight: 700; }
+.stat-side .big { margin-top: 18px; color: var(--yellow); line-height: 1; display: flex; align-items: baseline; gap: 10px; }
+.stat-side .big b { font-family: var(--num); font-weight: 900; font-size: 200px; }
+.stat-side .big span { font-size: 110px; font-weight: 900; }
+.stat-side .tail { margin-top: 26px; font-size: 52px; font-weight: 900; }
+.source {
+  position: absolute; left: 96px; right: 96px; bottom: 70px;
+  font-size: 26px; font-weight: 700; color: var(--white); text-shadow: 2px 2px 0 var(--ink); line-height: 1.5;
 }
-.bear-side { position: absolute; right: 96px; bottom: 60px; width: 400px; text-align: center; }
-.bear-side img { width: 400px; height: 400px; animation: bob 1.2s steps(2) infinite; }
-.bubble {
-  position: relative; margin-bottom: 30px; padding: 22px 26px; background: var(--white);
-  border: var(--border); box-shadow: var(--shadow-sm); font-size: 40px; font-weight: 900;
-}
-.bubble::after {
-  content: ""; position: absolute; left: 50%; bottom: -26px; width: 36px; height: 36px;
-  background: var(--white); border-right: var(--border); border-bottom: var(--border);
-  transform: translateX(-50%) rotate(45deg);
-}
+
+/* ===========================================
+   TEAM — who built which module
+   =========================================== */
+.team { position: absolute; left: 96px; right: 96px; top: 350px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; }
+.member { position: relative; height: 290px; padding: 34px 40px 0 160px; }
+.member .icon { position: absolute; left: 40px; top: 40px; width: 88px; height: 88px; display: block; }
+.member h3 { font-size: 60px; font-weight: 900; line-height: 1.1; }
+.member .mod { margin-top: 10px; font-size: 38px; font-weight: 900; color: var(--sky); }
+.member p { margin-top: 10px; font-size: 30px; font-weight: 700; color: var(--muted); line-height: 1.4; }
 
 /* ===========================================
    10 · CLOSING
@@ -452,7 +457,39 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
   </div>
 </section>
 
-<!-- ========== 02 · PROBLEM ========== -->
+<!-- ========== 02 · TEAM ========== -->
+<section class="slide" aria-label="團隊分工">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <div class="slide-head">
+    <h2 class="h-title reveal d1">團隊分工</h2>
+  </div>
+  <div class="team">
+    <article class="member block reveal d2"><span class="icon" data-icon="phone"></span><h3>吳承誼</h3><div class="mod">詐騙電話模擬模組</div><p>手機來電介面、語音播放、接聽與掛斷互動、情境判斷、答題結果回傳</p></article>
+    <article class="member block reveal d3"><span class="icon" data-icon="grid"></span><h3>章惟善</h3><div class="mod">主網站與系統整合</div><p>首頁設計、網站導覽、隨機出題引擎、錯題分析、自適應複習、模組整合</p></article>
+    <article class="member block reveal d4"><span class="icon" data-icon="line"></span><h3>林冠廷</h3><div class="mod">LINE 詐騙模擬模組</div><p>擬真聊天介面、分支劇情、互動選項、不同結局、答題結果回傳</p></article>
+    <article class="member block reveal d5"><span class="icon" data-icon="shop"></span><h3>曾仁宥</h3><div class="mod">假購物網站模擬模組</div><p>虛構購物網站、可疑資訊找碴、點擊互動、風險提示、答題結果回傳</p></article>
+  </div>
+</section>
+
+<!-- ========== 03 · STAT (pain point) ========== -->
+<section class="slide" aria-label="真實數字">
+  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
+  <div class="slide-head">
+    <h2 class="h-title reveal d1">2025 年，全台被騙走</h2>
+  </div>
+  <div class="stat-main block reveal d2">
+    <div class="big"><b>893</b><span>億元</span></div>
+    <p>平均每天 <em>2.4 億</em>，共 16.2 萬件</p>
+  </div>
+  <div class="stat-side reveal d3">
+    <p class="lead">500 萬以上的假投資受害者</p>
+    <div class="big"><b>6</b><span>成</span></div>
+    <p class="tail">是 60 歲以上</p>
+  </div>
+  <p class="source reveal d4">資料來源：警政署 165 打詐儀錶板 2025 全年統計（台視新聞 2026/1/19）；刑事局 165 打詐儀錶板（自由時報 2026/12/11）</p>
+</section>
+
+<!-- ========== 04 · PROBLEM ========== -->
 <section class="slide" aria-label="問題">
   <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
   <div class="slide-head">
@@ -466,7 +503,7 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
   <div class="ribbon reveal d5"><span data-icon="heart"></span><span>傷錢，<em>也傷心</em></span></div>
 </section>
 
-<!-- ========== 03 · CORE IDEA ========== -->
+<!-- ========== 05 · CORE IDEA ========== -->
 <section class="slide" aria-label="核心想法">
   <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
   <span class="cloud" style="left:140px;top:240px;width:192px" data-cloud></span>
@@ -482,7 +519,7 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
   </div>
 </section>
 
-<!-- ========== 04 · THREE SCENARIOS ========== -->
+<!-- ========== 06 · THREE SCENARIOS ========== -->
 <section class="slide" aria-label="三種詐騙">
   <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
   <div class="slide-head">
@@ -504,7 +541,7 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
   </div>
 </section>
 
-<!-- ========== 05 · GAME RULE ========== -->
+<!-- ========== 07 · GAME RULE ========== -->
 <section class="slide" aria-label="遊戲規則">
   <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
   <div class="slide-head">
@@ -520,7 +557,7 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
   <p class="note reveal d5">答錯不責備，<em>先看解析再試一次</em></p>
 </section>
 
-<!-- ========== 06 · SPACED REVIEW ========== -->
+<!-- ========== 08 · SPACED REVIEW ========== -->
 <section class="slide" aria-label="今日複習">
   <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
   <div class="slide-head">
@@ -538,7 +575,7 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
   <div class="track-arrow reveal d6"></div>
 </section>
 
-<!-- ========== 07 · SENIOR FRIENDLY ========== -->
+<!-- ========== 09 · SENIOR FRIENDLY ========== -->
 <section class="slide" aria-label="長輩友善">
   <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
   <div class="slide-head">
@@ -561,7 +598,7 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
   </div>
 </section>
 
-<!-- ========== 08 · SDGs ========== -->
+<!-- ========== 10 · SDGs ========== -->
 <section class="slide" aria-label="對應 SDGs">
   <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
   <div class="slide-head">
@@ -573,8 +610,8 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
       <div class="sdg-body">
         <p class="big">守住錢，也守住心情</p>
         <div class="row"><span class="chip">3.4</span><span>心理健康：練習不緊張</span></div>
-        <div class="row"><span class="chip">假錢</span><span>答錯只扣遊戲幣</span></div>
-        <div class="row"><span class="chip">165</span><span>每題附安全做法</span></div>
+        <div class="row"><span class="chip">3.4</span><span>不怕犯錯：答錯只扣遊戲幣</span></div>
+        <div class="row"><span class="chip">3.4</span><span>安全求助：每題附 165 做法</span></div>
       </div>
     </article>
     <article class="sdg sdg-4 block reveal d3">
@@ -582,31 +619,14 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
       <div class="sdg-body">
         <p class="big">活到老，學到老</p>
         <div class="row"><span class="chip">4.4</span><span>數位技能：認出假網址</span></div>
-        <div class="row"><span class="chip">4.5</span><span>教育平等：三語、大字</span></div>
-        <div class="row"><span class="chip">終身</span><span>間隔複習，越學越熟</span></div>
+        <div class="row"><span class="chip">4.5</span><span>學習平等：三語朗讀、大字</span></div>
+        <div class="row"><span class="chip">4</span><span>終身學習：間隔複習，越學越熟</span></div>
       </div>
     </article>
   </div>
 </section>
 
-<!-- ========== 09 · IF IT HAPPENS ========== -->
-<section class="slide" aria-label="真的遇到">
-  <div class="chrome"><span class="tag"><span data-icon="lock"></span>金庫防爆特攻隊</span><span class="pageno" data-pageno></span></div>
-  <div class="slide-head">
-    <h2 class="h-title reveal d1">真的遇到，記三件事</h2>
-  </div>
-  <div class="rules">
-    <div class="rule block reveal d2"><span class="x">✕</span><b>不匯款</b></div>
-    <div class="rule block reveal d3"><span class="x">✕</span><b>不給驗證碼</b></div>
-    <div class="rule block reveal d4"><span class="x ok">✓</span><b>撥打</b><span class="hot">165</span></div>
-  </div>
-  <div class="bear-side reveal d5">
-    <p class="bubble">先掛斷，再查證！</p>
-    <img class="pixel" data-img="home-mascot-bear.webp" alt="熊警官">
-  </div>
-</section>
-
-<!-- ========== 10 · CLOSING ========== -->
+<!-- ========== 11 · CLOSING ========== -->
 <section class="slide" aria-label="結尾">
   <span class="cloud" style="left:80px;top:44px;width:176px" data-cloud></span>
   <span class="cloud" style="left:1150px;top:56px;width:150px;animation-delay:-3s" data-cloud></span>
@@ -634,7 +654,7 @@ svg.sprite { display: block; shape-rendering: crispEdges; }
 
 <nav class="deck-controls deck-nav" id="deckNav" aria-label="換頁">
   <button type="button" id="navPrev" aria-label="上一頁">◀</button>
-  <output id="navCount" aria-live="polite">01 / 10</output>
+  <output id="navCount" aria-live="polite">01 / 11</output>
   <button type="button" id="navNext" aria-label="下一頁">▶</button>
 </nav>
 
@@ -667,6 +687,7 @@ const SPRITES = {
   book: ["............","kkkkk..kkkkk","kwwwwkkwwwwk","kwkkwkkwkkwk","kwwwwkkwwwwk","kwkkwkkwkkwk","kwwwwkkwwwwk","kwwwwkkwwwwk","kkkkkkkkkkkk",".kbbbbbbbbk.","..kkkkkkkk..","............"],
   speaker: ["......kk.....",".....kyk..k..","....kyyk...k.","kkkkyyyk.k..k","kyyyyyyk..k.k","kyyyyyyk..k.k","kyyyyyyk..k.k","kkkkyyyk.k..k","....kyyk...k.",".....kyk..k..","......kk.....","............."],
   arrow: [".......kk.....",".......kyk....","kkkkkkkkyyk...","kyyyyyyyyyyk..","kyyyyyyyyyyyk.","kyyyyyyyyyyk..","kkkkkkkkyyk...",".......kyk....",".......kk....."],
+  grid: ["kkkkk..kkkkk","kyyyk..koook","kyyyk..koook","kyyyk..koook","kkkkk..kkkkk","............","............","kkkkk..kkkkk","kgggk..kbbbk","kgggk..kbbbk","kgggk..kbbbk","kkkkk..kkkkk"],
   cloud: ["....wwww........","..wwwwwwww..ww..",".wwwwwwwwwwwwww.","wwwwwwwwwwwwwwww"],
 };
 function sprite(rows) {
