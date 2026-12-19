@@ -1,5 +1,5 @@
 import { escapeHtml } from "../core/dom.js?v=20261212";
-import { LEVEL_COUNT, themeForQuestion } from "../core/levels.js?v=shared-wallet";
+import { LEVEL_COUNT, themeForQuestion } from "../core/levels.js?v=20261219-wallet";
 import { pixelIcon } from "./pixel-art.js?v=20261212";
 import { vaultArt } from "./vault.js";
 
@@ -39,7 +39,7 @@ function answerScene(session, correct) {
     : theme === "shop" ? "你看出了購物陷阱！"
     : id === "line-scam-1" ? "你避開了假投票連結！"
     : id === "line-scam-5" ? "你識破了假客服！"
-    : id === "line-scam-9" ? "你識破了假工作！" : "你守住了練習金！";
+    : id === "line-scam-9" ? "你識破了假工作！" : "你守住了我的錢包！";
   const heading = correct
     ? `<h1 class="answer-summary-verdict is-correct" tabindex="-1">${renderSuccessBadge()}<span>答對了</span></h1>`
     : renderWrongVerdict();

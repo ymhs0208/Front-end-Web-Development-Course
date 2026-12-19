@@ -16,7 +16,7 @@ export function sdgsPage() {
       <h2 id="sdgs-why-title">為什麼長輩需要防詐練習？</h2>
       <ul class="sdgs-why-list" role="list">
         <li>${pixelIcon("phone")}<strong>辨認假親友</strong><span>有人自稱是家人，急著要錢。遊戲讓你練習先停下來，確認對方是誰。</span></li>
-        <li>${pixelIcon("coin")}<strong>放心練習</strong><span>遊戲用的是練習金。選錯了可以看解說，再試一次。</span></li>
+        <li>${pixelIcon("coin")}<strong>放心練習</strong><span>遊戲用的是我的錢包裡的假錢。選錯了可以看解說，再試一次。</span></li>
         <li>${pixelIcon("magnifier")}<strong>記住線索</strong><span>從訊息和購物網頁裡找出破綻，隔幾天再複習一次。</span></li>
       </ul>
     </section>
@@ -29,7 +29,7 @@ export function sdgsPage() {
           <h3>守住錢，也守住心情</h3>
           <p class="sdgs-goal">目標：讓各年齡層的人都能健康生活。對應細項 <strong>3.4</strong>：促進心理健康與福祉。</p>
           <ul class="sdgs-points">
-            <li>練習金是假的，答錯只扣遊戲裡的錢，練習時不用緊張。</li>
+            <li>我的錢包裡的錢是假的，答錯只扣遊戲裡的錢，練習時不用緊張。</li>
             <li>每題都附安全做法：先掛斷、回撥通訊錄裡的號碼、打 165 查證。</li>
             <li>答錯不責備，先看解析，再試一次，答對才過關。</li>
           </ul>
@@ -53,7 +53,7 @@ export function sdgsPage() {
         <li><span>三種詐騙情境模擬</span><strong>SDG 4.4</strong></li>
         <li><span>國語、台語、客語朗讀，四段字體</span><strong>SDG 4.5</strong></li>
         <li><span>今日複習（間隔複習）</span><strong>SDG 4 終身學習</strong></li>
-        <li><span>遊戲練習金、答錯看解析</span><strong>SDG 3.4</strong></li>
+        <li><span>遊戲錢包、答錯看解析</span><strong>SDG 3.4</strong></li>
         <li><span>答錯時的 165 防詐海報</span><strong>SDG 3.4</strong></li>
       </ul>
     </section>

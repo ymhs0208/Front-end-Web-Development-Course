@@ -8,15 +8,15 @@ import { initAccessibility } from "./features/accessibility.js?v=20261212b";
 import { initModalAccessibility } from "./features/modal-accessibility.js?v=clear-verdict";
 import { initRewardClaim } from "./features/reward-claim.js?v=20261213-rewards";
 import { initBadgeUnlockNotice } from "./features/badge-unlock-notice.js?v=20261213-rewards";
-import { createExerciseController } from "./features/exercise.js?v=20261219-call";
+import { createExerciseController } from "./features/exercise.js?v=20261219-wallet";
 import { initIntegration } from "./features/integration.js?v=nav-3";
 import { exportProgress } from "./features/export.js?v=nav-3";
 import { STARTING_MONEY, formatMoney } from "./core/money.js?v=welcome-wallet";
-import { resetAllLevels, resetLevels } from "./core/levels.js?v=shared-wallet";
+import { resetAllLevels, resetLevels } from "./core/levels.js?v=20261219-wallet";
 import { initComfort } from "./features/comfort.js";
 import { initDemo } from "./features/demo.js";
 import { initAnswerDetails } from "./features/answer-details.js";
-import { createShopController } from "./features/fake-shop.js?v=20261212c";
+import { createShopController } from "./features/fake-shop.js?v=20261219-wallet";
 import { initWrongAnswerSound } from "./features/wrong-answer-sound.js";
 
 loadState(toast);
@@ -66,7 +66,7 @@ function openLeaveDialog(destination, trigger) {
   const title = level ? `要離開第 ${level} 關嗎？` : "要先休息嗎？";
   const text = randomPractice
     ? `現在是第 ${session.index + 1} 題。先休息請保留這個分頁，回首頁按「繼續練習」。結束這輪仍會保留作答紀錄。`
-    : level ? "離開後，下次要從這一關的開頭再玩。已扣的練習金不會退回。"
+    : level ? "離開後，下次要從這一關的開頭再玩。我的錢包已扣的錢不會退回。"
     : "已作答的紀錄會保留，下次再玩會從頭開始。";
   document.body.insertAdjacentHTML("beforeend", `<div class="bankrupt-overlay reset-overlay" data-leave-dialog role="dialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-desc">
     <section class="bankrupt-dialog reset-dialog">

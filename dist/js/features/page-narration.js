@@ -1,4 +1,4 @@
-import { answerSummarySpeech } from "../components/answer-summary.js?v=20261212c";
+import { answerSummarySpeech } from "../components/answer-summary.js?v=20261219-wallet";
 
 // Short spoken directions avoid reading decorative icons or closed details.
 export function pageNarration(hash, main) {
@@ -37,7 +37,7 @@ export function pageNarration(hash, main) {
       }
       if (hash.startsWith("#levels-"))
         return [...main.querySelectorAll(".levels-head h1, .level-start-next, .level-banner, .level-wallet, .level-result-badge, .level-result h2, .level-result-copy p, .level-board-progress-label, .level-number, .level-status, .level-title, .level-card-note, .level-card-prerequisite")].map((node) => node.innerText.replace(/[→]/g, "").replace(/\s+/g, "")).join("。");
-      return "這裡可以練習辨認詐騙，保護自己的錢。按開始練習，有待複習的題目就先複習，沒有的話就從三種詐騙各抽一題。想闖關，請按選練習主題。也可以看我的成績，或按試玩與說明，試玩不扣練習金。";
+      return "這裡可以練習辨認詐騙，保護自己的錢。按開始練習，有待複習的題目就先複習，沒有的話就從三種詐騙各抽一題。想闖關，請按選練習主題。也可以看我的成績，或按試玩與說明，試玩不扣我的錢包。";
   }
 }
 

@@ -1,7 +1,7 @@
 import { mutedCalls, reducedMotion } from "./comfort.js";
-import { LEVEL_COUNT, canPlayLevel, canReplayLevel, debitWallet, getWalletBalance, levelThemes, noteLevelReplay, recordLevelMiss, recordLevelResult, refillWalletIfEmpty, resetLevels } from "../core/levels.js?v=shared-wallet";
+import { LEVEL_COUNT, canPlayLevel, canReplayLevel, debitWallet, getWalletBalance, levelThemes, noteLevelReplay, recordLevelMiss, recordLevelResult, refillWalletIfEmpty, resetLevels } from "../core/levels.js?v=20261219-wallet";
 import { completionCard, completionMessage } from "../components/completion.js?v=20261219-call";
-import { pageNarration } from "./page-narration.js?v=20261212b";
+import { pageNarration } from "./page-narration.js?v=20261219-wallet";
 import { renderFocusExercise } from "./focus-reader.js?v=20261212c";
 import {
   renderBankruptcyModal,
@@ -15,7 +15,7 @@ import {
   renderBranchStage,
   renderMoneyBar,
   renderWrongAnswerModal,
-} from "./branch-chat.js?v=20261219-call";
+} from "./branch-chat.js?v=20261219-wallet";
 import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=20261212c";
 import { compactOptions } from "../data/compact-options.js?v=nav-3";
 import { $, scrollToControl } from "../core/dom.js?v=20261212";
@@ -30,9 +30,9 @@ import { selectQuestions } from "../core/engine.js?v=20261212";
 import { readLastRandomPracticeQuestionIds, rememberRandomPracticeQuestionIds } from "../core/random-practice.js?v=rp-20261201";
 import { restoreSession, saveSession } from "../core/session.js?v=20261212";
 import { playRecording, say, setSpeechLanguage, stopSpeech, isSpeaking } from "./accessibility.js?v=20261212b";
-import { createEmbeddedShopController } from "./fake-shop.js?v=20261212c";
+import { createEmbeddedShopController } from "./fake-shop.js?v=20261219-wallet";
 import { levelRetryLabel } from "../components/level-retry.js";
-import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
+import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261219-wallet";
 import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
 import { recordShopResult } from "../core/store.js?v=nav-3";
 import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=nav-3";
@@ -1076,7 +1076,7 @@ export function createExerciseController({ refresh }) {
     else $("#main").focus({ preventScroll: true });
     if (isJobBlockAnswer()) return; // Narrate once, when the explanation is visible.
     if (getState().settings.fontLevel < 2 && isJobPaymentWrongAnswer())
-      say(`這次扣了${moneyLoss}元練習金。按知道了，查看解析。`);
+      say(`我的錢包這次扣了${moneyLoss}元。按知道了，查看解析。`);
     else if (isCallQuestion())
       say(branchStageSpeech(session));
     else if (getState().settings.fontLevel < 2 && q.id !== "line-scam-1")

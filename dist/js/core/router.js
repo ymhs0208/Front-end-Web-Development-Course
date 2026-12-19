@@ -3,13 +3,13 @@ import { home } from "../pages/home.js?v=20261212b";
 import { practice } from "../pages/practice.js?v=20261219-call";
 import { mistakePage } from "../pages/mistakes.js?v=20261212b";
 import { rewardsPage } from "../pages/rewards.js?v=20261219-call";
-import { levelsPage } from "../pages/levels.js?v=20261219-call";
-import { guide } from "../pages/guide.js?v=20261212b";
-import { sdgsPage } from "../pages/sdgs.js?v=20261212";
+import { levelsPage } from "../pages/levels.js?v=20261219-wallet";
+import { guide } from "../pages/guide.js?v=20261219-wallet";
+import { sdgsPage } from "../pages/sdgs.js?v=20261219-wallet";
 import { stopSpeech } from "../features/accessibility.js?v=20261212b";
 import { playSceneMotion } from "../features/game-motion.js?v=clear-verdict";
 import { formatMoney } from "./money.js?v=welcome-wallet";
-import { getWalletBalance, themeForQuestion, WALLET_STORAGE_KEY } from "./levels.js?v=shared-wallet";
+import { getWalletBalance, themeForQuestion, WALLET_STORAGE_KEY } from "./levels.js?v=20261219-wallet";
 import { pixelIcon } from "../components/pixel-art.js?v=20261212";
 export function createRouter(exercise, shop) {
   // Revisiting a page unwinds the path so repeated 返回 always makes progress.

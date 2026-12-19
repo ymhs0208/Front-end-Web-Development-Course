@@ -262,7 +262,7 @@ test("the 即時字幕 switch hides captions and centres the phone; correct answ
   assert.equal(branchLayout({ ...session, interactionStage: "branch-ringing" }, false), "centered", "ringing and the call share a layout, so answering does not move the screen");
   assert.equal(branchLayout({ ...session, answered: true }, false), "split", "results keep the split layout");
   const correct = renderCorrectAnswerModal({ money: 300 });
-  assert.match(correct, /答對了！練習金保住了/);
+  assert.match(correct, /答對了！我的錢包保住了/);
   assert.match(correct, /NT\$300/);
   assert.match(correct, /data-scene-action="dismiss-correct-modal"/);
   assert.match(renderWrongAnswerModal(100, { title: "答錯了！你的錢被騙走了" }), /答錯了！你的錢被騙走了/);
@@ -280,7 +280,7 @@ test("wrong-answer pop-ups keep their original pictures; the phone call keeps it
   assert.equal(last.reachedZero, false);
   assert.equal(applyWrongAnswerPenalty(100).reachedZero, true);
   const phone = renderBankruptcyModal(PHONE_CALL_BANKRUPT_IMAGE);
-  assert.match(phone, /練習金用完了/);
+  assert.match(phone, /我的錢包用完了/);
   assert.match(phone, /src="assets\/bankrupt-full\.gif"/);
   assert.match(phone, /常常因為貧窮而感到虛弱/);
   const wrong = renderWrongAnswerModal(100, { title: "答錯了！你的錢被騙走了", ...PHONE_CALL_WRONG_IMAGE });
@@ -684,7 +684,7 @@ test("question 1 controller handles accept/refuse replies after one second, keep
     const wrongAttemptsAfterDebit = JSON.parse(localValues.get(storageKey)).attempts
       .filter((attempt) => attempt.id === questionId && !attempt.correct).length;
     assert.match(quizBody.innerHTML, /data-bankrupt-modal/);
-    assert.match(quizBody.innerHTML, /練習金用完了/);
+    assert.match(quizBody.innerHTML, /我的錢包用完了/);
     assert.match(quizBody.innerHTML, /assets\/bankrupt-meme\.png/);
     assert.match(quizBody.innerHTML, /wrong-answer-explanation/);
     assert.match(quizBody.innerHTML, new RegExp(bank.find((item) => item.id === questionId).explain));
@@ -1550,7 +1550,7 @@ test("bankruptcy reminder displays the supplied meme from the local assets folde
   assert.ok(existsSync(new URL("../dist/assets/bankrupt-meme.png", import.meta.url)));
   const html = renderBankruptcyModal();
   assert.match(html, /data-bankrupt-modal/);
-  assert.match(html, /練習金用完了/);
+  assert.match(html, /我的錢包用完了/);
   assert.match(html, /assets\/bankrupt-meme\.png/);
   assert.match(html, /我破產了/);
   assert.match(html, /返回首頁/);

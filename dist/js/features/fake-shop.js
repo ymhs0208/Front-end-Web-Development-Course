@@ -1,9 +1,9 @@
-import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261219-call";
+import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261219-wallet";
 import { levelRetryLabel } from "../components/level-retry.js";
-import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
+import { answerSummarySpeech, renderAnswerDetails, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261219-wallet";
 import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
 import { completionCard } from "../components/completion.js?v=20261219-call";
-import { pageNarration } from "./page-narration.js?v=20261212b";
+import { pageNarration } from "./page-narration.js?v=20261219-wallet";
 import { $ } from "../core/dom.js?v=20261212";
 import {
   allFlagsFound,
@@ -20,8 +20,8 @@ import {
 import { activeShopQuestionIds, bank, types } from "../data/questions.js?v=20261212";
 import { flagIds, shopPlatforms } from "../data/shop-scenarios.js?v=nav-3";
 import { getState, recordResult, recordShopResult } from "../core/store.js?v=nav-3";
-import { LEVEL_COUNT, canPlayLevel, canReplayLevel, debitWallet, getWalletBalance, levelThemes, noteLevelReplay, recordLevelMiss, recordLevelResult, refillWalletIfEmpty, resetLevels } from "../core/levels.js?v=shared-wallet";
-import { renderMoneyBar } from "./branch-chat.js?v=20261219-call";
+import { LEVEL_COUNT, canPlayLevel, canReplayLevel, debitWallet, getWalletBalance, levelThemes, noteLevelReplay, recordLevelMiss, recordLevelResult, refillWalletIfEmpty, resetLevels } from "../core/levels.js?v=20261219-wallet";
+import { renderMoneyBar } from "./branch-chat.js?v=20261219-wallet";
 import { escapeHtml } from "./line-chat.js?v=20261212c";
 import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=20261212b";
 import { toast } from "../components/notifications.js?v=nav-3";
@@ -211,7 +211,7 @@ function renderModal(session, question) {
   const empty = session.money === 0 && !session.replay;
   return renderWalletReminder({
     type: "shop",
-    title: empty ? "練習金用完了" : "這次答錯了",
+    title: empty ? "我的錢包用完了" : "這次答錯了",
     restartTheme: empty && Boolean(session.level),
     returnLabel: empty ? "結束本次練習" : undefined,
     loss: session.lastMoneyLoss,

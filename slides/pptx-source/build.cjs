@@ -287,7 +287,7 @@ pres.addSection({ title: "網站功能" });
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "網站功能" });
   title(s, "用假錢練習");
   const steps = [
-    ["coin.png", "$1,000", C.text1, "先領練習金"],
+    ["coin.png", "$1,000", C.text1, "領我的錢包"],
     ["cross.png", "−100", RED, "答錯扣錢"],
     ["check.png", "PASS", THEME.colors.accent5, "答對才過關"],
   ];

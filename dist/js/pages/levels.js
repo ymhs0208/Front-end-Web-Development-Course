@@ -1,6 +1,6 @@
 import { WRONG_ANSWER_PENALTY, formatMoney } from "../core/money.js?v=welcome-wallet";
 import { bank } from "../data/questions.js?v=20261212";
-import { LEVEL_COUNT, clearLevelEvent, getLevelProgress, gradeFor, levelState, levelThemes } from "../core/levels.js?v=shared-wallet";
+import { LEVEL_COUNT, clearLevelEvent, getLevelProgress, gradeFor, levelState, levelThemes } from "../core/levels.js?v=20261219-wallet";
 import { pixelIcon } from "../components/pixel-art.js?v=20261212";
 import { getPendingBadgeUnlocks } from "../core/store.js?v=nav-3";
 import { renderRewardClaim } from "../features/reward-claim.js?v=20261213-rewards";
@@ -43,7 +43,7 @@ function levelNode(theme, level, progress) {
 
 function banner(theme, progress) {
   if (progress.lastEvent === "bankrupt")
-    return `<p class="level-banner is-bad" role="status">練習金用完了，已補回 ${formatMoney(theme.startMoney)}，從第 1 關重新開始。</p>`;
+    return `<p class="level-banner is-bad" role="status">我的錢包用完了，已補回 ${formatMoney(theme.startMoney)}，從第 1 關重新開始。</p>`;
   const replayed = /^replayed-(\d)$/.exec(progress.lastEvent || "");
   if (replayed)
     return `<p class="level-banner" role="status">第 ${replayed[1]} 關重玩完成！重玩只是練習，不會改變錢包和成績。</p>`;

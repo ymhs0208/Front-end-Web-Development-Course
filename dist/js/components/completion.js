@@ -1,5 +1,5 @@
 import { formatMoney } from "../core/money.js?v=welcome-wallet";
-import { themeForQuestion } from "../core/levels.js?v=shared-wallet";
+import { themeForQuestion } from "../core/levels.js?v=20261219-wallet";
 import { escapeHtml } from "../core/dom.js?v=20261212";
 import { pixelIcon } from "./pixel-art.js?v=20261212";
 import { vaultArt } from "./vault.js";

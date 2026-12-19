@@ -14,7 +14,7 @@ export function guide() {
     </div>
 
     <section class="guide-section demo" aria-labelledby="demo-title">
-      <h2 id="demo-title">試玩一題，不扣練習金</h2>
+      <h2 id="demo-title">試玩一題，不扣我的錢包</h2>
       <div class="demo-panel">${demoContent()}</div>
     </section>
     <section class="guide-section" aria-labelledby="guide-steps-title">
@@ -47,9 +47,9 @@ export function guide() {
       </div>
     </details>
     <details class="guide-speech guide-wallet">
-      <summary>練習金怎麼算？</summary>
+      <summary>我的錢包怎麼算？</summary>
       <div class="guide-speech-body">
-        <p>一開始就有 <strong>${formatMoney(STARTING_MONEY)}</strong> 練習金。所有主題和隨機練習共用這筆錢。</p>
+        <p>一開始就有 <strong>${formatMoney(STARTING_MONEY)}</strong> 在我的錢包。所有主題和隨機練習共用這筆錢。</p>
         <p>答錯一次扣 <strong>${formatMoney(WRONG_ANSWER_PENALTY)}</strong>，重玩已過的關卡不扣款。</p>
         <p>錢用完會補回 ${formatMoney(STARTING_MONEY)}，正在玩的主題從第 1 關重來。</p>
       </div>
@@ -62,7 +62,7 @@ export function guide() {
         <li class="guide-sdg-card sdg-3">
           <p class="guide-sdg-tag">SDG 3 健康與福祉</p>
           <h3>守住錢，也守住心情</h3>
-          <p>用練習金體驗常見騙局。答錯時，看圖解、聽說明，學會下次怎麼做。</p>
+          <p>用我的錢包裡的假錢體驗常見騙局。答錯時，看圖解、聽說明，學會下次怎麼做。</p>
         </li>
         <li class="guide-sdg-card sdg-4">
           <p class="guide-sdg-tag">SDG 4 優質教育</p>

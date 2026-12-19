@@ -1,6 +1,6 @@
 import { pixelIcon } from "../components/pixel-art.js?v=20261212";
 import { WRONG_ANSWER_PENALTY, formatMoney } from "../core/money.js?v=welcome-wallet";
-import { getLevelProgress, getWalletBalance, LEVEL_COUNT, levelThemes } from "../core/levels.js?v=shared-wallet";
+import { getLevelProgress, getWalletBalance, LEVEL_COUNT, levelThemes } from "../core/levels.js?v=20261219-wallet";
 
 // The wallet already has a balance on first visit. Show it alongside the campaign.
 export function homeWallet() {

@@ -1,5 +1,5 @@
 import { pixelIcon } from "../components/pixel-art.js?v=20261212";
-import { renderAnswerArt } from "../components/answer-summary.js?v=20261212c";
+import { renderAnswerArt } from "../components/answer-summary.js?v=20261219-wallet";
 import { isSpeaking, say, stopSpeech } from "./accessibility.js?v=20261212b";
 
 const steps = {

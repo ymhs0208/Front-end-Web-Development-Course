@@ -1,5 +1,5 @@
 import { escapeHtml } from "../core/dom.js?v=20261212";
-import { renderAnswerDetails, renderAnswerHeader, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
+import { renderAnswerDetails, renderAnswerHeader, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261219-wallet";
 import { types } from "../data/questions.js?v=20261212";
 
 export { escapeHtml };

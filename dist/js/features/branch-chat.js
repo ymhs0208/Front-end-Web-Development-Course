@@ -1,5 +1,5 @@
-import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261219-call";
-import { renderAnswerDetails, renderAnswerHeader, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
+import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261219-wallet";
+import { renderAnswerDetails, renderAnswerHeader, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261219-wallet";
 import { taigiDigits, taigiPhrases, taigiQuestions } from "../data/taigi-speech.js?v=20261212";
 import { markTaigi } from "./taigi-text.js?v=nav-3";
 import { STARTING_MONEY, WRONG_ANSWER_PENALTY, formatMoney } from "../core/money.js?v=welcome-wallet";
@@ -323,7 +323,7 @@ export function branchStageSpeech(session, { declined = false, language = "manda
 
 export function renderCorrectAnswerModal(session) {
   const money = Number.isInteger(session.money) ? session.money : STARTING_MONEY;
-  return renderWalletReminder({ type: "correct", title: "答對了！練習金保住了", loss: 0, balance: money });
+  return renderWalletReminder({ type: "correct", title: "答對了！我的錢包保住了", loss: 0, balance: money });
 }
 
 // Wrong-answer popup pictures (the 165 poster is on the explanation page instead, see answer-summary.js).
@@ -351,7 +351,7 @@ export function renderBankruptcyModal({
   restartTheme = false,
 } = {}) {
   return renderWalletReminder({
-    type: "empty", title: "練習金用完了", loss, balance: 0,
+    type: "empty", title: "我的錢包用完了", loss, balance: 0,
     illustration: { src, alt, staticSrc }, returnLabel, restartTheme,
   });
 }

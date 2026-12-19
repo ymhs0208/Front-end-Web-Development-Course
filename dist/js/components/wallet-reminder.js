@@ -1,6 +1,6 @@
 import { reducedMotion } from "../features/comfort.js";
 import { STARTING_MONEY, formatMoney } from "../core/money.js?v=welcome-wallet";
-import { renderSuccessBadge, renderWrongMark } from "./answer-summary.js?v=20261212c";
+import { renderSuccessBadge, renderWrongMark } from "./answer-summary.js?v=20261219-wallet";
 
 const actions = {
   correct: 'data-correct-answer-modal',
@@ -47,8 +47,8 @@ export function renderWalletReminder({
   const hasDebit = !safe && Number.isInteger(loss) && loss > 0 && Number.isInteger(balance);
   const depleted = type === "empty" || (type === "shop" && hasDebit && balance === 0);
   const note = depleted
-    ? `練習金會補回 ${formatMoney(STARTING_MONEY)}。${restartTheme ? "這個主題從第 1 關再試。" : "休息一下，隨時能再練。"}`
-    : safe || loss === 0 ? "這次沒有扣款。" : "這是防詐演練，扣的是練習金。";
+    ? `我的錢包會補回 ${formatMoney(STARTING_MONEY)}。${restartTheme ? "這個主題從第 1 關再試。" : "休息一下，隨時能再練。"}`
+    : safe || loss === 0 ? "這次沒有扣款。" : "這是防詐演練，扣的是我的錢包裡的假錢。";
   const remaining = Number.isInteger(balance) ? formatMoney(balance) : "";
   const buttonLabel = depleted && restartTheme ? "返回關卡地圖" : returnLabel || "知道了，查看解析";
   const image = illustration ? `<picture class="wallet-reminder-illustration">

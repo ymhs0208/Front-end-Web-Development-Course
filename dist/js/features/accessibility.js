@@ -1,4 +1,4 @@
-import { pageNarration } from "./page-narration.js?v=20261212b";
+import { pageNarration } from "./page-narration.js?v=20261219-wallet";
 import { $ } from "../core/dom.js?v=20261212";
 import { getState, updateSettings } from "../core/store.js?v=nav-3";
 import { toast } from "../components/notifications.js?v=nav-3";

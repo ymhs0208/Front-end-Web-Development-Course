@@ -1,5 +1,5 @@
 import { formatMoney } from "../core/money.js?v=welcome-wallet";
-import { getLevelProgress, getWalletBalance, LEVEL_COUNT, levelThemes } from "../core/levels.js?v=shared-wallet";
+import { getLevelProgress, getWalletBalance, LEVEL_COUNT, levelThemes } from "../core/levels.js?v=20261219-wallet";
 import { tile, tileIcon } from "../components/tiles.js?v=20261212";
 
 function mission(id, mascot, note) {
