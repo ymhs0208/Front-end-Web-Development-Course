@@ -1,7 +1,7 @@
 // Build 金庫防爆特攻隊 as an editable, animated PPTX (11 slides, same content as slides/index.html).
 //
 //   NODE_PATH=<folder with pptxgenjs + jszip>/node_modules \
-//     node build.cjs <pptx skill dir> <output.pptx> <assets folder from make_assets.py>
+//     node build.cjs <pptx skill dir> slides/金庫防爆特攻隊＿銀髮防詐拆彈所＿簡報.pptx <assets folder from make_assets.py>
 //
 // Layout is authored in the HTML deck's 1920×1080 px space: P(px) = px / 144 inches on a 13.333" slide,
 // and font sizes are px / 2 points. Animations are added by animate.cjs after the file is saved.
