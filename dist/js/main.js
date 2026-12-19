@@ -17,6 +17,7 @@ import { initComfort } from "./features/comfort.js";
 import { initDemo } from "./features/demo.js";
 import { initAnswerDetails } from "./features/answer-details.js";
 import { createShopController } from "./features/fake-shop.js?v=20261212c";
+import { initWrongAnswerSound } from "./features/wrong-answer-sound.js";
 
 loadState(toast);
 let router;
@@ -30,6 +31,7 @@ initAnswerDetails();
 const syncModalAccessibility = initModalAccessibility();
 initRewardClaim(syncModalAccessibility);
 initBadgeUnlockNotice();
+initWrongAnswerSound();
 document.querySelector(".skip")?.addEventListener("click", (event) => {
   event.preventDefault();
   const main = document.querySelector("#main");
