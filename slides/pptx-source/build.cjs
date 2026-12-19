@@ -130,7 +130,10 @@ pres.addSection({ title: "開場" });
 {
   const s = pres.addSlide({ masterName: "COVER", sectionTitle: "開場" });
   cloud(s, "雲1", 120, 110, 224); cloud(s, "雲2", 1584, 70, 176); cloud(s, "雲3", 1372, 330, 128);
-  txt(s, "副標", "長輩友善的防詐練習網站", 690, 120, 540, 70, { size: 36, color: C.accent1, align: "center", fill: INK, line: 0 });
+  txt(s, "副標", [
+    { text: "銀髮防詐拆彈所", options: { color: C.accent1, fontSize: F(48) } },
+    { text: "｜長輩友善的防詐練習網站", options: { color: C.background1 } },
+  ], 510, 104, 900, 94, { size: 36, align: "center", fill: INK, line: 0 });
   title(s, "金庫防爆特攻隊");
   txt(s, "標語", [
     { text: "認識詐騙，", options: { color: C.text1 } },

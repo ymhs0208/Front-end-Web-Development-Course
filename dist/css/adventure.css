@@ -104,12 +104,13 @@ body.pixel-theme .pixel-home .home-start-button.primary {
   width: 100%;
   padding: 13px 20px;
   background: linear-gradient(#ffe882,#ffcc37);
+  background-color: #ffcc37; /* solid base: the hover colour fade starts from yellow, not see-through */
   border: 4px solid #132249;
   box-shadow: inset 0 4px #fff5b6,inset 0 -6px #ed941f,0 6px #12214b;
   border-radius: 16px;
   text-align: left;
 }
-body.pixel-theme .pixel-home .home-start-button.primary:hover { background: #ffe978; }
+body.pixel-theme .pixel-home .home-start-button.primary:hover { background-image: linear-gradient(#fff09e,#ffd84f); }
 body.pixel-theme .pixel-home .home-start-button.primary:active { box-shadow: inset 0 4px #e39419,0 3px #12214b; }
 body.pixel-theme .pixel-home .start-copy strong { font-size: calc(clamp(28px,3vw,41px) * var(--fs,1)); }
 body.pixel-theme .pixel-home .start-copy > span { text-wrap: balance; }
