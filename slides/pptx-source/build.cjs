@@ -13,6 +13,19 @@ const { animate } = require("./animate.cjs");
 const A = (f) => path.join(ASSETS, f);
 const P = (px) => px / 144;
 const F = (px) => px / 2;
+// Speaker notes come from ../演講稿.md: the text under "## NN｜…" is slide NN's notes.
+const fs = require("fs");
+const SCRIPT = (() => {
+  const body = fs.readFileSync(path.join(__dirname, "..", "演講稿.md"), "utf8").split("\n---\n")[1];
+  const parts = body.split(/^## (\d\d)｜.*$/m);
+  const notes = {};
+  for (let i = 1; i < parts.length; i += 2) notes[Number(parts[i])] = parts[i + 1].trim().replace(/\n{2,}/g, "\n");
+  return notes;
+})();
+const script = (n) => {
+  if (!SCRIPT[n]) throw new Error(`演講稿.md has no section ${String(n).padStart(2, "0")}`);
+  return SCRIPT[n];
+};
 
 const THEME = {
   name: "金庫防爆特攻隊",
@@ -124,7 +137,7 @@ pres.addSection({ title: "開場" });
     { text: "保護你的錢", options: { color: C.text2 } },
   ], 600, 476, 720, 96, { size: 48, align: "center", fill: "FFFFFF", shadow: 8 });
   street(s);
-  s.addNotes("大家好，我們的作品是「金庫防爆特攻隊」，一個給長輩用的防詐練習網站。");
+  s.addNotes(script(1));
   PLAN.push([
     { on: "auto", fx: [["float", ["副標"], 0]] },
     { on: "after", fx: [["zoom", ["TITLE"], 0]] },
@@ -152,7 +165,7 @@ pres.addSection({ title: "開場" });
     txt(s, `組員${n}模組`, mod, x + 160, y + 112, 640, 56, { size: 38, color: C.text2 });
     txt(s, `組員${n}工作`, items, x + 160, y + 174, 640, 100, { size: 30, color: MUTED, valign: "top" });
   });
-  s.addNotes("我們四個人的分工：吳承誼負責詐騙電話模擬，章惟善負責主網站與系統整合，林冠廷負責 LINE 詐騙模擬，曾仁宥負責假購物網站模擬。");
+  s.addNotes(script(2));
   PLAN.push([
     { on: "auto", fx: [["float", ["TITLE"], 0]] },
     ...[1, 2, 3, 4].map((n) => ({ on: "click", fx: [["float", [`組員${n}`, `組員${n}姓名`, `組員${n}模組`, `組員${n}工作`], 0], ["zoom", [`組員${n}圖示`], 250]] })),
@@ -182,7 +195,7 @@ pres.addSection({ title: "開場" });
   txt(s, "高齡結尾", "是 60 歲以上", 1268, 720, 540, 80, { size: 52, color: C.background1 });
   txt(s, "資料來源", "資料來源：警政署 165 打詐儀錶板 2025 全年統計（台視新聞 2026/1/19）；刑事局 165 打詐儀錶板（自由時報 2026/12/11）",
     96, 925, 1728, 90, { size: 26, color: C.background1, shadow: 2, valign: "top" });
-  s.addNotes("先看真實數字：根據 165 打詐儀錶板，2025 年全台詐騙財損 893 億元，平均每天被騙走 2.4 億，共 16.2 萬件。刑事局也指出，500 萬元以上的假投資高額受害者中，60 歲以上約占六成。");
+  s.addNotes(script(3));
   PLAN.push([
     { on: "auto", fx: [["float", ["TITLE"], 0]] },
     { on: "click", fx: [["float", ["總數卡", "總財損"], 0], ["fade", ["每天"], 400]] },
@@ -209,7 +222,7 @@ pres.addSection({ title: "開場" });
     { text: "傷錢，", options: { color: C.background1 } },
     { text: "也傷心", options: { color: C.accent1 } },
   ], 819, 830, 500, 150, { size: 64 });
-  s.addNotes("詐騙集團專挑長輩下手：利用對親友的信任、對手機不熟，還有怕麻煩家人的心理。被騙不只傷錢，也傷心。");
+  s.addNotes(script(4));
   const card = (i) => [`卡${i}`, `卡${i}編號`, `卡${i}標題`, `卡${i}說明`];
   PLAN.push([
     { on: "auto", fx: [["float", ["TITLE"], 0]] },
@@ -230,7 +243,7 @@ pres.addSection({ title: "開場" });
   txt(s, "認得", "認得", 1080, 220, 500, 280, big);
   txt(s, "核心想法", "先在這裡「被騙一次」", 480, 580, 960, 140, { size: 80, align: "center", fill: YELLOW });
   txt(s, "說明", "用假錢練習，真的遇到就認得出來", 260, 780, 1400, 80, { size: 48, color: C.background1, align: "center", shadow: 4 });
-  s.addNotes("宣導聽過很多次，但「聽過」不等於「認得」。所以我們讓長輩先在網站裡用假錢「被騙一次」，真的遇到時就認得出來。");
+  s.addNotes(script(5));
   PLAN.push([
     { on: "auto", fx: [["float", ["聽過"], 0], ["zoom", ["不等於"], 300], ["float", ["認得"], 600]] },
     { on: "click", fx: [["zoom", ["核心想法"], 0]] },
@@ -258,7 +271,7 @@ pres.addSection({ title: "網站功能" });
     txt(s, `卡${n}標題`, h, x + 40, 700, 470, 100, { size: 72 });
     txt(s, `卡${n}說明`, p, x + 40, 805, 470, 60, { size: 40, color: MUTED });
   });
-  s.addNotes("網站有三種詐騙情境，各 3 關：LINE 訊息（寵物投票、假客服視訊、高薪工作）、熟人來電借錢（全螢幕來電，練習接起來後怎麼應對）、假購物網站找碴。");
+  s.addNotes(script(6));
   const card = (n) => [`卡${n}`, `卡${n}色塊`, `卡${n}關數`, `卡${n}標題`, `卡${n}說明`];
   PLAN.push([
     { on: "auto", fx: [["float", ["TITLE"], 0]] },
@@ -289,7 +302,7 @@ pres.addSection({ title: "網站功能" });
     { text: "答錯不責備，", options: { color: C.background1 } },
     { text: "先看解析再試一次", options: { color: C.accent1 } },
   ], 556, 900, 808, 100, { size: 48, align: "center", fill: INK, line: 0 });
-  s.addNotes("第一次使用先領 1,000 元練習金，答錯扣 100 元，答對才能過關。錢是假的，答錯不責備，先看解析再試一次。");
+  s.addNotes(script(7));
   const st = (n) => [`步驟${n}`, `步驟${n}數字`, `步驟${n}文字`];
   PLAN.push([
     { on: "auto", fx: [["float", ["TITLE"], 0]] },
@@ -323,7 +336,7 @@ pres.addSection({ title: "網站功能" });
   txt(s, "右標", "答對 → 越隔越久", 964, 815, 860, 70, { size: 44, color: C.background1, align: "right", shadow: 4 });
   box(s, "進度條", 96, 904, 1728, 24, INK, { line: 0, shadow: 0 });
   s.addShape(pres.shapes.LINE, { objectName: "進度虛線", x: P(104), y: P(916), w: P(1712), h: 0, line: { color: C.accent1, width: 8, dashType: "dash" } });
-  s.addNotes("「今日複習」依答題結果排時間：答錯的當天再練；答對的隔 3 天、7 天、14 天、30 天再考，越熟隔越久。");
+  s.addNotes(script(8));
   PLAN.push([
     { on: "auto", fx: [["float", ["TITLE"], 0], ["fade", ["副標"], 300]] },
     { on: "click", fx: [["float", ["柱1", "柱1文字"], 0], ["fade", ["左標"], 200]] },
@@ -349,7 +362,7 @@ pres.addSection({ title: "網站功能" });
   [["國語", YELLOW], ["台語", "8FE0A8"], ["客語", "FFC58A"]].forEach(([l, c], i) => {
     txt(s, `語言${i + 1}`, l, 1048 + i * 249, 640, 221, 200, { size: 64, align: "center", fill: c, shadow: 8 });
   });
-  s.addNotes("長輩友善：首頁就能調四段字體，從大字到最大；題目可以用國語、台語、客語朗讀，照顧不熟國語或視力退化的長輩。");
+  s.addNotes(script(9));
   PLAN.push([
     { on: "auto", fx: [["float", ["TITLE"], 0]] },
     { on: "click", fx: [["float", ["字體卡", "放大鏡", "字體標題"], 0]].concat([1, 2, 3, 4].map((n, i) => ["zoom", [`字${n}`, `字${n}標籤`], 300 + i * 200])) },
@@ -383,7 +396,7 @@ pres.addSection({ title: "SDGs 與結語" });
       txt(s, `${k}項目${r + 1}`, t, x + 184, y, 620, 72, { size: 40 });
     });
   });
-  s.addNotes("我們對應兩個永續發展目標。SDG 3 健康與福祉，細項 3.4 心理健康：練習不緊張、不怕犯錯、每題附 165 安全做法。SDG 4 優質教育：4.4 數位技能、4.5 學習平等（三語朗讀、四段字體），以及用間隔複習做到終身學習。");
+  s.addNotes(script(10));
   const head = (k) => [`${k}卡`, `${k}色塊`, `${k}編號`, `${k}小字`, `${k}名稱`, `${k}圖示`, `${k}重點`];
   const rows = (k) => [1, 2, 3].map((r, i) => ["float", [`${k}標籤${r}`, `${k}項目${r}`], 300 + i * 200]);
   PLAN.push([
@@ -404,7 +417,7 @@ pres.addSection({ title: "SDGs 與結語" });
   img(s, "QR碼", "qr.png", 1434, 130, 312, 312, "網站 QR 碼：ymhs0208.github.io/Front-end-Web-Development-Course");
   txt(s, "QR說明", "手機掃我試玩", 1400, 456, 380, 60, { size: 34, align: "center" });
   street(s);
-  s.addNotes("網站已經上線，歡迎用手機掃右上角的 QR 碼試玩。下一步我們想找長輩實際試用，再依回饋調整。謝謝大家！");
+  s.addNotes(script(11));
   PLAN.push([
     { on: "auto", fx: [["zoom", ["TITLE"], 0]] },
     { on: "after", fx: [["float", ["開始練習"], 0], ["fade", ["網址"], 300], ["zoom", ["QR卡", "QR碼", "QR說明"], 500]] },
