@@ -1,6 +1,6 @@
 import { mutedCalls, reducedMotion } from "./comfort.js";
 import { LEVEL_COUNT, canPlayLevel, canReplayLevel, debitWallet, getWalletBalance, levelThemes, noteLevelReplay, recordLevelMiss, recordLevelResult, refillWalletIfEmpty, resetLevels } from "../core/levels.js?v=shared-wallet";
-import { completionCard, completionMessage } from "../components/completion.js?v=welcome-wallet";
+import { completionCard, completionMessage } from "../components/completion.js?v=20261219-call";
 import { pageNarration } from "./page-narration.js?v=20261212b";
 import { renderFocusExercise } from "./focus-reader.js?v=20261212c";
 import {
@@ -15,7 +15,7 @@ import {
   renderBranchStage,
   renderMoneyBar,
   renderWrongAnswerModal,
-} from "./branch-chat.js?v=20261212c";
+} from "./branch-chat.js?v=20261219-call";
 import { escapeHtml, renderJobBlockResult, renderLineChatQuestion, renderSupportCallResult } from "./line-chat.js?v=20261212c";
 import { compactOptions } from "../data/compact-options.js?v=nav-3";
 import { $, scrollToControl } from "../core/dom.js?v=20261212";
@@ -37,6 +37,12 @@ import { playSceneMotion } from "./game-motion.js?v=clear-verdict";
 import { recordShopResult } from "../core/store.js?v=nav-3";
 import { createCallRingtone, createPhoneRingtone, playKeypadTone } from "./call-ringtone.js?v=nav-3";
 const JOB_CHAT_SOUND_URL = new URL("../../assets/line_a_7.mp3", import.meta.url).href;
+// Same breakpoint as css/call-fullscreen.css: narrow screens, or a phone turned sideways.
+const CALL_FULLSCREEN_QUERY = "(max-width: 860px), (max-height: 500px)";
+function phoneSizedScreen() {
+  const query = globalThis.window?.matchMedia?.(CALL_FULLSCREEN_QUERY);
+  return query ? query.matches : true;
+}
 export function createExerciseController({ refresh }) {
   let session = restoreSession(bank);
   if (session && !session.answered) session.money = getWalletBalance();
@@ -365,23 +371,68 @@ export function createExerciseController({ refresh }) {
     rerenderPhone(action);
   }
   // Slide the phone and the panel from their old positions to the new ones (FLIP), so the whole group glides together.
-  function slideCallLayout(previousPhone, previousPanel) {
+  // Long glides (and the panel's width change) only when the 即時字幕 switch moves the group across the screen.
+  function slideCallLayout(previousPhone, previousPanel, { longGlide = false } = {}) {
     const phone = $(".call-sim-phone");
     const panel = $(".call-sim-panel");
     if (!phone || typeof phone.animate !== "function") return;
     if (reducedMotion()) return;
+    const limit = longGlide ? Infinity : 40;
     const current = phone.getBoundingClientRect();
     const dx = previousPhone.left - current.left;
     const dy = previousPhone.top - current.top;
-    if (Math.hypot(dx, dy) < 1 || Math.hypot(dx, dy) > 40) return;
-    const timing = { duration: 320, easing: "cubic-bezier(.22,.72,.26,1)" };
-    phone.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }], timing);
+    const timing = longGlide
+      ? { duration: 460, easing: "cubic-bezier(.22,.72,.26,1)" }
+      : { duration: 320, easing: "cubic-bezier(.22,.72,.26,1)" };
+    if (Math.hypot(dx, dy) >= 1 && Math.hypot(dx, dy) <= limit)
+      phone.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }], timing);
     if (!panel) return;
     const panelNow = panel.getBoundingClientRect();
     const px = previousPanel ? previousPanel.left - panelNow.left : 0;
     const py = previousPanel ? previousPanel.top - panelNow.top : 0;
-    if (Math.hypot(px, py) > 40) return;
-    panel.animate([{ transform: `translate(${px}px, ${py}px)` }, { transform: "translate(0, 0)" }], timing);
+    if (Math.hypot(px, py) > limit) return;
+    const from = { transform: `translate(${px}px, ${py}px)` };
+    const to = { transform: "translate(0, 0)" };
+    if (longGlide && previousPanel && Math.abs(previousPanel.width - panelNow.width) >= 1) {
+      from.width = `${previousPanel.width}px`;
+      to.width = `${panelNow.width}px`;
+    }
+    panel.animate([from, to], timing);
+  }
+  // Computer, phone-call question: the wallet sits in the header row (where the call screen used to show it), not on a row of its own.
+  function placeWalletForCall() {
+    const hud = $("#exerciseHud");
+    const slot = $("#headerWallet");
+    if (!hud || !slot) return;
+    if (isCallQuestion() && !phoneSizedScreen()) {
+      if (hud.parentElement !== slot) slot.replaceChildren(hud);
+    } else if (hud.parentElement === slot) {
+      $(".exercise-page")?.prepend(hud);
+    }
+  }
+  // 即時字幕 switch (computer only): fold the captions away first, then glide; or glide, then unfold them.
+  let captionSwitching = false;
+  function captionsCanAnimate() {
+    return !reducedMotion() && !phoneSizedScreen() && typeof $(".call-sim-panel")?.animate === "function";
+  }
+  function foldCaptions(captions) {
+    const height = captions.offsetHeight;
+    captions.style.overflow = "hidden";
+    return captions.animate(
+      [{ height: `${height}px`, opacity: 1 }, { height: "0px", opacity: 0, marginBottom: "0px", paddingBlock: "0px" }],
+      { duration: 260, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" },
+    ).finished.catch(() => {});
+  }
+  function unfoldCaptions() {
+    const captions = $(".call-sim .call-panel-captions");
+    if (!captions) return;
+    const height = captions.offsetHeight;
+    captions.style.overflow = "hidden";
+    const unfold = captions.animate(
+      [{ height: "0px", opacity: 0 }, { height: `${height}px`, opacity: 1 }],
+      { duration: 320, delay: 200, easing: "cubic-bezier(.22,.72,.26,1)", fill: "backwards" },
+    );
+    unfold.finished.catch(() => {}).then(() => { captions.style.overflow = ""; });
   }
   // Speech for the call practice follows the chosen reading language (台語 has its own wording).
   function speechLanguage() {
@@ -752,8 +803,12 @@ export function createExerciseController({ refresh }) {
       lastScreenKey = key;
     }
     renderQuestionInner(options);
-    // Phone calls take the whole screen while ringing and during the call; results use the normal page.
-    document.body.classList.toggle("is-call-fullscreen", isBranchRinging() || isBranchInCall());
+    // On phone-sized screens, calls take the whole screen while ringing and during the call.
+    // Computers keep the normal page (header, wallet, progress) with the phone beside the question.
+    document.body.classList.toggle("is-call-fullscreen", phoneSizedScreen() && (isBranchRinging() || isBranchInCall()));
+    // Phone-call questions always read the caller aloud, so the header hides its 自動朗讀 setting.
+    document.body.classList.toggle("is-call-question", isCallQuestion());
+    placeWalletForCall();
     labelLevelScreen();
     animateQuestion();
   }
@@ -879,7 +934,7 @@ export function createExerciseController({ refresh }) {
       const modal = session.answered ? renderMoneyModal() : "";
       $("#quizBody").innerHTML = `${renderBranchStage(session, { declined, language: settings.speechLanguage, callUi, captions: captionsOn })}${modal}`;
       if (!session.correct && previousPhone && previousLayout && previousLayout !== branchLayout(session, captionsOn))
-        slideCallLayout(previousPhone, previousPanel);
+        slideCallLayout(previousPhone, previousPanel, { longGlide: captionSwitching });
       syncCallClock();
       if (isBranchRinging() && !declined)
         $(".iphone-round.is-accept")?.focus({ preventScroll: true });
@@ -1228,10 +1283,25 @@ export function createExerciseController({ refresh }) {
     const question = session.qs[session.index];
     if (session.answered) return;
     if (action === "toggle-captions" && isBranchInCall()) {
-      captionsOn = !captionsOn;
-      saveCaptionsPref();
-      renderQuestion({ suppressSpeech: true });
-      $("[data-scene-action='toggle-captions']")?.focus({ preventScroll: true });
+      if (captionSwitching) return;
+      const animate = captionsCanAnimate();
+      const switchCaptions = () => {
+        captionsOn = !captionsOn;
+        saveCaptionsPref();
+        captionSwitching = animate;
+        renderQuestion({ suppressSpeech: true });
+        captionSwitching = false;
+        if (animate && captionsOn) unfoldCaptions();
+        $("[data-scene-action='toggle-captions']")?.focus({ preventScroll: true });
+      };
+      const captions = $(".call-sim .call-panel-captions");
+      if (animate && captionsOn && captions) {
+        captionSwitching = true;
+        foldCaptions(captions).then(() => {
+          captionSwitching = false;
+          if (session && isBranchInCall()) switchCaptions();
+        });
+      } else switchCaptions();
       return;
     }
     if (action === "decline-branch-call" && isBranchRinging() && branchRedialTimer === null) {
@@ -1442,6 +1512,7 @@ export function createExerciseController({ refresh }) {
     if (embeddedShop) { embeddedShop.destroy(); embeddedShop = null; }
     suspendTimers();
     document.body.classList.remove("is-call-fullscreen");
+    document.body.classList.remove("is-call-question");
     document.body.classList.remove("support-call-screen-open");
     document.body.classList.remove("support-call-chat-open");
     document.body.classList.remove("line-job-menu-open");

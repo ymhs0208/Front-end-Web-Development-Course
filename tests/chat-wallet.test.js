@@ -1567,7 +1567,7 @@ test("wrong-answer prompt shows deduction, balance, and the illustration at once
   assert.match(html, /<picture class="wallet-reminder-illustration">/);
   assert.doesNotMatch(html, /<details/);
   assert.match(html, /<dt>本次扣款<\/dt><dd>−NT\$100/);
-  assert.match(html, /<dt>剩餘練習金<\/dt><dd>NT\$900<\/dd>/);
+  assert.match(html, /<dt>我的錢包<\/dt><dd>NT\$900<\/dd>/);
   assert.equal(html.match(/NT\$900/g)?.length, 1, "one stable balance for both the screen and assistive technology");
   assert.match(html, /data-wallet-before="1000" data-wallet-balance="900"/);
   assert.match(html, /知道了，查看解析/);

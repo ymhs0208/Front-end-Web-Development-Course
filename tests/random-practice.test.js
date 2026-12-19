@@ -61,11 +61,11 @@ test("a perfect round still offers the remaining due questions before another ra
 });
 
 test("reading the recap speaks the balance and advice without repeating punctuation", () => {
-  const lines = ["練習完成！\n共 3 題，答對 2 題。", "剩餘練習金 NT$1,000", "熟人借錢？\n待複習\n安全的做法・先掛斷"];
+  const lines = ["練習完成！\n共 3 題，答對 2 題。", "我的錢包 NT$1,000", "熟人借錢？\n待複習\n安全的做法・先掛斷"];
   const round = { querySelectorAll: () => lines.map(innerText => ({innerText})) };
   const page = { querySelector: selector => selector === ".round-result" ? round : null };
   assert.equal(pageNarration("#exercise", page),
-    "練習完成！共 3 題，答對 2 題。剩餘練習金 1000 元。熟人借錢？待複習。安全的做法，先掛斷。");
+    "練習完成！共 3 題，答對 2 題。我的錢包 1000 元。熟人借錢？待複習。安全的做法，先掛斷。");
 });
 
 test("new badges require distinct correct scenarios, including all nine for the vault", () => {

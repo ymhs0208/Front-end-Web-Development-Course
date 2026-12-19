@@ -3357,7 +3357,7 @@ body[data-text-size="3"] .call-sim {
   box-shadow: 0 10px 30px #3a2d5a14;
 }
 /* Captions off (computer only): phone + choices move to the middle together as one group. */
-@media (min-width: 861px) and (min-height: 641px) {
+@media (min-width: 861px) and (min-height: 501px) {
   .call-sim.captions-off {
     grid-template-areas: "phone panel";
     grid-template-columns: var(--phone-w) minmax(0, 560px);
@@ -3370,7 +3370,7 @@ body[data-text-size="3"] .call-sim {
     margin-top: 0;
   }
 }
-@media (min-width: 861px) and (min-height: 641px) and (max-width: 1150px) {
+@media (min-width: 861px) and (min-height: 501px) and (max-width: 1150px) {
   .call-sim.captions-off {
     grid-template-areas: "phone" "panel";
     grid-template-columns: minmax(0, 1fr);
@@ -4102,7 +4102,7 @@ body[data-text-size="3"] .call-sim {
 }
 
 /* Phone-sized screens: stacked, captions always on (no 即時字幕 switch). */
-@media (max-width: 860px), (max-height: 640px) {
+@media (max-width: 860px), (max-height: 500px) {
   .call-sim,
   body[data-text-size] .call-sim {
     --phone-w: min(78vw, 290px);
@@ -4130,7 +4130,7 @@ body[data-text-size="3"] .call-sim {
     gap: 12px;
   }
 }
-@media (max-width: 860px), (max-height: 640px) {
+@media (max-width: 860px), (max-height: 500px) {
   body[data-text-size="0"] .call-sim { --cs-said: 21px; --cs-choice: 20px; }
   body[data-text-size="1"] .call-sim { --cs-said: 23px; --cs-choice: 22px; }
   body[data-text-size="2"] .call-sim { --cs-said: 26px; --cs-choice: 25px; --cs-title: 34px; --cs-lead: 24px; }
@@ -4196,7 +4196,7 @@ body[data-text-size="3"] .call-sim {
 @keyframes call-pointer-nudge {
   50% { transform: translateX(-8px); }
 }
-@media (max-width: 860px), (max-height: 640px) {
+@media (max-width: 860px), (max-height: 500px) {
   .call-panel-pointer-arrow { transform: rotate(90deg); animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -125,7 +125,7 @@ export function levelsPage(themeId) {
       <img class="levels-theme-illustration" src="${theme.image}?v=comic-mascots" width="384" height="384" alt="" />
       ${next <= LEVEL_COUNT ? `<button type="button" class="primary level-start-next" data-level-start="${theme.id}" data-level="${next}" aria-describedby="level-title-${next}">${nextAction}第 ${next} 關 <span aria-hidden="true">→</span></button>` : ""}
       <div class="level-wallet" role="status">
-        <div class="level-wallet-balance">${pixelIcon("coin", { size: 3 })}<span>練習金</span><strong data-shared-wallet>${formatMoney(progress.money)}</strong></div>
+        <div class="level-wallet-balance">${pixelIcon("coin", { size: 3 })}<span>我的錢包</span><strong data-shared-wallet>${formatMoney(progress.money)}</strong></div>
         <small>答錯扣 ${formatMoney(WRONG_ANSWER_PENALTY)}</small>
       </div>
     </div>

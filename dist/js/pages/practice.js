@@ -22,7 +22,7 @@ export function practice() {
   return `<section class="ios-screen practice-screen" aria-labelledby="practice-title">
     <div class="ios-title">
       <h1 id="practice-title">選練習主題</h1>
-      <div class="practice-wallet"><span>一關一題</span><span>練習金 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></span></div>
+      <div class="practice-wallet"><span>一關一題</span><span>我的錢包 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></span></div>
     </div>
     <div class="ios-grid">
       ${mission("line", "cat", "投票連結、假客服、高薪打工")}

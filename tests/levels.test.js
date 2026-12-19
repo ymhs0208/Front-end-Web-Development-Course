@@ -115,7 +115,7 @@ test("theme and free-practice deductions spend from one migrated wallet", () => 
     assert.equal(getLevelProgress("call").money, 600);
     resetLevels("line");
     assert.equal(getLevelProgress("shop").money, 600);
-    assert.match(rewardsPage(), /共用練習金 <strong data-shared-wallet>NT\$600/);
+    assert.match(rewardsPage(), /我的錢包 <strong data-shared-wallet>NT\$600/);
   });
 });
 

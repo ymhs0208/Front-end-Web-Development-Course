@@ -1,4 +1,4 @@
-import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261212c";
+import { renderWalletReminder } from "../components/wallet-reminder.js?v=20261219-call";
 import { renderAnswerDetails, renderAnswerHeader, renderAnswerSummary, renderSuccessResult } from "../components/answer-summary.js?v=20261212c";
 import { taigiDigits, taigiPhrases, taigiQuestions } from "../data/taigi-speech.js?v=20261212";
 import { markTaigi } from "./taigi-text.js?v=nav-3";
@@ -19,7 +19,7 @@ export function renderMoneyBar(session, variant = "") {
   const money = Number.isInteger(session.money) ? session.money : STARTING_MONEY;
   return `<div class="branch-money ${variant}${session.replay ? " is-replay" : ""}" role="status" aria-live="polite">
     <span class="branch-money-icon" aria-hidden="true">${pixelIcon("coin", { size: 3 })}</span>
-    <span class="branch-money-label">練習金</span>
+    <span class="branch-money-label">我的錢包</span>
     <strong class="branch-money-value" data-shared-wallet>${formatMoney(money)}</strong>
     <small class="branch-money-penalty">${session.replay ? "重玩不扣款" : `答錯扣 ${formatMoney(WRONG_ANSWER_PENALTY)}`}</small>
   </div>`;

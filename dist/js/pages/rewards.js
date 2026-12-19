@@ -75,7 +75,7 @@ export function rewardsPage() {
         </div>
         <div class="results-balance">
           ${pixelIcon("coin")}
-          <p class="results-wallet">共用練習金 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></p>
+          <p class="results-wallet">我的錢包 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></p>
         </div>
       </div>
     </div>

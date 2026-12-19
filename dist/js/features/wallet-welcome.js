@@ -8,7 +8,7 @@ export function homeWallet() {
   const passed = themes.reduce((sum, id) => sum + getLevelProgress(id).cleared, 0);
   const total = themes.length * LEVEL_COUNT;
   return `<div class="home-wallet">
-    <div class="wallet-cash">${pixelIcon("coin", { size: 3 })}練習金 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></div>
+    <div class="wallet-cash">${pixelIcon("coin", { size: 3 })}我的錢包 <strong data-shared-wallet>${formatMoney(getWalletBalance())}</strong></div>
     <span class="wallet-rule">答錯扣 ${formatMoney(WRONG_ANSWER_PENALTY)}</span>
     <div class="campaign">${pixelIcon("flag", { size: 3 })}主題闖關 <strong>${passed} / ${total}</strong>
       <span class="campaign-track" aria-hidden="true">${Array.from({length: total}, (_, i) => i < passed ? '<i class="passed"></i>' : '<i></i>').join("")}</span>

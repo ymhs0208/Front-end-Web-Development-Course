@@ -1,9 +1,52 @@
-/* Phone-call questions (熟人來電借錢) fill the whole screen while ringing and during the call.
-   body.is-call-fullscreen is set by features/exercise.js; results go back to the normal page.
+/* Phone-call questions (熟人來電借錢) fill the whole screen while ringing and during the call,
+   on phone-sized screens only. body.is-call-fullscreen is set by features/exercise.js;
+   computers and results keep the normal page.
    Only 返回 (top left) and the wallet (top right) stay above the call. Loaded last. */
 
 body.is-call-fullscreen {
   overflow: hidden;
+}
+/* Header wallet slot: used only by phone-call questions on a computer (see placeWalletForCall). */
+.site-header-wallet { display: none; }
+@media (min-width: 861px) and (min-height: 501px) {
+  body.is-call-question:not(.is-call-fullscreen) .site-header-inner {
+    grid-template: "brand wallet back read settings" auto / minmax(0, 1fr) auto auto auto auto;
+  }
+  body.is-call-question:not(.is-call-fullscreen) .site-header-wallet:not(:empty) {
+    grid-area: wallet;
+    display: flex;
+    align-items: center;
+  }
+  body.pixel-theme .site-header-wallet .exercise-hud {
+    flex-wrap: nowrap;
+    gap: 10px;
+    align-items: center;
+    margin: 0;
+  }
+  body.pixel-theme .site-header-wallet .exercise-hud .branch-money {
+    padding: 4px 8px;
+    box-shadow: 0 2px 0 #20294b, inset 0 2px #fff9dc;
+  }
+  body.pixel-theme .site-header-wallet .exercise-hud .branch-money-value {
+    font-size: calc(22px * var(--fs, 1));
+  }
+  body.pixel-theme .site-header-wallet .exercise-hud .branch-money-icon { width: 30px; }
+  body.pixel-theme .site-header-wallet .exercise-hud .branch-money-icon svg { width: 20px; height: 20px; }
+}
+/* Narrower computers: drop the penalty note so the controls still fit on one row. */
+@media (min-width: 861px) and (min-height: 501px) and (max-width: 1320px) {
+  body.pixel-theme .site-header-wallet .exercise-hud .branch-money-penalty { display: none; }
+}
+@media (min-width: 861px) and (min-height: 501px) and (max-width: 1120px) {
+  body.is-call-question:not(.is-call-fullscreen) .site-header-inner {
+    grid-template: "brand back read settings" auto "wallet wallet wallet wallet" auto / minmax(0, 1fr) auto auto auto;
+  }
+  body.is-call-question:not(.is-call-fullscreen) .site-header-wallet:not(:empty) { justify-content: flex-end; }
+}
+
+/* Phone-call questions always read the caller aloud: no 自動朗讀 setting while on one. */
+body.is-call-question .site-reading-control:has(#voiceSelect) {
+  display: none !important;
 }
 body.is-call-fullscreen .site-footer,
 body.is-call-fullscreen .float-nav {
@@ -116,7 +159,7 @@ body.pixel-theme.is-call-fullscreen .exercise-shell:has(> .call-sim) {
 }
 
 /* Computer: phone sized to the window height, panel beside it. */
-@media (min-width: 861px) and (min-height: 641px) {
+@media (min-width: 861px) and (min-height: 501px) {
   body.is-call-fullscreen .call-sim,
   body.is-call-fullscreen[data-text-size] .call-sim {
     --phone-w: clamp(264px, calc((100dvh - 120px) / 2.12), 440px);
@@ -130,8 +173,16 @@ body.pixel-theme.is-call-fullscreen .exercise-shell:has(> .call-sim) {
   }
 }
 
+/* Computer, normal page (header and wallet stay): size the phone so the whole phone fits below them. */
+@media (min-width: 861px) and (min-height: 501px) {
+  body[data-text-size]:not(.is-call-fullscreen) .call-sim:not(.is-ended),
+  body:not(.is-call-fullscreen) .call-sim:not(.is-ended) {
+    --phone-w: clamp(260px, calc((100dvh - 280px) / 2.1), 400px);
+  }
+}
+
 /* Phone-sized screens: no frame, the call screen is the screen. */
-@media (max-width: 860px), (max-height: 640px) {
+@media (max-width: 860px), (max-height: 500px) {
   body.is-call-fullscreen .exercise-page {
     top: 68px;
     padding: 0;

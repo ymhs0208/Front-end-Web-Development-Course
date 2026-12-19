@@ -45,7 +45,7 @@ export function completionCard(session, { shop = false, dueCount = null } = {}) 
         ${vaultArt()}
       </div>
     </div>
-    <p>剩餘練習金 <strong data-shared-wallet>${formatMoney(session.money)}</strong></p>
+    <p>我的錢包 <strong data-shared-wallet>${formatMoney(session.money)}</strong></p>
     <button class="secondary round-read" type="button" data-read data-idle-label="唸本輪結果"${shop ? ' data-shop-action="read"' : ""}>唸本輪結果</button>
     <ul class="round-list" aria-label="本輪作答">${rows}</ul>
     ${reviewNote ? `<p class="round-review-note">${pixelIcon(dueCount ? "flag" : "check", {size: 2})}<span>${reviewNote}</span></p>` : ""}

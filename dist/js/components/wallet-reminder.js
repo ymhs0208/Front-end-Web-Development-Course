@@ -65,7 +65,7 @@ export function renderWalletReminder({
           </div>`}
       <dl class="wallet-reminder-figures" id="${id}-figures">
         ${!safe && Number.isInteger(loss) ? `<div class="wallet-reminder-debit"><dt>本次扣款</dt><dd>${loss > 0 ? "−" : ""}${formatMoney(loss)}</dd></div>` : ""}
-        ${remaining ? `<div><dt>剩餘練習金</dt><dd>${remaining}</dd></div>` : ""}
+        ${remaining ? `<div><dt>我的錢包</dt><dd>${remaining}</dd></div>` : ""}
       </dl>
       ${hasDebit ? renderDebitMeter(balance + loss, balance) : ""}
       <div class="wallet-reminder-support">

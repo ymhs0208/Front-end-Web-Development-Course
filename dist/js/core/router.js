@@ -1,9 +1,9 @@
 import { $ } from "./dom.js?v=20261212";
 import { home } from "../pages/home.js?v=20261212b";
-import { practice } from "../pages/practice.js?v=20261212";
+import { practice } from "../pages/practice.js?v=20261219-call";
 import { mistakePage } from "../pages/mistakes.js?v=20261212b";
-import { rewardsPage } from "../pages/rewards.js?v=20261213-rewards";
-import { levelsPage } from "../pages/levels.js?v=20261213-rewards";
+import { rewardsPage } from "../pages/rewards.js?v=20261219-call";
+import { levelsPage } from "../pages/levels.js?v=20261219-call";
 import { guide } from "../pages/guide.js?v=20261212b";
 import { sdgsPage } from "../pages/sdgs.js?v=20261212";
 import { stopSpeech } from "../features/accessibility.js?v=20261212b";
@@ -106,6 +106,8 @@ export function createRouter(exercise, shop) {
   }
   function render() {
     const session = exercise.getSession();
+    // The call question may have parked the wallet in the header; each page draws its own.
+    document.getElementById("headerWallet")?.replaceChildren();
     let key = location.hash.slice(1) || "home";
     if (key === "review") {
       history.replaceState(null, "", "#rewards");
@@ -128,7 +130,7 @@ export function createRouter(exercise, shop) {
     document.body.classList.toggle("is-guide", key === "guide");
     document.body.classList.toggle("is-level-map", key.startsWith("levels-"));
     document.body.classList.toggle("is-shopping", key === "shop");
-    if (key !== "exercise") document.body.classList.remove("is-call-fullscreen");
+    if (key !== "exercise") document.body.classList.remove("is-call-fullscreen", "is-call-question");
     // Leaving a practice screen: silence its ringtones and timers (progress is kept).
     if (key !== "exercise" && key !== "explanation") exercise.pause?.();
     const pages = {

@@ -3,7 +3,7 @@ import { tileIcon } from "../components/tiles.js?v=20261212";
 import { pixelCloud, pixelStreet } from "../components/pixel-art.js?v=20261212";
 import { getState } from "../core/store.js?v=nav-3";
 import { reviewShortcut } from "./mistakes.js?v=20261212b";
-import { homeWallet } from "../features/wallet-welcome.js";
+import { homeWallet } from "../features/wallet-welcome.js?v=20261219-call";
 
 const FONT_LEVELS = ["大字", "更大", "特大", "最大"];
 
