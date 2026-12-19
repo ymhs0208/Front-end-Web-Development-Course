@@ -9,6 +9,7 @@ const SHDW = `<a:effectLst><a:outerShdw blurRad="0" dist="63500" dir="2700000" a
 const FONT = "Microsoft JhengHei";
 const OUTLINED = ["聽過", "認得"]; // big yellow words on the statement slide get the title outline too
 const DUR = { fade: 500, float: 500, zoom: 400, bob: 0 };
+const STEP_PAUSE = 350; // ms between automatic steps
 
 // Outline (+ hard shadow) on every run of a title placeholder / named text shape.
 function outlineRuns(chunk, withShadow) {
@@ -64,8 +65,12 @@ function timing(xml, steps, slideNo) {
   }
 
   // Click pars, each holding time pars (one per "auto"/"click"/"after" step).
+  // No clicking while presenting: every "click" step plays by itself after the previous one, with a short pause.
+  const autoSteps = steps.map((step) => step.on === "click"
+    ? { ...step, on: "after", fx: step.fx.map(([kind, names, delay]) => [kind, names, delay + STEP_PAUSE]) }
+    : step);
   const clicks = [];
-  for (const step of steps) {
+  for (const step of autoSteps) {
     if (step.on === "after" && clicks.length) clicks[clicks.length - 1].push(step);
     else clicks.push([step]);
   }
@@ -87,7 +92,7 @@ function timing(xml, steps, slideNo) {
       t += end;
       return xmlPar;
     }).join("");
-    const cond = first.on === "auto"
+    const cond = first.on !== "click"
       ? `<p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond>`
       : `<p:cond delay="indefinite"/>`;
     return `<p:par><p:cTn id="${outerId}" fill="hold"><p:stCondLst>${cond}</p:stCondLst><p:childTnLst>${timeXml}</p:childTnLst></p:cTn></p:par>`;
