@@ -34,7 +34,10 @@ export function createRouter(exercise, shop) {
   }
   function updateNav(key) {
     // Phones keep the reading settings folded in practice too, so the question starts higher up.
-    const useCompactHeader = !PRACTICE_KEYS.includes(key) || window.innerWidth < 1060;
+    // Computer call questions keep the folded menu until 1120px so the wallet and 回首頁 stay on one row.
+    const callQuestion = document.body.classList.contains("is-call-question");
+    const computerCall = callQuestion && window.innerWidth >= 861 && window.innerHeight > 500;
+    const useCompactHeader = !PRACTICE_KEYS.includes(key) || window.innerWidth < 1060 || (computerCall && window.innerWidth < 1120);
     const header = document.querySelector(".site-header-inner");
     const options = header?.querySelector(".site-reading-options");
     const panel = options?.querySelector(".site-reading-panel");
@@ -201,8 +204,11 @@ export function createRouter(exercise, shop) {
     }
     window.addEventListener("resize", () => {
       const narrow = window.innerWidth < 1060;
-      if (narrow === lastNarrow) return;
-      lastNarrow = narrow;
+      const callCompact = document.body.classList.contains("is-call-question")
+        && window.innerWidth >= 861 && window.innerWidth < 1120 && window.innerHeight > 500;
+      const signature = `${narrow}:${callCompact}`;
+      if (signature === lastNarrow) return;
+      lastNarrow = signature;
       updateNav(location.hash.slice(1) || "home");
     });
     window.addEventListener("hashchange", () => {
