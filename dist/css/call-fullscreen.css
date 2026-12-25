@@ -1,7 +1,8 @@
 /* Phone-call questions (熟人來電借錢) fill the whole screen while ringing and during the call,
    on phone-sized screens only. body.is-call-fullscreen is set by features/exercise.js;
    computers and results keep the normal page.
-   Only 返回 (top left) and the wallet (top right) stay above the call. Loaded last. */
+   Only 返回 (top left) and the wallet (top right) stay above the call.
+   Loaded last from index.html so these header grids win over header.css compact rules. */
 
 body.is-call-fullscreen {
   overflow: hidden;
@@ -9,13 +10,34 @@ body.is-call-fullscreen {
 /* Header wallet slot: used only by phone-call questions on a computer (see placeWalletForCall). */
 .site-header-wallet { display: none; }
 @media (min-width: 861px) and (min-height: 501px) {
-  body.is-call-question:not(.is-call-fullscreen) .site-header-inner {
+  /* Keep one header row from tablet-landscape computers through wide desktops. */
+  body.is-call-question:not(.is-call-fullscreen) .site-header-inner,
+  body.pixel-theme.is-call-question:not(.is-call-fullscreen) .site-header-inner {
     grid-template: "brand wallet back read settings" auto / minmax(0, 1fr) auto auto auto auto;
+    align-items: center;
+  }
+  /* Compact practice headers fold 朗讀 and settings; the wallet still needs its own column. */
+  body.has-compact-header.is-call-question:not(.is-call-fullscreen) .site-header-inner,
+  body.has-compact-header.is-exercising.is-call-question:not(.is-call-fullscreen) .site-header-inner,
+  body.pixel-theme.has-compact-header.is-call-question:not(.is-call-fullscreen) .site-header-inner {
+    grid-template: "brand wallet back read" auto / minmax(0, 1fr) auto auto auto;
+  }
+  body.is-call-question:not(.is-call-fullscreen) .site-brand,
+  body.is-call-question:not(.is-call-fullscreen) .site-brand-copy {
+    min-width: 0;
+  }
+  body.is-call-question:not(.is-call-fullscreen) .site-brand-copy {
+    flex-wrap: nowrap;
+  }
+  body.is-call-question:not(.is-call-fullscreen) .site-brand strong,
+  body.is-call-question:not(.is-call-fullscreen) .site-brand small {
+    white-space: nowrap;
   }
   body.is-call-question:not(.is-call-fullscreen) .site-header-wallet:not(:empty) {
     grid-area: wallet;
     display: flex;
     align-items: center;
+    min-width: 0;
   }
   body.pixel-theme .site-header-wallet .exercise-hud {
     flex-wrap: nowrap;
@@ -23,7 +45,9 @@ body.is-call-fullscreen {
     align-items: center;
     margin: 0;
   }
-  body.pixel-theme .site-header-wallet .exercise-hud .branch-money {
+  body.pixel-theme .site-header-wallet .exercise-hud .branch-money,
+  body.pixel-theme .site-header-wallet .exercise-hud .branch-money.is-replay {
+    min-width: 0;
     padding: 4px 8px;
     box-shadow: 0 2px 0 #20294b, inset 0 2px #fff9dc;
   }
@@ -32,16 +56,16 @@ body.is-call-fullscreen {
   }
   body.pixel-theme .site-header-wallet .exercise-hud .branch-money-icon { width: 30px; }
   body.pixel-theme .site-header-wallet .exercise-hud .branch-money-icon svg { width: 20px; height: 20px; }
-}
-/* Narrower computers: drop the penalty note so the controls still fit on one row. */
-@media (min-width: 861px) and (min-height: 501px) and (max-width: 1320px) {
-  body.pixel-theme .site-header-wallet .exercise-hud .branch-money-penalty { display: none; }
-}
-@media (min-width: 861px) and (min-height: 501px) and (max-width: 1120px) {
-  body.is-call-question:not(.is-call-fullscreen) .site-header-inner {
-    grid-template: "brand back read settings" auto "wallet wallet wallet wallet" auto / minmax(0, 1fr) auto auto auto;
+  /* The call screen already shows the wallet note; keep the header chip short so 回首頁 stays on one line. */
+  body.pixel-theme.is-call-question:not(.is-call-fullscreen) .site-header-wallet .exercise-hud .branch-money-penalty {
+    display: none;
   }
-  body.is-call-question:not(.is-call-fullscreen) .site-header-wallet:not(:empty) { justify-content: flex-end; }
+}
+/* 最大字 at 861–959px: the brand title stays, and 回首頁 yields so it cannot slide under the wallet. */
+@media (min-width: 861px) and (max-width: 959px) and (min-height: 501px) {
+  body.is-call-question:not(.is-call-fullscreen)[data-text-size="3"] .site-brand small {
+    display: none;
+  }
 }
 
 /* Phone-call questions always read the caller aloud: no 自動朗讀 setting while on one. */
