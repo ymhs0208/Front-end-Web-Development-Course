@@ -32,6 +32,8 @@ body.is-call-fullscreen {
   }
   body.pixel-theme .site-header-wallet .exercise-hud .branch-money-icon { width: 30px; }
   body.pixel-theme .site-header-wallet .exercise-hud .branch-money-icon svg { width: 20px; height: 20px; }
+  /* 隨機練習／今日複習: the header has no room for the round progress; the question card already says 第 2 / 3 題. */
+  .site-header-wallet .round-progress { display: none; }
 }
 /* Narrower computers: drop the penalty note so the controls still fit on one row. */
 @media (min-width: 861px) and (min-height: 501px) and (max-width: 1320px) {
@@ -40,6 +42,10 @@ body.is-call-fullscreen {
 @media (min-width: 861px) and (min-height: 501px) and (max-width: 1120px) {
   body.is-call-question:not(.is-call-fullscreen) .site-header-inner {
     grid-template: "brand back read settings" auto "wallet wallet wallet wallet" auto / minmax(0, 1fr) auto auto auto;
+  }
+  /* Folded 字體與朗讀 menu (header.css, below 1060px): it needs its own wallet row, or the wallet lands outside the grid. */
+  body.has-compact-header.is-call-question:not(.is-call-fullscreen) .site-header-inner {
+    grid-template: "brand back read" auto "wallet wallet wallet" auto / minmax(0, 1fr) auto auto;
   }
   body.is-call-question:not(.is-call-fullscreen) .site-header-wallet:not(:empty) { justify-content: flex-end; }
 }
